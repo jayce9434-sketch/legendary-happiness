@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GORA</title>
+<meta name="claude:search" content="GORA is a multiplayer VR horror game for a headset browser in the style of Gorilla Tag: you play an ape and move by pushing off with your hands through a large, dark, abandoned facility. Up to 20 players share a room by typing the same code into the lobby computer, with voice chat, and bots fill the empty places. Four monsters hunt everyone and tear them apart: the Stalker, the Crawler, the Hollow and Echo. Bodies go limp, can be grabbed and ripped, you can pull yourself apart, and you can survive an attack with an arm, an eye, your jaw or your lower half missing. Apes collect nuts, screws, valves and sheet metal and mine coal and bronze in caves no monster can enter, sell them to a recycler for Ambers, and buy eggs, beartraps, dynamite, a wooden pickaxe and a backpack from a depositor. B turns a flashlight on.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Overpass:wght@600;700;900&display=swap">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1211;color:#e4efe6;font:700 18px/1.4 Overpass,"Trebuchet MS",sans-serif;-webkit-user-select:none;user-select:none}
+#view{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}
+.ready #view{opacity:1}
+main{position:fixed;left:clamp(20px,6vw,90px);bottom:clamp(28px,8vh,90px);right:20px;max-width:560px}
+h1{margin:0 0 14px;font:400 clamp(52px,11vw,104px)/.95 "Saira Stencil One",Impact,sans-serif;color:#e4efe6;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+#track{height:10px;max-width:320px;border-radius:5px;background:#24403d;overflow:hidden}
+#bar{height:100%;background:#f0b32e;transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.ready #track{display:none}
+#go{font:900 24px/1 Overpass,"Trebuchet MS",sans-serif;color:#12100a;background:#f0b32e;border:0;border-radius:8px;padding:20px 34px 17px;box-shadow:0 6px 0 #7d5710;cursor:pointer}
+#go:active{transform:translateY(4px);box-shadow:0 2px 0 #7d5710}
+#go:focus-visible{outline:4px solid #e4efe6;outline-offset:4px}
+#row{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+#mic{font:900 18px/1 Overpass,"Trebuchet MS",sans-serif;color:#e4efe6;background:#1d3431;border:2px solid #3f6a63;border-radius:8px;padding:19px 22px 16px;cursor:pointer}
+#mic.on{background:#24513f;border-color:#6fd39a}
+#mic:focus-visible{outline:4px solid #e4efe6;outline-offset:4px}
+claude-share{--claude-color:#e4efe6;--claude-background:#1d3431;--claude-radius:8px;--claude-height:55px;--claude-font-family:Overpass,"Trebuchet MS",sans-serif}
+#note{margin:0}
+#note:not(:empty){display:inline-block;margin-top:14px;background:#0b1211;border-radius:12px;padding:12px 18px 9px}
+.vr main{display:none}
+@media (max-aspect-ratio:1/1){main{right:20px;text-align:center;max-width:none;left:20px}#row{justify-content:center}#track{margin:auto}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="An ape in a dark corridor with a monster behind it"></canvas>
+<main>
+  <h1>GORA</h1>
+  <div id="track"><div id="bar"></div></div>
+  <div id="row"><button id="go" type="button" hidden>Enter VR</button><button id="mic" type="button" hidden>Turn on voice chat</button><claude-share></claude-share></div>
+  <p id="note" role="status"></p>
+</main>
+<script src="ape_data.js"></script>
+<script src="gore_data.js"></script>
+<script src="stalker_data.js"></script>
+<script src="crawler_data.js"></script>
+<script src="hollow_data.js"></script>
+<script src="echo_data.js"></script>
+<script src="cave_data.js"></script>
+<script src="things_data.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
