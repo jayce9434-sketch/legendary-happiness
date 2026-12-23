@@ -5,37 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GORA</title>
 <meta name="claude:search" content="GORA is a multiplayer VR horror game for a headset browser in the style of Gorilla Tag: you play an ape and move by pushing off with your hands through a large, dark, abandoned facility. Up to 20 players share a room by typing the same code into the lobby computer, with voice chat, and bots fill the empty places. Four monsters hunt everyone and tear them apart: the Stalker, the Crawler, the Hollow and Echo. Bodies go limp, can be grabbed and ripped, you can pull yourself apart, and you can survive an attack with an arm, an eye, your jaw or your lower half missing. Apes collect nuts, screws, valves and sheet metal and mine coal and bronze in caves no monster can enter, sell them to a recycler for Ambers, and buy eggs, beartraps, dynamite, a wooden pickaxe and a backpack from a depositor. B turns a flashlight on. A button in the lobby starts Be the Monster: everybody, bots included, votes for one of six maps (Facility, Mansion, Sewers, Hospital, Yellow Halls, Night Forest) and one of four gamemodes (Hide and Seek, Infection, Two Monsters, Blackout), then one player hunts the others for three minutes as a monster bought and chosen in the monster room, grabbing people with its claws and tearing them apart by hand. There is also a stash for rare finds, a hidden machine that mutates them, a table to trade things and Ambers with other players, and a room with hats, glasses, chains and a limited Plush to wear.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Overpass:wght@600;700;900&display=swap">
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#0b1211;color:#e4efe6;font:700 18px/1.4 Overpass,"Trebuchet MS",sans-serif;-webkit-user-select:none;user-select:none}
-#view{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1211;color:#efe9d8;font:700 18px/1.4 Overpass,"Trebuchet MS",sans-serif;-webkit-user-select:none;user-select:none}
+#view{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}
 .ready #view{opacity:1}
-main{position:fixed;left:clamp(20px,6vw,90px);bottom:clamp(28px,8vh,90px);right:20px;max-width:560px}
-h1{margin:0 0 14px;font:400 clamp(52px,11vw,104px)/.95 "Saira Stencil One",Impact,sans-serif;color:#e4efe6;text-shadow:0 4px 30px rgba(0,0,0,.7)}
-#track{height:10px;max-width:320px;border-radius:5px;background:#24403d;overflow:hidden}
-#bar{height:100%;background:#f0b32e;transform:scaleX(0);transform-origin:left;transition:transform .3s}
+#dark{position:fixed;inset:0;pointer-events:none;background:linear-gradient(78deg,rgba(5,9,9,.86) 0%,rgba(5,9,9,.52) 30%,rgba(5,9,9,0) 58%),radial-gradient(120% 90% at 62% 42%,rgba(0,0,0,0) 48%,rgba(0,0,0,.62) 100%)}
+main{position:fixed;left:clamp(20px,6vw,90px);bottom:clamp(28px,9vh,96px);right:20px;max-width:560px}
+h1{margin:0 0 6px;line-height:0}
+#logo{display:block;width:clamp(230px,34vw,460px);height:auto;margin-left:-6px;filter:drop-shadow(0 8px 26px rgba(0,0,0,.75))}
+#tag{margin:0 0 24px;font-size:clamp(17px,1.6vw,21px);color:#d9e4da;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+#track{height:12px;max-width:340px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+#bar{height:100%;border-radius:6px;background:linear-gradient(90deg,#d98a17,#ffcb5a);transform:scaleX(0);transform-origin:left;transition:transform .3s}
 .ready #track{display:none}
-#go{font:900 24px/1 Overpass,"Trebuchet MS",sans-serif;color:#12100a;background:#f0b32e;border:0;border-radius:8px;padding:20px 34px 17px;box-shadow:0 6px 0 #7d5710;cursor:pointer}
-#go:active{transform:translateY(4px);box-shadow:0 2px 0 #7d5710}
-#go:focus-visible{outline:4px solid #e4efe6;outline-offset:4px}
 #row{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
-#mic{font:900 18px/1 Overpass,"Trebuchet MS",sans-serif;color:#e4efe6;background:#1d3431;border:2px solid #3f6a63;border-radius:8px;padding:19px 22px 16px;cursor:pointer}
-#mic.on{background:#24513f;border-color:#6fd39a}
-#mic:focus-visible{outline:4px solid #e4efe6;outline-offset:4px}
-claude-share{--claude-color:#e4efe6;--claude-background:#1d3431;--claude-radius:8px;--claude-height:55px;--claude-font-family:Overpass,"Trebuchet MS",sans-serif}
+button{display:inline-flex;align-items:center;gap:12px;font:900 18px/1 Overpass,"Trebuchet MS",sans-serif;border-radius:14px;cursor:pointer;transition:transform .12s,filter .12s}
+button[hidden]{display:none}
+button svg{display:block;flex:none;fill:currentColor}
+button span{padding-top:.16em}
+button:hover{filter:brightness(1.09)}
+button:focus-visible{outline:4px solid #efe9d8;outline-offset:4px}
+#go{font-size:25px;color:#1b1204;background:linear-gradient(#ffd267,#eda321);border:0;padding:17px 32px 17px 26px;box-shadow:0 6px 0 #8a5a0c,0 16px 34px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.55)}
+#go:active{transform:translateY(5px);box-shadow:0 1px 0 #8a5a0c,inset 0 2px 0 rgba(255,255,255,.4)}
+#mic{color:#efe9d8;background:rgba(18,38,36,.88);border:2px solid #4c7c73;padding:16px 22px 16px 18px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+#mic.on{background:rgba(20,82,50,.92);border-color:#6fe09c;color:#d9ffe6}
+claude-share{--claude-color:#efe9d8;--claude-background:#122624;--claude-radius:14px;--claude-height:58px;--claude-font-family:Overpass,"Trebuchet MS",sans-serif}
 #note{margin:0}
-#note:not(:empty){display:inline-block;margin-top:14px;background:#0b1211;border-radius:12px;padding:12px 18px 9px}
-.vr main{display:none}
-@media (max-aspect-ratio:1/1){main{right:20px;text-align:center;max-width:none;left:20px}#row{justify-content:center}#track{margin:auto}}
+#note:not(:empty){display:inline-block;margin-top:18px;background:rgba(9,15,14,.92);border:2px solid rgba(247,183,51,.55);border-radius:14px;padding:13px 20px 10px}
+.vr main,.vr #dark{display:none}
+@media (max-aspect-ratio:1/1){main{right:20px;text-align:center;max-width:none;left:20px;bottom:clamp(24px,5vh,60px)}#row{justify-content:center;gap:14px}#track{margin:auto}#logo{margin:0 auto;width:min(66vw,330px)}#tag{margin-bottom:18px}#dark{background:linear-gradient(0deg,rgba(5,9,9,.94) 0%,rgba(5,9,9,.72) 24%,rgba(5,9,9,0) 50%),radial-gradient(130% 80% at 50% 38%,rgba(0,0,0,0) 52%,rgba(0,0,0,.55) 100%)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <canvas id="view" aria-label="An ape in a dark corridor with a monster behind it"></canvas>
+<div id="dark"></div>
 <main>
-  <h1>GORA</h1>
+  <h1><canvas id="logo" width="740" height="300" role="img" aria-label="GORA"></canvas></h1>
+  <p id="tag">Multiplayer VR horror. Up to 20 players.</p>
   <div id="track"><div id="bar"></div></div>
-  <div id="row"><button id="go" type="button" hidden>Enter VR</button><button id="mic" type="button" hidden>Turn on voice chat</button><claude-share></claude-share></div>
+  <div id="row"><button id="go" type="button" hidden><svg width="34" height="24" viewBox="0 0 34 24" aria-hidden="true"><path d="M6 1h22a5 5 0 0 1 5 5v11a6 6 0 0 1-6 6h-3.500a5 5 0 0 1-3.900-1.900L18.600 18.600a2 2 0 0 0-3.200 0L14.400 21.100A5 5 0 0 1 10.500 23H7a6 6 0 0 1-6-6V6a5 5 0 0 1 5-5zm3.500 7a3.700 3.700 0 1 0 0 7.400 3.700 3.700 0 0 0 0-7.400zm15 0a3.700 3.700 0 1 0 0 7.400 3.700 3.700 0 0 0 0-7.400z" fill-rule="evenodd"/></svg><span>Enter VR</span></button><button id="mic" type="button" hidden><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500a3.700 3.700 0 0 1 3.700 3.700v6a3.700 3.700 0 0 1-7.400 0v-6A3.700 3.700 0 0 1 12 1.500z"/><path d="M5 10h2.200v1.200a4.800 4.800 0 0 0 9.600 0V10H19v1.200q0 5.800-5.900 6.700V20H17v2.200H7V20h3.900v-2.100Q5 17 5 11.200z"/></svg><span>Turn on voice chat</span></button><claude-share></claude-share></div>
   <p id="note" role="status"></p>
 </main>
 <script src="ape_data.js?v=2ab288cda7"></script>
@@ -45,10 +53,12 @@ claude-share{--claude-color:#e4efe6;--claude-background:#1d3431;--claude-radius:
 <script src="hollow_data.js?v=9a1964bd60"></script>
 <script src="echo_data.js?v=5afd6517f4"></script>
 <script src="cave_data.js?v=0be6a82e64"></script>
+<script src="nudge_data.js?v=3a2ee06864"></script>
+<script src="light_data.js?v=6f18c5753b"></script>
 <script src="things_data.js?v=0b67f4e361"></script>
 <script src="machines_data.js?v=cd277a2bb4"></script>
 <script src="looks_data.js?v=6239c6a1a9"></script>
 <script src="server.js?v=745a932973"></script>
-<script src="game.js?v=af5ea880d3"></script>
+<script src="game.js?v=3e02bc12a7"></script>
 </body>
 </html>
