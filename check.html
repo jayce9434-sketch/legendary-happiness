@@ -1,0 +1,168 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GORA connection check</title>
+<style>
+@font-face{font-family:G1;src:url(font_title.woff)}@font-face{font-family:G2;src:url(font_text.woff);font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0b1211;color:#e7efe9;font:500 17px/1.5 G2,system-ui,sans-serif;display:flex;justify-content:center;padding:28px 18px 60px}
+main{width:100%;max-width:640px}h1{font:400 44px/1 G1,Impact,sans-serif;margin:0 0 6px;letter-spacing:.02em;color:#8dffc8}p{margin:0 0 18px;color:#a9beb4;max-width:56ch}
+.big{border:1px solid #28433a;background:#101b19;border-radius:14px;padding:18px 20px;margin:0 0 18px;font-size:20px;font-weight:700;min-height:66px;display:flex;align-items:center}
+.big.ok{border-color:#3f9d72;color:#b9ffd9}.big.bad{border-color:#b35343;color:#ffc9be}.big.mid{border-color:#a8843a;color:#ffe2a6}
+ul{list-style:none;margin:0;padding:0;border-top:1px solid #1e302b}li{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:12px 2px;border-bottom:1px solid #1e302b}li b{font-weight:700}li span{color:#a9beb4;font-variant-numeric:tabular-nums}li i{font-style:normal;font-weight:700;text-align:right}
+i.ok{color:#7ff0b4}i.bad{color:#ff9d8b}i.mid{color:#ffd37a}pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#7f958b;margin:22px 0 0}
+</style></head><body><main><h1>GORA</h1><p>Connection check. Open this on every headset that cannot see the others, and wait until it is done. It uses no room and no name.</p><div class="big" id="sum">Testing. This takes about half a minute.</div><ul id="list"></ul><pre id="raw"></pre></main>
+<script>globalThis.V={BUILD:14};
+// Getting messages to the other players, whatever the network allows.
+//  On GitHub Pages: everyone with the same room code meets on two free public relay servers (either one is enough). Through
+//  them every pair of players opens a direct link, which is faster. Anyone a direct link cannot reach stays on the relay.
+//  Inside Claude, where outside servers are blocked: the page's own live room.
+// Each player sends: state (many times a second, newest wins), events (each arrives once), sound (as it happens).
+(function (V) {
+  'use strict';
+  const BROKERS = V.RELAY_URLS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  const ICE = V.ICE || [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }];
+  const now = () => performance.now(), enc = new TextEncoder(), dec = new TextDecoder();
+  const rid = (n) => { const a = 'abcdefghijkmnopqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < n; i++) s += a[(Math.random() * a.length) | 0]; return s; };
+  const b64 = (u) => { let s = ''; for (let i = 0; i < u.length; i += 8190) s += String.fromCharCode.apply(null, u.subarray(i, i + 8190)); return btoa(s); }, un64 = (s) => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; };
+
+  // ---------- a small MQTT 3.1.1 client over a secure WebSocket: publish and subscribe, nothing else
+  const mstr = (s) => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; }, mlen = (n) => { const o = []; do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; o.push(d); } while (n > 0); return o; };
+  class MQTT {
+    constructor(url, onMsg) { this.url = url; this.onMsg = onMsg; this.open = false; this.pid = 1; this.buf = new Uint8Array(0); }
+    connect(will) {
+      return new Promise((resolve) => {
+        let done = false; const fin = (v) => { if (!done) { done = true; resolve(v); } }; let ws; try { ws = this.ws = new WebSocket(this.url, ['mqtt']); ws.binaryType = 'arraybuffer'; } catch (e) { fin('error'); return; }
+        const to = setTimeout(() => { fin('timeout'); try { ws.close(); } catch (e) {} }, 9000); ws.onopen = () => this.raw(0x10, [...mstr('MQTT'), 4, 0x02 | (will ? 0x04 : 0), 0, 30, ...mstr('gora' + rid(14)), ...(will ? [...mstr(will.topic), will.msg.length >> 8, will.msg.length & 255, ...will.msg] : [])]);
+        ws.onmessage = (ev) => {
+          const d = new Uint8Array(ev.data), b = new Uint8Array(this.buf.length + d.length); b.set(this.buf); b.set(d, this.buf.length); this.buf = b;
+          for (;;) {
+            if (this.buf.length < 2) break; let len = 0, mul = 1, i = 1, byte; do { if (i >= this.buf.length) return; byte = this.buf[i++]; len += (byte & 127) * mul; mul *= 128; } while (byte & 128 && i < 5); if (this.buf.length < i + len) break;
+            const type = this.buf[0] >> 4, flags = this.buf[0] & 15, p = this.buf.subarray(i, i + len); this.buf = this.buf.slice(i + len);
+            if (type === 2) { clearTimeout(to); if (p[1] === 0) { this.open = true; this.ping = setInterval(() => this.raw(0xc0, []), 20000); fin('open'); } else fin('refused'); }
+            else if (type === 3) { const tl = (p[0] << 8) | p[1], topic = dec.decode(p.subarray(2, 2 + tl)); let off = 2 + tl; if ((flags >> 1) & 3) off += 2; try { this.onMsg(topic, p.slice(off)); } catch (e) { console.warn(e); } }
+          }
+        };
+        ws.onerror = () => { clearTimeout(to); fin('error'); }; ws.onclose = () => { const was = this.open; this.open = false; clearInterval(this.ping); clearTimeout(to); fin('closed'); if (was && this.onClose) this.onClose(); };
+      });
+    }
+    raw(h, body) { if (!this.ws || this.ws.readyState !== 1) return; const a = new Uint8Array([h, ...mlen(body.length), ...body]); try { this.ws.send(a); } catch (e) {} }
+    sub(topic) { const id = (this.pid++ & 0xffff) || 1; this.raw(0x82, [id >> 8, id & 255, ...mstr(topic), 0]); }
+    pub(topic, b) { if (!this.open || this.ws.bufferedAmount > 96000) return; const t = mstr(topic), n = t.length + b.length, head = [0x30, ...mlen(n)], a = new Uint8Array(head.length + n); a.set(head); a.set(t, head.length); a.set(b, head.length + t.length); try { this.ws.send(a); } catch (e) {} }
+    close() { clearInterval(this.ping); this.raw(0xe0, []); try { this.ws && this.ws.close(); } catch (e) {} }
+  }
+
+  // every message: 1 letter of kind, 10 letters of who it is from, then the rest
+  const KIND = { S: 83, E: 69, V: 86, H: 72, B: 66, X: 88 }; const pack = (k, id, body) => { const u = new Uint8Array(11 + body.length); u[0] = KIND[k]; u.set(enc.encode(id), 1); u.set(body, 11); return u; }, text = (o) => enc.encode(JSON.stringify(o));
+
+  // ---------- relay servers, and direct links opened through them
+  class Relay {
+    constructor(hub, room, id) { this.hub = hub; this.id = id; this.base = `gora/v${V.BUILD}/` + room; this.brokers = []; this.peers = new Map(); this.links = new Map(); this.mids = new Map(); this.lastS = 0; this.again = []; this.kind = 'relay'; }
+    async start() {
+      if (!self.WebSocket) return false; const will = { topic: this.base + '/a', msg: pack('B', this.id, []) }; const tries = BROKERS.map((url) => this.dialBroker(url, will)); await Promise.race([Promise.all(tries), new Promise((r) => { this.firstUp = r; })]); if (!this.brokers.length || this.stopped) return false;
+      this.timer = setInterval(() => this.tick(), 400); this.bye = () => { this.pub('/a', pack('B', this.id, [])); for (const l of this.links.values()) this.sendR(l, pack('B', this.id, [])); }; addEventListener('pagehide', this.bye); return true;
+    }
+    async dialBroker(url, will) { const m = new MQTT(url, (t, b) => this.heard(t, b)), r = await m.connect(will); if (r !== 'open' || this.stopped) { m.close(); return r; } for (const t of ['/a', '/s', '/to/' + this.id]) m.sub(this.base + t); this.brokers.push(m); m.onClose = () => { this.brokers = this.brokers.filter((b) => b !== m); if (!this.stopped) setTimeout(() => this.stopped || this.dialBroker(url, will), 3000 + Math.random() * 2000); }; this.hello(); if (this.firstUp) this.firstUp(); return r; }
+    pub(t, b) { for (const m of this.brokers) m.pub(this.base + t, b); }
+    hello() { this.lastHi = now(); this.pub('/a', pack('H', this.id, text(this.hub.card()))); }
+    // from the relay
+    heard(topic, b) { if (this.stopped || b.length < 11) return; const id = dec.decode(b.subarray(1, 11)); if (id === this.id) return; if (b[0] === KIND.X) { const m = JSON.parse(dec.decode(b.subarray(11))); if (this.mids.has(m.mid)) return; this.mids.set(m.mid, now()); if (this.touch(id)) this.signal(id, m); return; } this.take(id, b, null); }
+    take(id, b, link) {
+      const k = b[0], body = b.subarray(11); if (k === KIND.B) { this.gone(id); return; } if (!this.touch(id)) return; const p = this.peers.get(id); if (link) link.at = now();
+      if (k === KIND.S) this.hub.state(id, body); else if (k === KIND.V) this.hub.voice(id, body); else if (k === KIND.E || k === KIND.H) { let o; try { o = JSON.parse(dec.decode(body)); } catch (e) { return; } if (k === KIND.H) { const news = !p.card; p.card = o; this.hub.card(id, o); if (news) this.hello(); } else if (Array.isArray(o)) this.hub.events(id, o); }
+    }
+    touch(id) { let p = this.peers.get(id); if (!p) { if (this.peers.size >= 32) return false; p = { id, seen: now(), tries: 0, next: now() + 200 + Math.random() * 600, link: null }; this.peers.set(id, p); this.hub.up(id); this.hello(); } p.seen = now(); return true; }
+    gone(id) { const p = this.peers.get(id); if (!p) return; this.peers.delete(id); if (p.link) this.drop(p.link); this.hub.down(id); }
+    tick() {
+      const t = now(); if (t - this.lastHi > 2500) this.hello(); for (const p of [...this.peers.values()]) { if (t - p.seen > 9000) { this.gone(p.id); continue; } if (self.RTCPeerConnection && !p.link && this.id < p.id && t > p.next && p.tries < 4) this.dial(p); }
+      for (const l of [...this.links.values()]) { if (l.open && t - l.at > 7000) this.drop(l); else if (!l.open && t - l.made > 15000) this.drop(l); } for (const [k, v] of this.mids) if (t - v > 30000) this.mids.delete(k);
+      if (t - (this.ka || 0) > 2000) { this.ka = t; const c = pack('H', this.id, text(this.hub.card())); for (const l of this.links.values()) if (l.open) this.sendR(l, c); }
+      this.again = this.again.filter((a) => { if (t < a.t) return true; if (this.weak()) this.pub('/s', a.b); return false; });
+    }
+    direct() { let n = 0; for (const p of this.peers.values()) if (p.link && p.link.open) n++; return n; }
+    weak() { for (const p of this.peers.values()) if (!p.link || !p.link.open) return true; return false; } // is there anyone without a direct link?
+    sig(to, o) { o.mid = rid(10); this.pub('/to/' + to, pack('X', this.id, text(o))); }
+    link(cid, id) {
+      const pc = new RTCPeerConnection({ iceServers: ICE }), l = { cid, pc, peer: id, open: false, made: now(), at: now(), wait: [] }; l.r = pc.createDataChannel('r', { negotiated: true, id: 0, ordered: true }); l.u = pc.createDataChannel('u', { negotiated: true, id: 1, ordered: false, maxRetransmits: 0 }); l.r.binaryType = l.u.binaryType = 'arraybuffer';
+      pc.onicecandidate = (e) => { if (e.candidate) this.sig(id, { k: 'cand', cid, c: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate }); }; pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') this.drop(l); };
+      l.r.onopen = () => { l.open = true; l.at = now(); const p = this.peers.get(id); if (p) { p.link = l; p.tries = 0; } this.sendR(l, pack('H', this.id, text(this.hub.card()))); }; l.r.onmessage = l.u.onmessage = (e) => { const b = new Uint8Array(e.data); if (b.length >= 11) this.take(id, b, l); }; l.r.onclose = () => this.drop(l); this.links.set(cid, l); return l;
+    }
+    async dial(p) { p.tries++; p.next = now() + 11000 * p.tries; const cid = rid(12), l = (p.link = this.link(cid, p.id)); try { await l.pc.setLocalDescription(await l.pc.createOffer()); this.sig(p.id, { k: 'offer', cid, sdp: l.pc.localDescription.sdp }); } catch (e) { this.drop(l); } }
+    async signal(from, m) {
+      let l = this.links.get(m.cid); try {
+        if (m.k === 'offer') { if (l || !self.RTCPeerConnection) return; const p = this.peers.get(from); if (!p || (p.link && p.link.open)) return; if (p.link) this.drop(p.link); l = p.link = this.link(m.cid, from); await l.pc.setRemoteDescription({ type: 'offer', sdp: m.sdp }); for (const c of l.wait.splice(0)) await l.pc.addIceCandidate(c).catch(() => {}); await l.pc.setLocalDescription(await l.pc.createAnswer()); this.sig(from, { k: 'answer', cid: m.cid, sdp: l.pc.localDescription.sdp }); }
+        else if (m.k === 'answer' && l && !l.pc.remoteDescription) { await l.pc.setRemoteDescription({ type: 'answer', sdp: m.sdp }); for (const c of l.wait.splice(0)) await l.pc.addIceCandidate(c).catch(() => {}); }
+        else if (m.k === 'cand' && l) { if (l.pc.remoteDescription) await l.pc.addIceCandidate(m.c).catch(() => {}); else l.wait.push(m.c); }
+      } catch (e) { if (l) this.drop(l); }
+    }
+    sendR(l, b) { try { if (l.r.readyState === 'open') l.r.send(b); } catch (e) {} }
+    drop(l) { if (!this.links.has(l.cid)) return; this.links.delete(l.cid); try { l.pc.close(); } catch (e) {} const p = this.peers.get(l.peer); if (p && p.link === l) p.link = null; }
+    quick(b) { let weak = false; for (const p of this.peers.values()) { const l = p.link; if (l && l.open && l.u.readyState === 'open') { try { if (l.u.bufferedAmount < 24000) l.u.send(b); } catch (e) {} } else weak = true; } return weak; }
+    // state goes out as often as asked on direct links, and about 11 times a second over the relay
+    sendState(u) { const b = pack('S', this.id, u), t = now(); if (this.quick(b) && t - this.lastS > 85) { this.lastS = t; this.pub('/s', b); } }
+    sendVoice(u) { const b = pack('V', this.id, u); if (this.quick(b)) this.pub('/s', b); }
+    sendEvents(list) { const b = pack('E', this.id, text(list)); let weak = false; for (const p of this.peers.values()) if (p.link && p.link.open) this.sendR(p.link, b); else weak = true; if (weak || !this.peers.size) { this.pub('/s', b); const t = now(); this.again.push({ t: t + 350, b }, { t: t + 1300, b }); } }
+    info() { return { up: this.brokers.length > 0, direct: this.direct(), peers: this.peers.size }; }
+    stop() { this.stopped = true; if (this.bye) { this.bye(); removeEventListener('pagehide', this.bye); } clearInterval(this.timer); for (const l of [...this.links.values()]) this.drop(l); const B = this.brokers; this.brokers = []; setTimeout(() => B.forEach((b) => b.close()), 150); }
+  }
+
+  // ---------- Claude's own live room: one small sheet per player that everyone sees. Events stay on the sheet a moment, voices too
+  const SHEET = 3960, KEEP = 1100;
+  class Room {
+    constructor(hub, room, id) { this.hub = hub; this.name = `gora${V.BUILD}-` + room; this.id = id; this.kind = 'room'; this.ring = []; this.queue = []; this.ids = new Map(); this.lastS = 0; this.vr = []; this.vn = 0; }
+    async start() {
+      let c = null; try { c = globalThis.claude && (await Promise.race([globalThis.claude.use('room'), new Promise((r) => setTimeout(() => r(null), 9000))])); } catch (e) {} if (!c || this.stopped) return false; this.lobby = c; if (!(await this.enter())) return false; this.timer = setInterval(() => { this.poll(); this.sweep(); if (now() - this.lastS > 400) this.put(); }, 300); return true;
+    }
+    async enter() {
+      const c = this.lobby; try { this.r = c.join ? await c.join(this.name) : c; } catch (e) { if (e && e.code !== 'not_permitted') { this.r = null; return false; } this.r = c; } if (this.stopped) { this.stop(); return false; }
+      this.last = null; const r = this.r; this.off = r.onPeers(() => this.poll(), (e) => this.lost(r, e)); this.put(); return true;
+    }
+    // the room closed under us: go back in, unless we are not allowed to
+    lost(r, e) { if (this.stopped || r !== this.r) return; this.r = null; const again = (n) => { if (this.stopped) return; if (n > 6 || !e || !['upstream_error', 'limit_reached'].includes(e.code)) { this.hub.lost && this.hub.lost(); return; } setTimeout(() => { if (!this.stopped) this.enter().then((ok) => ok || again(n + 1)); }, 1500 * n); }; again(1); }
+    // looked at every frame: in a headset the page itself may be asleep and send no word of changes
+    poll() { if (!this.r) return; let l = null; try { l = this.r.peers(); } catch (e) {} if (l && l !== this.last) { this.last = l; this.seen(l); } }
+    seen(list) {
+      const t = now(); for (const q of list || []) { const s = q && !q.sameTab && q.presence; if (!s || typeof s !== 'object' || typeof s.i !== 'string' || s.i.length !== 10 || s.i === this.id || s.r !== this.name) continue; let p = this.ids.get(s.i); if (!p) { if (s.x) continue; if (this.ids.size >= 32) continue; p = { vn: 0 }; this.ids.set(s.i, p); this.hub.up(s.i); } if (s.x) { this.lose(s.i); continue; } p.t = t;
+        if (s.c && s.c !== p.c) { p.c = s.c; try { this.hub.card(s.i, JSON.parse(s.c)); } catch (e) {} } if (s.e && s.e !== p.e) { p.e = s.e; try { this.hub.events(s.i, JSON.parse(s.e)); } catch (e) {} } if (s.s && s.s !== p.s) { p.s = s.s; try { this.hub.state(s.i, un64(s.s)); } catch (e) {} }
+        if (typeof s.v === 'string' && s.v && s.v !== p.v) { p.v = s.v; try { for (const w of s.v.split(',').slice(0, 8)) { const k = w.indexOf(':'), n = +w.slice(0, k); if (n > p.vn || n < p.vn - 500) { p.vn = n; this.hub.voice(s.i, un64(w.slice(k + 1))); } } } catch (e) {} } }
+    }
+    sweep() { const t = now(); for (const [id, p] of this.ids) if (t - p.t > 6000) this.lose(id); }
+    lose(id) { if (this.ids.delete(id)) this.hub.down(id); }
+    // everything has to fit on one sheet: where you are first, then what has happened, then as much of your voice as there is room for
+    put(u) {
+      if (u) this.st = b64(u); if (!this.r || this.stopped) return; const t = now(); this.lastS = t; this.ring = this.ring.filter((e) => t - e.t < KEEP); this.vr = this.vr.filter((e) => t - e.t < 280); const o = { i: this.id, r: this.name, c: JSON.stringify(this.hub.card()), e: '', s: this.st || '', v: '', x: 0 }; let left = SHEET - JSON.stringify(o).length; const keep = this.vr.length ? Math.min(560, left * 0.4) : 0, E = [];
+      for (const e of this.ring) if (left - keep > e.n) { E.push(e.s); left -= e.n; } while (this.queue.length && left - keep > this.queue[0].n) { const e = this.queue.shift(); e.t = t; this.ring.push(e); E.push(e.s); left -= e.n; } if (this.queue.length && this.queue[0].n > 3000) this.queue.shift(); if (E.length) o.e = '[' + E.join() + ']';
+      const V2 = []; for (let i = this.vr.length - 1; i >= 0 && left > this.vr[i].s.length + 1; i--) { V2.unshift(this.vr[i].s); left -= this.vr[i].s.length + 1; } o.v = V2.join(); try { const r = this.r.presence(o); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+    }
+    sendState(u) { if (now() - this.lastS > 55) this.put(u); else this.st = b64(u); }
+    sendEvents(list) { for (const e of list) { const s = JSON.stringify(e); this.queue.push({ s, n: JSON.stringify(s).length + 1, t: 0 }); } }
+    sendVoice(u) { this.vr.push({ s: ++this.vn + ':' + b64(u), t: now() }); if (this.vr.length > 5) this.vr.shift(); }
+    info() { return { up: !!this.r, direct: 0, peers: this.ids.size }; }
+    stop() { this.stopped = true; clearInterval(this.timer); const r = this.r; this.r = null; if (r) { try { const q = r.presence({ i: this.id, r: this.name, x: 1, s: '', e: '', c: '', v: '' }); if (q && q.catch) q.catch(() => {}); } catch (e) {} try { typeof this.off === 'function' && this.off(); } catch (e) {} setTimeout(() => { try { const q = r.leave && r.leave(); if (q && q.catch) q.catch(() => {}); } catch (e) {} }, 250); } }
+  }
+  V.Links = { MORE: ['wss://mqtt.eclipseprojects.io/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://broker-cn.emqx.io:8084/mqtt'], MQTT, BROKERS, ICE, Relay, Room, rid, now, b64, un64, inClaude: () => !!(globalThis.claude && globalThis.claude.use) };
+})(globalThis.V || (globalThis.V = {}));
+</script>
+<script>
+(function(){'use strict';
+const $=(i)=>document.getElementById(i),now=()=>performance.now(),L=V.Links,wait=(ms)=>new Promise(r=>setTimeout(r,ms)),raw=(s)=>{$('raw').textContent+=s+'\n'};
+const row=(name)=>{const li=document.createElement('li'),b=document.createElement('b'),i=document.createElement('i'),s=document.createElement('span');b.textContent=name;i.textContent='...';li.append(b,i,s);$('list').append(li);return(state,word,text)=>{i.className=state;i.textContent=word;s.textContent=text||''}};
+const med=(a)=>a.length?a.slice().sort((x,y)=>x-y)[a.length>>1]:-1,room='check/'+L.rid(10);
+// one relay server: two players in this page, one talks and moves as in the game, the other counts
+async function relay(url){
+  const name=url.replace(/^wss:\/\//,'').replace(/\/mqtt$/,''),set=row('Relay server '+name),topic='gora/'+room+'/'+L.rid(5)+'/s';const got={S:0,V:0,E:0},lag=[];let t0=now();
+  const A=new L.MQTT(url,()=>{}),B=new L.MQTT(url,(t,b)=>{const k=String.fromCharCode(b[0]);got[k]=(got[k]||0)+1;const v=new DataView(b.buffer,b.byteOffset);lag.push(now()-v.getFloat64(1))});
+  const [a,b]=await Promise.all([A.connect(),B.connect()]),ms=Math.round(now()-t0);if(a!=='open'||b!=='open'){set('bad','blocked','No connection ('+a+')');raw(name+': '+a+' / '+b+' after '+ms+' ms');A.close();B.close();return{name,ok:false}}
+  B.sub(topic);await wait(900);const sent={S:0,V:0,E:0},one=(k,n)=>{const u=new Uint8Array(n);u[0]=k.charCodeAt(0);new DataView(u.buffer).setFloat64(1,now());A.pub(topic,u);sent[k]++};
+  t0=now();let closed=0;B.onClose=()=>closed++;A.onClose=()=>closed++;while(now()-t0<8000){const t=now()-t0;while(sent.S<t/85)one('S',900);while(sent.V<t/62)one('V',210);while(sent.E<t/400)one('E',300);await wait(20)}
+  await wait(1500);const q=(k)=>Math.round(100*got[k]/sent[k]),m=Math.round(med(lag)),worst=Math.min(q('S'),q('V'),q('E')),late=Math.round(lag.sort((x,y)=>x-y)[Math.floor(lag.length*.95)]||-1);raw(name+': open in '+ms+' ms, arrived: moves '+q('S')+'%, voice '+q('V')+'%, events '+q('E')+'%, delay '+m+' ms (95%: '+late+' ms)'+(closed?', closed '+closed:''));
+  A.onClose=B.onClose=null;A.close();B.close();const st=worst>=95&&m<700?'ok':worst>=40?'mid':'bad';set(st,st==='ok'?'works':st==='mid'?'weak':'nothing arrives',(worst>0?'Delay '+m+' ms, ':'')+worst+'% arrives');return{name,ok:st==='ok',mid:st==='mid',m,worst}}
+// a direct line between two ends in this page. only: through a go-between
+async function direct(only){
+  const set=row(only?'Direct line through a go-between':'Direct line'),mk=()=>new RTCPeerConnection({iceServers:L.ICE,iceTransportPolicy:only?'relay':'all'});if(!self.RTCPeerConnection){set('bad','missing','This browser cannot do it');return{ok:false}}
+  const a=mk(),b=mk(),kinds={},err=[];const ch=(p)=>({r:p.createDataChannel('r',{negotiated:true,id:0,ordered:true}),u:p.createDataChannel('u',{negotiated:true,id:1,ordered:false,maxRetransmits:0})});const x=ch(a),y=ch(b);let n=0,nr=0;const lag=[];y.u.binaryType=y.r.binaryType='arraybuffer';y.u.onmessage=(e)=>{n++;lag.push(now()-new DataView(e.data).getFloat64(1))};y.r.onmessage=()=>nr++;
+  for(const [p,o] of [[a,b],[b,a]]){p.onicecandidate=(e)=>{if(e.candidate){const t=(e.candidate.candidate.match(/ typ (\w+)/)||[])[1]||'?';kinds[t]=(kinds[t]||0)+1;o.addIceCandidate(e.candidate).catch(()=>{})}};p.onicecandidateerror=(e)=>{const s=(e.url||'')+' '+e.errorCode;if(!err.includes(s))err.push(s)}}
+  const t0=now();try{await a.setLocalDescription(await a.createOffer());await b.setRemoteDescription(a.localDescription);await b.setLocalDescription(await b.createAnswer());await a.setRemoteDescription(b.localDescription)}catch(e){raw('direct: '+e)}
+  while(now()-t0<14000&&!(x.u.readyState==='open'&&y.u.readyState==='open'))await wait(100);const ms=Math.round(now()-t0),open=x.u.readyState==='open';let s=0;if(open){const t1=now();while(now()-t1<4000){while(s<(now()-t1)/55){const u=new Uint8Array(900);new DataView(u.buffer).setFloat64(1,now());x.u.send(u);x.r.send(u.slice(0,200));s++}await wait(15)}await wait(800)}
+  const pc=open?Math.round(100*n/s):0;raw((only?'go-between':'direct')+': '+(open?'open in '+ms+' ms, fast lane '+pc+'%, sure lane '+Math.round(100*nr/s)+'%, delay '+Math.round(med(lag))+' ms':'no connection')+', ways found '+JSON.stringify(kinds)+(err.length?', errors '+err.slice(0,6).join('; '):''));a.close();b.close();set(open&&pc>80?'ok':open?'mid':only?'mid':'bad',open&&pc>80?'works':open?'weak':'no',open?'':only?'Not needed as long as a relay server works':'');return{ok:open&&pc>80,kinds,srflx:!!kinds.srflx}}
+(async()=>{raw('GORA build '+V.BUILD+', '+navigator.userAgent);raw(location.href);
+  const R=await Promise.all(L.BROKERS.concat(L.MORE||[]).map((u)=>relay(u).catch((e)=>{raw(u+' '+e);return{ok:false}})));const D=await direct(false),G=await direct(true);const good=R.filter(r=>r.ok).length,some=R.filter(r=>r.ok||r.mid).length;
+  const b=$('sum');if(good>=2){b.className='big ok';b.textContent='Your connection is fine. '+good+' of '+R.length+' relay servers work here.'}else if(some){b.className='big mid';b.textContent='Only '+some+' of '+R.length+' relay servers work here. Playing together may be shaky.'}else{b.className='big bad';b.textContent='No relay server can be reached from here. This network blocks them. Try another Wi-Fi or a phone hotspot.'}raw('done')})();
+})();
+</script></body></html>
