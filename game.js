@@ -7,7 +7,7 @@
   'use strict';
   const M = (V.m = {});
   // which version this is. Only the same ones meet in a room. V.HASH: what is in each file, so nobody gets an old one from his browser's memory after an update
-  V.BUILD = 12; V.url = (f) => (V.HASH && V.HASH[f] ? f + '?v=' + V.HASH[f] : f);
+  V.BUILD = 13; V.url = (f) => (V.HASH && V.HASH[f] ? f + '?v=' + V.HASH[f] : f);
 
   M.v = (x = 0, y = 0, z = 0) => [x, y, z];
   M.copy = (a, o = [0, 0, 0]) => ((o[0] = a[0]), (o[1] = a[1]), (o[2] = a[2]), o);
@@ -2139,16 +2139,16 @@ void main(){ ${clip ? CUT : ''} float c = floor(vLay), rough = fract(vLay), meta
   const thingG = [THING_VS, HEAD + LIGHT + `in vec3 vN, vCol, vW, vP, vR; in vec2 vUV; flat in float vLay, vOwn; out vec4 o;
 void main(){ float al = fract(vLay); vec3 e = uCam - vW; float dist = length(e); vec3 v = e / dist, n = normalize(vN); if (dot(n, v) < 0.0) n = -n; float fr = pow(1.0 - dot(n, v), 3.0); vec3 a = vCol.r > 1.5 ? vec3(vCol.r - 2.0, vCol.gb) : vCol; if (vCol.r > 1.5) al = al * 1.4 + 0.10;
   vec3 c = lit(a * 0.9, n, vW, 0.92, 0.0, v, dist) + a * 0.03; o = vec4(tone(c * 1.25), clamp(al * 1.15 + fr * 0.42, 0.0, 0.94)); }`];
-  const skin = (clip) => [HEAD + `in vec3 aPos, aNrm; in vec2 aUV; in vec4 aJ, aWt; uniform mat4 uVP; uniform mat4 uBones[30]; out vec3 vN, vW, vP, vR; out vec2 vUV; out mat3 vM;
+  const skin = (clip, thin) => [HEAD + `in vec3 aPos, aNrm; in vec2 aUV; in vec4 aJ, aWt; uniform mat4 uVP; uniform mat4 uBones[30]; out vec3 vN, vW, vP, vR; out vec2 vUV; out mat3 vM;
 void main(){ mat4 m = aWt.x * uBones[int(aJ.x)] + aWt.y * uBones[int(aJ.y)] + aWt.z * uBones[int(aJ.z)] + aWt.w * uBones[int(aJ.w)]; vec4 w = m * vec4(aPos, 1.0); vW = w.xyz; vM = mat3(m); vN = vM * aNrm; vR = aNrm; vP = aPos; vUV = aUV; gl_Position = uVP * w; }`,
     HEAD + LIGHT + (clip ? CLIP : '') + `uniform sampler2D uTex; uniform sampler2DArray uGrain; uniform vec3 uTint, uEmit; in vec3 vN, vW, vP, vR; in vec2 vUV; in mat3 vM; out vec4 o;
-void main(){ ${clip ? CUT : ''} vec3 n = normalize(gl_FrontFacing ? vN : -vN), e = uCam - vW; float dist = length(e); vec3 v = e / dist, a = texture(uTex, vUV).rgb; float hot = dot(uEmit, vec3(1.0)), nr = smoothstep(9.0, 1.6, dist);
+void main(){ ${clip ? CUT : ''} vec3 n = normalize(gl_FrontFacing ? vN : -vN), e = uCam - vW; float dist = length(e); ${thin ? 'if (dist < (gl_FrontFacing ? 0.13 : 0.95)) discard;' : ''} vec3 v = e / dist, a = texture(uTex, vUV).rgb; float hot = dot(uEmit, vec3(1.0)), nr = smoothstep(9.0, 1.6, dist);
   // folds and pores: old, damp hide pulled over something that is not an ape
   vec3 w = pow(abs(normalize(vR)), vec3(5.0)); w /= w.x + w.y + w.z; const float K = 2.7; vec3 x = texture(uGrain, vec3(vP.zy * K, 3.0)).rgb, y = texture(uGrain, vec3(vP.xz * K, 3.0)).rgb, z = texture(uGrain, vec3(vP.xy * K, 3.0)).rgb; float tn = x.b * w.x + y.b * w.y + z.b * w.z; x.rg = x.rg * 2.0 - 1.0; y.rg = y.rg * 2.0 - 1.0; z.rg = z.rg * 2.0 - 1.0; vec3 g = vec3(0.0, x.g, x.r) * w.x + vec3(y.r, 0.0, y.g) * w.y + vec3(z.r, z.g, 0.0) * w.z; float bare = 1.0 - min(hot * 4.0, 1.0);
   n = normalize(n - normalize(vM * vec3(1.0, 0.0, 0.0)) * g.x * 1.5 * nr * bare - normalize(vM * vec3(0.0, 1.0, 0.0)) * g.y * 1.5 * nr * bare - normalize(vM * vec3(0.0, 0.0, 1.0)) * g.z * 1.5 * nr * bare); a = a * a * uTint * mix(1.0, 0.42 + 1.15 * tn, bare);
   vec3 c = lit(a * 1.25, n, vW, mix(0.30, 0.62, smoothstep(0.35, 0.75, tn)) * bare, 0.0, v, dist); c += c * pow(1.0 - max(dot(n, v), 0.0), 3.0) * 0.8; if (!gl_FrontFacing) c *= smoothstep(0.1, 1.2, dist) * 0.5; o = vec4(tone(c + uEmit * exp(-dist * 0.03)), 1.0); }`]; // a claw closed over your face is dark inside
   const SRC = {
-    world: world(false), worldM: world(true), prop: world(false, PROP_VS), propM: world(true, PROP_VS), thing: thing(false), thingM: thing(true), thingG, skin: skin(false), skinM: skin(true),
+    world: world(false), worldM: world(true), prop: world(false, PROP_VS), propM: world(true, PROP_VS), thing: thing(false), thingM: thing(true), thingG, skin: skin(false), skinT: skin(false, true), skinM: skin(true),
     glass: [WORLD_VS, HEAD + LIGHT + `in vec3 vN, vCol, vW; in vec2 vUV; flat in float vLay; out vec4 o;
 void main(){ vec3 n = normalize(vN), e = uCam - vW; float dist = length(e); vec3 v = e / dist; if (dot(n, v) < 0.0) n = -n; float fr = pow(1.0 - abs(dot(n, v)), 3.0);
   vec3 c = lit(vCol * vCol, n, vW, 0.9, 0.0, v, dist) + vCol * 0.012; float sm = 0.5 + 0.5 * sin(vUV.x * 7.0 + sin(vUV.y * 5.0) * 2.0) * sin(vUV.y * 4.0); float a = 0.15 + fr * 0.5 + 0.1 * sm;
@@ -2289,7 +2289,7 @@ void main(){ vec3 s = aPos * 7.0 + vec3(sin(uTime * 0.13 + aPos.y * 40.0), sin(u
     // skins: [{bones, full (with the head), meshes}], quads: [{tex, pos, right, up, w, h, col, top}]
     scene(vp, cam, skins, quads) {
       const gl = this.gl; this.eye = cam; this.at = this.world.region(cam[0], cam[2]);
-      this.drawSkins('skin', vp, cam, skins); if (this.gore) this.gore.solid(vp, cam, null); const m = this.pane(vp, cam); this.drawWorld('world', vp, cam, null, this.short ? 30 : this.lite ? 38 : 48); const seen = this.props ? this.drawProps('prop', vp, cam) : []; if (m) gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP); if (this.gore) this.gore.marks(vp, cam);
+      this.drawSkins(this.thin ? 'skinT' : 'skin', vp, cam, skins); if (this.gore) this.gore.solid(vp, cam, null); const m = this.pane(vp, cam); this.drawWorld('world', vp, cam, null, this.short ? 30 : this.lite ? 38 : 48); const seen = this.props ? this.drawProps('prop', vp, cam) : []; if (m) gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP); if (this.gore) this.gore.marks(vp, cam);
       if (m) this.mirror(vp, cam, skins, quads, m);
       gl.enable(gl.BLEND); const flat = quads.filter((q) => !q.top); this.drawQuads(vp, flat);
       gl.depthMask(false); { const g = seen.filter((p) => p.mesh.glass); if (g.length) { const D = (p) => (p.m[12] - cam[0]) ** 2 + (p.m[13] - cam[1]) ** 2 + (p.m[14] - cam[2]) ** 2; g.sort((a, b) => D(b) - D(a)); this.crowd('thingG', vp, cam, null, g); } } if (this.sky && this.sky[this.at]) this.drawQuads(vp, this.sky[this.at]); if (this.glass[this.at]) { this.use('glass', vp, cam); this.draw(this.glass[this.at]); }
@@ -2600,7 +2600,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   V.Joint = Joint;
 
   // ---------- a hand (yours or a monster's) holding a spot on a lump
-  class Grip { constructor(lump, world, k) { this.b = lump; this.l = [0, 0, 0]; this.set(lump, world); this.to = world.slice(); this.was = world.slice(); this.k = k; this.F = [0, 0, 0]; this.f = 0; this.q = null; this.max = 1e9; }
+  class Grip { constructor(lump, world, k) { this.b = lump; this.l = [0, 0, 0]; this.set(lump, world); this.to = world.slice(); this.was = world.slice(); this.k = k; this.F = [0, 0, 0]; this.f = 0; this.q = null; this.max = 1e9; this.palm = null; }
     set(lump, w) { this.b = lump; const c = rot({ qx: -lump.qx, qy: -lump.qy, qz: -lump.qz, qw: lump.qw }, w[0] - lump.x, w[1] - lump.y, w[2] - lump.z, [0, 0, 0]); this.l = c; }
     at() { const r = rot(this.b, this.l[0], this.l[1], this.l[2], [0, 0, 0]); r[0] += this.b.x; r[1] += this.b.y; r[2] += this.b.z; return r; }
     solve(h, t) { const b = this.b, r = rot(b, this.l[0], this.l[1], this.l[2], [0, 0, 0]), x = this.was[0] + (this.to[0] - this.was[0]) * t, y = this.was[1] + (this.to[1] - this.was[1]) * t, z = this.was[2] + (this.to[2] - this.was[2]) * t; close(b, null, r, r, x - b.x - r[0], y - b.y - r[1], z - b.z - r[2], 1 / (this.k * h * h));
@@ -2844,7 +2844,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   class Body {
     // o: {phys, rig (posed by someone), scale, fur, own}
     constructor(o) {
-      this.id = ++UID; this.ph = o.phys; this.rig = o.rig; this.s = o.scale; this.fur = o.fur; this.own = !!o.own; this.pal = new Float32Array(P.NM * 12); this.bm = new Float32Array(34 * 12); this.pm = new Float32Array(22 * 12); this.fresh = true; this.has = new Array(22).fill(true); this.st = new Uint8Array(20); this.prog = new Float32Array(20); this.hold = Float32Array.from({ length: 20 }, (_, t) => (t < 8 ? rnd(0.78, 1.3) : rnd(0.85, 1.15))); this.open = false; this.inner = []; this.soak = null; this.soakT = null; this.soakNew = false; this.eyes = 1; this.splat = 0; this.wet = 1; this.fade = 0; this.mid = [0, 0, 0]; this.size = 1; this.jaw = 0; this.jawV = 0; this.loll = 0; this.agape = false; this.limpT = 0; this.age = 0; this.posed = true; this.muscle = 0; this.mix = 0; this.goal = {}; this.asleep = false; this.idle = 0; this.rest = 0; this.tough = 1; this.gone = false; this.lumps = []; this.L = []; this.joints = []; this.pairs = []; this.chain = null; this.org = ORG.map((d, i) => ({ d, i, st: 0, L: null, prog: 0 })); this.gut = null; this.beat = 1; this.bloodH = [0, 0]; this.slotT = new Float32Array(P.SL); this.curl = Array.from({ length: 6 }, () => rnd(0.25, 0.75)); this.fk = new Float32Array(34 * 12);
+      this.id = ++UID; this.ph = o.phys; this.rig = o.rig; this.s = o.scale; this.fur = o.fur; this.own = !!o.own; this.pal = new Float32Array(P.NM * 12); this.bm = new Float32Array(34 * 12); this.pm = new Float32Array(22 * 12); this.fresh = true; this.has = new Array(22).fill(true); this.st = new Uint8Array(20); this.prog = new Float32Array(20); this.hold = Float32Array.from({ length: 20 }, (_, t) => (t < 8 ? rnd(0.78, 1.3) : rnd(0.85, 1.15))); this.open = false; this.inner = []; this.soak = null; this.soakT = null; this.soakNew = false; this.eyes = 1; this.splat = 0; this.wet = 1; this.fade = 0; this.mid = [0, 0, 0]; this.size = 1; this.jaw = 0; this.jawV = 0; this.loll = 0; this.agape = false; this.limpT = 0; this.age = 0; this.posed = true; this.muscle = 0; this.mix = 0; this.goal = {}; this.asleep = false; this.idle = 0; this.rest = 0; this.tough = 1; this.sep = null; this.wide = 1; this.gone = false; this.lumps = []; this.L = []; this.joints = []; this.pairs = []; this.chain = null; this.org = ORG.map((d, i) => ({ d, i, st: 0, L: null, prog: 0 })); this.gut = null; this.beat = 1; this.bloodH = [0, 0]; this.slotT = new Float32Array(P.SL); this.curl = Array.from({ length: 6 }, () => rnd(0.25, 0.75)); this.fk = new Float32Array(34 * 12);
       const D = V.GORE_META.slots; if (!V.SLOTN) V.SLOTN = D.map(([p, b]) => { const q = new Set(b === 1 ? [...route(p, CHEST), ...route(p, BELLY)] : b === 3 ? [...route(p, CHEST), ...route(p, HEADL)] : route(p, OWN[b])); return [...q]; });
       this.build(); this.ph.bodies.push(this);
     }
@@ -2919,17 +2919,20 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
 
     // ---------- pulling: every joint feels how hard it is being pulled, and gives when that is too much
     strain(dt, ph) {
-      this.limpT += dt;
+      this.limpT += dt; if (this.prey) this.wide = this.parting(ph); else { this.wide = 1; this.sep = null; }
       let lead = -1; for (let t = 0; t < 8; t++) if (this.st[t] < 2 && this.prog[t] > 0.12 && (lead < 0 || this.prog[t] > this.prog[lead])) lead = t;
       for (const j of this.joints) { j.slack = j.slack > 0.0005 ? j.slack * (1 - 7 * dt) : 0; j.f += (Math.min(j.sum / (ph.sub || 8), 2600) - j.f) * 0.2; j.sum = 0; if (this.limpT < 0.25) j.f = Math.min(j.f, 200); if (j.id > 7 || this.st[j.id] === 2) continue; this.load(j.id, Math.min(j.f, this.pulled(j.id, ph)) * (this.calm > 0 ? 0.3 : 1), lead >= 0 && lead !== j.id ? dt * 0.22 : dt); } this.calm = Math.max(0, (this.calm || 0) - dt);
       for (const g of ph.grips) { if (g.b.owner !== this || g.b.kin) continue; const p = g.part; if (g.org !== undefined) { const o = this.org[g.org]; if (o.st < 2) this.loadOrg(o, g, dt); continue; } if (p === undefined || p < 0) continue; const t = TEAR[p]; if (t >= 8 && t !== 14 && this.st[t] < 2) this.load(t, g.f, dt, g); }
       // the head comes apart only when both sides are pulled away from each other
-      if (this.st[14] < 2) { const a = ph.grips.find((g) => g.b.owner === this && g.side === 1), b = ph.grips.find((g) => g.b.owner === this && g.side === -1 && g !== a); if (a && b) { const l = this.lumpOf(HEADL), x = l.dir([1, 0, 0]), f = Math.min(M.dot(a.F, x), -M.dot(b.F, x)); if (f > 0) this.load(14, f * 2, dt, b); } }
+      if (this.st[14] < 2) { const a = ph.grips.find((g) => g.b.owner === this && g.side === 1), b = ph.grips.find((g) => g.b.owner === this && g.side === -1 && g !== a); if (a && b) { const l = this.lumpOf(HEADL), x = l.dir([1, 0, 0]), f = Math.min(M.dot(a.F, x), -M.dot(b.F, x)); if (f > 0) this.load(14, f * 2 * (this.prey ? V.MAUL.give : 1), dt, b); } }
     }
     // only hands and claws tear: a fall, a bump or its own weight never does. How hard is this place being pulled from each side?
-    pulled(t, ph) { let na = 0, nb = 0; const A = [0, 0, 0], B = [0, 0, 0]; for (const g of ph.grips) { if (g.b.owner !== this || g.b.kin || g.gut) continue; let p = g.part; if (g.org !== undefined) p = ORG[g.org][1]; if (p === undefined || p < 0) continue; let q = p, outer = false; while (q >= 0) { if (q !== CHEST && TEAR[q] === t) outer = true; if (q !== CHEST && this.st[TEAR[q]] === 2) break; q = DAD[q]; } if (outer) { na++; M.add(A, g.F, A); } else { nb++; M.add(B, g.F, B); } } const a = M.len(A), b = M.len(B); return na && nb ? Math.min(a, b) * 1.2 : Math.max(a, b) * (this.own && this.posed ? 1.1 : 0.62); }
+    pulled(t, ph) { let na = 0, nb = 0; const A = [0, 0, 0], B = [0, 0, 0]; for (const g of ph.grips) { if (g.b.owner !== this || g.b.kin || g.gut) continue; let p = g.part; if (g.org !== undefined) p = ORG[g.org][1]; if (p === undefined || p < 0) continue; let q = p, outer = false; while (q >= 0) { if (q !== CHEST && TEAR[q] === t) outer = true; if (q !== CHEST && this.st[TEAR[q]] === 2) break; q = DAD[q]; } if (outer) { na++; M.add(A, g.F, A); } else { nb++; M.add(B, g.F, B); } } const a = M.len(A), b = M.len(B); return na && nb ? Math.min(a, b) * (this.prey ? 1.2 * V.MAUL.give : 1.2) : this.prey ? 0 : Math.max(a, b) * (this.own && this.posed ? 1.1 : 0.62); }
+    // the living only come apart when two claws part: being shaken or carried about does not do it. 0-1: how far have they, since both of them took hold?
+    parting(ph) { let a = null, b = null; for (const g of ph.grips) if (g.b.owner === this && g.palm && (g.part === undefined || g.part < 0 || this.joined(g.part))) { if (a) b = g; else a = g; } if (!b) { this.sep = null; return 1; } const s = M.dist(a.palm, b.palm); this.sep = typeof this.sep === 'number' ? Math.min(this.sep, s) : s; return M.clamp((s - this.sep - V.MAUL.idle) / V.MAUL.wide, 0, 1); }
     get easy() { return this.alive || this.held ? 1 : DEAD; } // the dead come apart in your hands
-    load(t, f, dt, g) { const K = TR[t].hold * this.hold[t] * this.tough * (this.st[t] === 1 && this.easy < 1 ? DEAD * 0.6 : this.easy), over = f / K; if (over < 0.8) { if (this.st[t] === 0) this.prog[t] = Math.max(0, this.prog[t] - dt * 0.4); return; } this.prog[t] += dt * Math.min(9, (over - 0.8) * 4.2) * (TR[t].hold < 300 ? 1.8 : 1); if (this.prog[t] > 0.22 && this.st[t] === 0) this.crack(t, g); if (this.st[t] === 1) { this.gapTo(t); if (this.prog[t] >= 1) this.rip(t, g); } }
+    load(t, f, dt, g) { if (this.prey) f *= this.wide; const K = TR[t].hold * this.hold[t] * this.tough * (this.st[t] === 1 && this.easy < 1 ? DEAD * 0.6 : this.st[t] === 1 && this.prey ? 0.5 : this.easy), over = f / K; if (over < 0.8) { if (this.st[t] === 0) this.prog[t] = Math.max(0, this.prog[t] - dt * 0.4); return; } this.prog[t] += dt * Math.min(this.prey ? 1.8 : 9, (over - 0.8) * 4.2) * (TR[t].hold < 300 ? 1.8 : 1); // the living take their time, however hard the claws pull
+      if (this.prog[t] > 0.22 && this.st[t] === 0) this.crack(t, g); if (this.st[t] === 1) { this.gapTo(t); if (this.prog[t] >= 1) this.rip(t, g); } }
     gapTo(t) { const j = this.joints.find((q) => q.id === t); if (j) j.gap = this.s * TR[t].r * M.clamp((this.prog[t] - 0.2) * 1.25, 0, 1) * (t === 14 ? 0.5 : 0.95); }
     loadOrg(o, g, dt) { const over = g.f / (o.d[5] * this.tough * Math.min(1, this.easy * 1.6)); if (over < 0.7) return; o.prog += dt * Math.min(12, (over - 0.7) * 7); if (o.st === 0 && o.prog > 0.15) this.free(o); if (o.st === 1) { if (o.j) o.j.gap = this.s * 0.16 * M.clamp(o.prog, 0, 1); if (o.prog >= 1) this.pluck(o); } }
 
@@ -3018,23 +3021,24 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
 
 // ===== hands.js =====
 // Your hands on bodies: squeeze the grip or the trigger to take hold of whatever is under your palm, pull to tear it.
-// Only the dead, and loose pieces: nobody who is alive can be grabbed or torn by another player.
+// Only the dead, and loose pieces: nobody who is alive can be grabbed or torn by another player, unless that player is the monster (beast.js, maul.js).
 (function (V) {
   'use strict';
   const M = V.m, REACH = 0.14, OWN = 0.085, LATE = 0.4;
   class Hands {
     constructor(app) { this.app = app; this.g = [null, null]; this.on = [false, false]; this.shutT = [9, 9]; this.near = [false, false]; this.buzz = [0, 0]; this.last = [null, null]; }
     // pos/q: palm in the world. press: how far each hand is closed, 0-1
-    update(dt, pos, q, press, free) {
+    // beast: you are the monster, and these are its claws
+    update(dt, pos, q, press, free, beast) {
       const ph = this.app.ph, me = this.app.me; for (let i = 0; i < 2; i++) {
-        const has = !me.st[2 + i] && !me.st[4 + i] && !me.st[6 + i], was = this.on[i]; this.on[i] = has && free && (was ? press[i] > 0.3 : press[i] > 0.45); this.shutT[i] = this.on[i] ? (was ? this.shutT[i] + dt : 0) : 9; let g = this.g[i]; const T = this.app.things, held = T ? T.hand(i, this.on[i], this.shutT[i] < LATE && !g && !(this.app.pull && this.app.pull.h[i]), pos[i], dt, has, free) : false;
+        const has = !!beast || (!me.st[2 + i] && !me.st[4 + i] && !me.st[6 + i]), was = this.on[i]; this.on[i] = has && free && (was ? press[i] > 0.3 : press[i] > 0.45); this.shutT[i] = this.on[i] ? (was ? this.shutT[i] + dt : 0) : 9; let g = this.g[i]; const T = this.app.things, held = T && !beast ? T.hand(i, this.on[i], this.shutT[i] < LATE && !g && !(this.app.pull && this.app.pull.h[i]), pos[i], dt, has, free) : false;
         if (g && (!ph.grips.includes(g) || g.b.owner.gone)) { this.drop(i); g = null; } if (g && !this.on[i]) { this.drop(i); g = null; }
-        if (this.on[i] && !g && !held && this.shutT[i] < LATE && !(this.app.pull && this.app.pull.h[i])) g = this.take(i, pos[i], q[i]); // closed a moment too early: it still catches what it reaches
-        if (g) { M.copy(pos[i], g.to); g.q = M.qmul(q[i], g.q0); if (M.dist(g.at(), pos[i]) > 0.75) { this.drop(i); g = null; } else this.feel(i, g, dt); }
-        else if (has && free && !held) { const n = !!this.under(pos[i], 0.07); if (n && !this.near[i]) { this.app.pulse(i, 0.18, 12); if (!this.told && this.app.hud) { this.told = true; this.app.hud.say('Squeeze to grab. Pull to rip.', 4500); } } this.near[i] = n; } // a tick when there is something to grab
+        if (this.on[i] && !g && !held && this.shutT[i] < LATE && !(this.app.pull && this.app.pull.h[i])) g = beast ? beast.take(i, pos[i], q[i]) : this.take(i, pos[i], q[i]); // closed a moment too early: it still catches what it reaches
+        if (g) { if (g.palm) M.copy(pos[i], g.palm); M.copy(pos[i], g.to); if (g.off) { M.scale(g.off, Math.exp(-dt * 9), g.off); M.add(g.to, g.off, g.to); } g.q = M.qmul(q[i], g.q0); if (M.dist(g.at(), pos[i]) > (beast ? V.MAUL.far : 0.75)) { this.drop(i); g = null; } else this.feel(i, g, dt); }
+        else if (has && free && !held) { const n = beast ? !!beast.under(i, pos[i]) : !!this.under(pos[i], 0.07); if (n && !this.near[i]) { this.app.pulse(i, beast ? 0.35 : 0.18, beast ? 25 : 12); if (!beast && !this.told && this.app.hud) { this.told = true; this.app.hud.say('Squeeze to grab. Pull to rip.', 4500); } } this.near[i] = n; } // a tick when there is something to grab
         const l = this.last[i], v = l && dt > 0 ? M.scale(M.sub(pos[i], l), 1 / dt) : [0, 0, 0], sp = M.len(v); if (sp > 8) M.scale(v, 8 / sp, v); this.last[i] = pos[i].slice(); ph.hands[i] = has ? { p: pos[i], v, busy: g ? g.b : null, felt: 0, soft: sp < 0.8 || press[i] > 0.15 } : null; // a slap knocks a body about, a hand reaching for it does not push it away
       }
-      for (const a of this.app.apes.live) { if (a.far) continue; const h = this.app.ph.grips.some((g) => (g.hand >= 0 || g.peer) && g.b.owner === a.body); if (a.state !== 'caught') a.held(h); }
+      for (const a of this.app.apes.live) { if (a.far) continue; const h = this.app.ph.grips.some((g) => (g.hand >= 0 || g.peer) && g.b.owner === a.body && this.firm(a.body, g)); if (a.state !== 'caught') a.held(h); }
     }
     under(p, r) { let b = null; for (const B of this.app.ph.bodies) { if (B.held) continue; const h = B.find(p, B.own ? Math.min(r, OWN) : r, B.own ? (k) => !B.whole(k) : B.friend || (B.ape && !B.ape.dead) ? (k) => !B.joined(k) : null, !B.own); if (h && (!b || h.d < b.d)) b = h; } return b; }
     take(i, p, q) {
@@ -3044,12 +3048,16 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     pull(i, B, n, p) { const o = B.gut, L = new V.Lump([0, 0, 0], 0.2, [[0, 0, 0, 0.02]], 1); L.owner = B; L.kin = true; L.x = p[0]; L.y = p[1]; L.z = p[2]; const g = new V.Grip(L, p, 1); g.hand = i; g.q0 = [0, 0, 0, 1]; g.gut = [o, n]; g.at = () => [L.x, L.y, L.z]; g.force = () => (g.f = 0); this.app.ph.grips.push(g); this.g[i] = g; o.pin[n] = 0; (o.grip || (o.grip = {}))[n] = p.slice(); this.app.pulse(i, 0.4, 30); this.app.tell('grab', g, i); return g; }
     feel(i, g, dt) {
       if (g.gut) { const [s, n] = g.gut, k = n * 3; if (s.dead) return; s.pin[n] = 0; M.copy(g.to, s.grip[n]); g.b.x = g.to[0]; g.b.y = g.to[1]; g.b.z = g.to[2]; for (let c = 0; c < 3; c++) s.x[k + c] = s.o[k + c] = g.to[c]; s.still = 0; s.owner.wake(); return; }
-      this.buzz[i] -= dt; const f = Math.min(1, g.f / 500); if (f > 0.12 && this.buzz[i] <= 0) { this.buzz[i] = 0.05; this.app.pulse(i, 0.08 + f * 0.5, 40); }
+      this.buzz[i] -= dt; const f = Math.min(1, g.f / (g.palm ? 5000 : 500)); if (f > 0.12 && this.buzz[i] <= 0) { this.buzz[i] = 0.05; this.app.pulse(i, 0.08 + f * 0.5, 40); }
     }
     drop(i) { const g = this.g[i]; this.g[i] = null; if (g && g.gut) { const s = g.gut[0]; if (s.grip) { delete s.grip[g.gut[1]]; if (!Object.keys(s.grip).length) s.grip = null; } } if (g) { this.app.ph.grips = this.app.ph.grips.filter((q) => q !== g); this.app.tell('let', null, i); } }
     clear() { this.drop(0); this.drop(1); this.on = [false, false]; if (this.app.things) this.app.things.dropAll(); }
     // is this hand busy, with a body or with a thing?
     full(i) { const T = this.app.things; return this.g[i] || (T && (T.h[i] || T.used[i])) || null; }
+    // how far behind your claws a body is that somebody else runs
+    lead(B) { const e = [0, 0, 0]; let n = 0; for (let i = 0; i < 2; i++) { const g = this.g[i]; if (!g || g.gut || g.b.owner !== B) continue; const p = g.at(); for (let c = 0; c < 3; c++) e[c] += g.to[c] - p[c]; n++; } return n ? M.scale(e, 1 / n) : null; }
+    // does this grip hold the one who is still alive, or only a piece that has come off him?
+    firm(b, g) { return !!g && (g.part === undefined || g.part < 0 || b.joined(g.part)); }
     // is this body being torn by you, and with which hands
     on_(body) { return [0, 1].filter((i) => this.g[i] && this.g[i].b.owner === body); }
   }
@@ -4461,7 +4469,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
       this.shape = Object.assign(Object.create(V.Shape.prototype), { rig: this.rig, parts: app.shape.parts.map((p) => Object.assign({}, p)) }); this.eye = s * 0.98; this.p = [at[0], 0, at[2]]; this.yaw = o.yaw === undefined ? rnd(0, 6.28) : o.yaw; this.v = 0; this.state = 'calm'; this.t = 0; this.path = null; this.pi = 1; this.goal = null; this.act = null; this.fast = rnd(4.4, 5.3); this.breath = 1; this.fear = 0; this.wary = 0; this.scare = null; this.look = M.qyaw(this.yaw); this.lookAt = null; this.phase = rnd(0, 9); this.think = rnd(0, 0.3); this.stuck = 0; this.dead = false; this.age = 0; this.low = 0; this.flat = 0; this.hop = 0; this.hopV = 0; this.gest = 0; this.gk = [0, 0]; this.gt = 0;
       this.far_ = rnd(0, 1); this.screamT = -9; this.bold = rnd(0, 1); this.nosy = rnd(0, 1); this.fun = rnd(0, 1); this.know = Array.from({ length: V.MONS }, () => ({ t: -99, seen: -99, p: [0, 0, 0] })); this.told = []; this.been = {}; this.called = -9; this.h = [0, 1].map((k) => { const q = this.ideal(k); return { p: q, a: q, b: q, s: 1 }; }); this.gy = this.w.floorY(this.p[0], this.p[2]); this.y = this.eye + this.gy; this.mouth = 0; this.blink = 0; this.animate(0.016); this.body.kins(); this.body.follow(0); this.body.sync(0);
     }
-    hook() { const b = this.body, A = this.app; b.onCrack = (t, p, big) => { A.goreSound('open', p, big); A.tell('tear', b, t, 1); if (this.far) return; this.hurt(p); if (t === 0 || t === 14) this.die(); }; b.onRip = (t, p) => { A.goreSound(t < 4 || t === 14 ? 'big' : 'limb', p, t); A.tell('tear', b, t, 2); if (!this.far) this.lost(t); A.hooks.ripped(this, t, p); }; b.onPop = (p, k) => { A.lastPop = b; A.goreSound('pop', p, k); }; b.onOrgan = (i, p, k) => { A.goreSound(k ? 'organ' : 'open', p, i); A.tell('organ', b, i, k ? 2 : 1); if (k && !this.far && (i === 0 || i === 7 || i === 8 || i === 3)) this.die(); }; }
+    hook() { const b = this.body, A = this.app; b.onCrack = (t, p, big) => { A.goreSound('open', p, big); A.tell('tear', b, t, 1); if (this.far) return; this.hurt(p); if ((t === 0 || t === 14) && !b.prey) this.die(); }; b.onRip = (t, p) => { A.goreSound(t < 4 || t === 14 ? 'big' : 'limb', p, t); A.tell('tear', b, t, 2); if (!this.far) this.lost(t); A.hooks.ripped(this, t, p); }; b.onPop = (p, k) => { A.lastPop = b; A.goreSound('pop', p, k); }; b.onOrgan = (i, p, k) => { A.goreSound(k ? 'organ' : 'open', p, i); A.tell('organ', b, i, k ? 2 : 1); if (k && !this.far && (i === 0 || i === 7 || i === 8 || i === 3)) this.die(); }; }
     ideal(k, lead = 0) { const f = [-Math.sin(this.yaw), 0, -Math.cos(this.yaw)], r = [-f[2], 0, f[0]], s = k ? 1 : -1, e = this.s / 0.69, w = 0.25 * e, a = (0.10 + lead) * 1; const x = this.p[0] + r[0] * s * w + f[0] * a, z = this.p[2] + r[2] * s * w + f[2] * a; return [x, this.floor(x, z), z]; }
     floor(x, z) { return this.w.floorY(x, z) + 0.012; }
     // arms it can still push with: 1 whole, 0.5 a stump, 0 nothing
@@ -4471,7 +4479,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     top() { const a = this.arm(0) + this.arm(1); return (this.halved ? 1.15 : this.fast * (0.80 + 0.20 * this.breath)) * (a > 1.7 ? 1 : a > 0.9 ? 0.62 : a > 0.4 ? 0.34 : 0); }
 
     hurt(p) { this.fear = 9; this.scare = p.slice(); this.mouth = 1; }
-    lost(t) { if (this.dead) return; if (t === 0 || t === 14) return this.die(); if (t === 1 && !this.spare) { if (Math.random() < 0.35 || this.lucky) { this.lucky = false; } else return this.die(); } this.fear = 12; this.wary = 25; if (this.legs === 0 && this.state !== 'held' && this.state !== 'caught') this.fall(); }
+    lost(t) { if (this.dead) return; if (t === 0 || t === 14 || (this.body.prey && V.doomed(this.body))) return this.die(); if (t === 1 && !this.spare) { if (Math.random() < 0.35 || this.lucky) { this.lucky = false; } else return this.die(); } this.fear = 12; this.wary = 25; if (this.legs === 0 && this.state !== 'held' && this.state !== 'caught') this.fall(); }
     die() { if (this.dead) return; this.dead = true; const b = this.body; b.alive = false; this.age = 0; b.limp(0.4); b.muscle = Math.max(b.muscle, 0.35); this.fade = rnd(1.1, 2.6); this.state = 'dead'; if (this.app.mind) this.app.mind.drop(this); this.app.apes.died(this); }
     // knocked or dropped: limp for a moment, then up again if it still can
     fall(t = rnd(0.7, 1.5)) { if (this.dead) return; this.body.limp(0.5); this.state = 'down'; this.t = t; }
@@ -4926,7 +4934,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     // run by another player: stand and reach as they say
     mirror(dt, t, app) {
       const k = this.snap && this.snap.length && t !== null ? V.pair(this.snap, t) : null; if (!k) return; const [a, c, w] = k, o = this.o; this.p[0] = a.x + (c.x - a.x) * w; this.p[2] = a.z + (c.z - a.z) * w; this.yaw = a.yaw + M.angWrap(c.yaw - a.yaw) * w; this.v = a.v + (c.v - a.v) * w; this.state = c.st; M.qslerp(a.look, c.look, w, this.look); const H = [0, 1].map((i) => M.lerp(a.h[i], c.h[i], w)), you = app.loco.headW; this.near = Math.hypot(you[0] - this.p[0], you[2] - this.p[2]); this.hush = !!c.hush; this.air = !c.claw && !c.ride ? a.e[1] + (c.e[1] - a.e[1]) * w : 0; this.quarry = c.who ? { who: c.who === app.net.num ? null : app.apes.live.find((q) => q.id === c.who) || {} } : null;
-      if (c.ride) { const q = a.ride ? a : c, on = [0, 1].map((i) => !!(c.tch & (1 << i))); for (let i = 0; i < 2; i++) { if (on[i] && !this.h[i].on) this.tread(this, H[i], this.v); this.h[i].on = on[i]; } const st = this.state; this.ride({ head: M.lerp(q.e, c.e, w), headQ: M.qslerp(q.look, c.look, w), hands: [0, 1].map((i) => ({ pos: H[i], q: M.qslerp(q.hq[i], c.hq[i], w) })), fingers: on.map((t) => (t ? [0.05, 0.05, 0.05] : [0.25, 0.25, 0.15])), touch: on, tilt: 0 }, dt); this.state = st; this.v = c.v; return; } if (this.rode) { this.rode = null; this.reins(); }
+      if (c.ride) { const q = a.ride ? a : c, on = [0, 1].map((i) => !!(c.tch & (1 << i))); for (let i = 0; i < 2; i++) { if (on[i] && !this.h[i].on) this.tread(this, H[i], this.v); this.h[i].on = on[i]; } const st = this.state; this.ride({ head: M.lerp(q.e, c.e, w), headQ: M.qslerp(q.look, c.look, w), hands: [0, 1].map((i) => ({ pos: H[i], q: M.qslerp(q.hq[i], c.hq[i], w) })), fingers: on.map((t, i) => (c.tch & (4 << i) ? [0.75, 0.75, 0.6] : t ? [0.05, 0.05, 0.05] : [0.25, 0.25, 0.15])), touch: on, tilt: 0 }, dt); this.state = st; this.v = c.v; return; } if (this.rode) { this.rode = null; this.reins(); }
       if (this.air > 0.02) for (const h of H) h[1] += this.air + 0.2; for (let i = 0; i < 2; i++) { const h = this.h[i], up = H[i][1] > 0.085; if (h.up && !up && !c.claw) this.tread(this, H[i], this.v); h.up = up; h.p = H[i]; h.s = up ? 0.5 : 1; }
       this.phase += dt * (1.2 + this.v); const wantP = this.state === 'stare' ? -0.12 : (0.06 + this.v * 0.055) * o.pitch; this.pitch += (wantP - this.pitch) * Math.min(1, dt * 6); const sway = (H[0][1] - H[1][1]) * 0.22, bob = (H[0][1] + H[1][1]) * 0.09; let pos = [this.p[0] + Math.sin(this.yaw) * this.pitch * 0.5, this.rootY + bob + this.air, this.p[2] + Math.cos(this.yaw) * this.pitch * 0.5], q = M.qmul(M.qmul(M.qyaw(this.yaw), M.qaxis([1, 0, 0], -this.pitch)), M.qaxis([0, 0, 1], sway));
       if (c.claw && a.claw) { const e = M.lerp(a.e, c.e, w), B = this.tpl.byName, R = this.rig.rest.rp, off = M.scale(M.sub(M.lerp(R[B['Eye.L']], R[B['Eye.R']], 0.5), R[B.Root]), o.scale), f = [-Math.sin(this.yaw), 0, -Math.cos(this.yaw)]; pos = [e[0] - f[0] * off[2], e[1] - off[1], e[2] - f[2] * off[2]]; q = M.qmul(M.qyaw(this.yaw), M.qaxis([1, 0, 0], -0.10)); }
@@ -5172,8 +5180,64 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   V.Attack = Attack;
 })(globalThis.V || (globalThis.V = {}));
 
+// ===== maul.js =====
+// A monster that somebody plays has no kill of its own: it has claws. It takes hold of whoever it can reach, and what is pulled hard enough comes off.
+// Here: the rules of it, and what it is like for you to be held. Your body goes limp in the claws and fights the way your own arms do, your eyes stay in
+// your head wherever that goes, and hard shaking gets you loose if it takes its time
+(function (V) {
+  'use strict';
+  const M = V.m, P = V.PART, UP = [0, 1, 0];
+  // k: how firmly a claw holds. give: how much of that pull the flesh feels, so that it takes a real pull with both arms. idle, wide: how far two claws may move apart before anything gives at all, and how much further until it gives fully. far: a claw this far from what it held has lost it. hold: seconds until anybody has wriggled out, shake: the same when you fight
+  // for all you are worth. grace: how long you cannot be taken again. near, dead: how close a claw has to be to the living and to what is left of them
+  const MAUL = (V.MAUL = { k: 9000, give: 0.27, idle: 0.06, wide: 0.2, far: 2.6, hold: 14, shake: 6, grace: 2.5, near: 0.32, dead: 0.24 });
+  // what a claw closes on as long as you live: nothing small, a hand is taken by the wrist
+  V.MAULED = [P.CHEST, P.BELLY, P.HEADL, P.HEADR, P.UAL, P.FAL, P.UAR, P.FAR];
+  // both claws on the same part: the second one takes its neighbour, or there would be nothing between them to tear
+  V.BESIDE = { [P.CHEST]: P.BELLY, [P.BELLY]: P.CHEST, [P.HEADL]: P.HEADR, [P.HEADR]: P.HEADL, [P.UAL]: P.CHEST, [P.UAR]: P.CHEST, [P.FAL]: P.UAL, [P.FAR]: P.UAR };
+  // nobody gets up again like this: no head, half a head, no belly, or no arms
+  const off = (b, k) => b.st[2 + k] === 2 || b.st[4 + k] === 2;
+  V.doomed = (b) => (b.st[0] === 2 ? 1 : b.st[14] === 2 ? 2 : b.st[1] === 2 ? 3 : off(b, 0) && off(b, 1) ? 4 : 0);
+  // is something about to give? Then nobody slips out in the last moment
+  V.giving = (b) => { for (const t of [0, 1, 2, 3, 4, 5, 6, 7, 14]) if (b.st[t] < 2 && b.prog[t] > 0.3) return true; return false; };
+  const SAY = [' let you go', ' ripped your head off', ' tore your head in half', ' tore you in half', ' tore your arms off'];
+
+  // ---------- you, in its claws. f: whoever plays it. thin: a claw this close to your eyes does not get in their way
+  class Captive {
+    constructor(app, m, f) {
+      const b = app.me; Object.assign(this, { app, m, f, b, you: true, who: null, t: 0, T: 0, done: false, fell: false, dead: 0, fight: 0, loose: 0, rel: [null, null], sp: [0, 0], flash: 0, thin: true, fate: { live: true }, last: app.loco.headW.slice(), beat: 0 });
+      app.hold.clear(); app.pull.clear(); app.panel.open = false; app.hud.until = 0; b.limp(0.5); b.held = this; b.prey = true; b.tough = 1; b.calm = 0.5; app.play('kill', 1); app.buzz(1, 400); app.hud.say('Shake your arms to get loose', 3000);
+    }
+    say() { return (this.m.name === 'Echo' ? '' : 'The ') + this.m.name + SAY[this.dead]; }
+    get claws() { return this.app.ph.grips.filter((g) => g.peer && g.b.owner === this.b && this.app.hold.firm(this.b, g)); }
+    update(dt, headL, headQ) {
+      const { app, b, f } = this, L = app.loco, R = app.rig; this.t += dt; this.T += dt; this.flash = Math.max(0, this.flash - dt * 3); const h = b.L[b.root[P.HEADL]] || b.L[b.root[P.HEADR]];
+      const rel = [0, 1].map((i) => M.sub(L.handW[i], this.last)); for (let i = 0; i < 2; i++) { const v = this.rel[i] ? Math.min(12, M.dist(rel[i], this.rel[i]) / Math.max(dt, 1e-3)) : 0; this.sp[i] += (v - this.sp[i]) * Math.min(1, dt * 9); } this.rel = rel;
+      // your eyes stay in your head, but never go into a wall with it
+      const W = app.world; let e = h.at(M.add(V.HEADPIVOT, R.eye)); if (W.dist(e[0], e[1], e[2]) < 0.1) e = W.sphereCast(this.last, e, 0.1).pos; L.toWorld(headL, L.headW); const d = M.sub(e, L.headW), l = M.len(d); M.addScaled(L.rigPos, d, l > 1.6 ? 1 : Math.min(1, dt * 18), L.rigPos); L.toWorld(headL, L.headW); L.vel = [0, 0, 0]; L.jumped(headL); this.last = L.headW.slice();
+      if (!b.posed) { // the body wants what your arms want
+        R.pose({ head: L.headW, headQ, hands: rel.map((r, i) => ({ pos: M.add(L.headW, r), q: (app.handWQ && app.handWQ[i]) || [0, 0, 0, 1] })), fingers: app.fing || [[0, 0, 0], [0, 0, 0]], touch: [false, false], normals: [UP, UP], scale: b.s, dt, flat: 0, eyes: 1, hideHead: true }); b.aims(); b.muscle = this.dead ? Math.max(0, 0.4 - this.T * 0.4) : 0.5; b.wake(); }
+      if (this.dead) { if (this.T > 1.9) this.finish(); return; } const how = V.doomed(b); if (how) { this.die(how); return; }
+      this.loose = this.claws.length && app.net.list.has(f.id) ? 0 : this.loose + dt; if (this.loose > 0.12) { this.free(app.net.list.has(f.id) ? 0 : 2); return; }
+      const hard = [0, 1].reduce((s, i) => s + (b.st[2 + i] || b.st[4 + i] ? 0 : M.clamp((this.sp[i] - 1) / 2.4, 0, 1)), 0) / 2, was = this.fight; this.fight += dt * (1 / MAUL.hold + hard * (1 / MAUL.shake - 1 / MAUL.hold)); if (Math.floor(this.fight * 8) !== Math.floor(was * 8)) { app.pulse(0, 0.35 + this.fight * 0.4, 60); app.pulse(1, 0.35 + this.fight * 0.4, 60); } { let k = 0; for (const v of b.st) if (v === 2) k++; if (this.torn !== undefined && k > this.torn) this.fight = Math.min(this.fight, 0.6); this.torn = k; } if (this.fight >= 1 && !V.giving(b)) this.free(1);
+    }
+    die(how) { const { app, b } = this; this.dead = how; this.fate = { live: false }; this.T = 0; b.alive = false; b.prey = false; app.hud.until = 0; app.play('rip', 1); app.buzz(1, 700); }
+    finish() { const { app, b } = this; this.done = true; b.tough = 1; b.prey = false; app.died(this); }
+    // out of its claws again, with whatever you have left. how: 0 it let go, 1 you slipped out, 2 whoever played it has gone (something else plays it now, and that is right in front of you)
+    free(how) {
+      const { app, b, f } = this, L = app.loco; if (b.st[0] || b.st[14]) { this.die(b.st[0] ? 1 : 2); return; } // with your neck open you go nowhere
+      this.drop(); this.done = this.fell = true; b.prey = false; b.tough = 1; b.held = null; b.muscle = 0; b.posed = true; b.mix = 0; b.kins(); app.rig.bodyYaw = null; L.vel = [0, 0.4, 0]; app.net.post(['l', f.num, how]);
+      if (how && app.round) app.round.graceT = app.gfx.time + (how === 2 ? 4 : MAUL.grace); app.buzz(0.8, 200); app.hud.say(how === 1 ? 'You slipped out. Run!' : 'It let go of you. Run!', 3000);
+    }
+    drop() { const { app, b } = this; app.ph.grips = app.ph.grips.filter((g) => !(g.peer && g.b.owner === b)); for (const f of app.net.list.values()) if (f.real) f.real = f.real.map((g) => (g && g.b.owner === b ? null : g)); }
+    dark() { return this.dead ? M.smooth(1.15, 1.85, this.T) : this.flash; }
+    apart() { return 0; }
+  }
+  V.Captive = Captive;
+})(globalThis.V || (globalThis.V = {}));
+
 // ===== beast.js =====
-// You are the monster. Your arms, its arms: the same way of moving, twice the size. Whoever your claws touch is caught.
+// You are the monster. Your arms, its arms: the same way of moving, twice the size. Close a claw on somebody and he is yours for a while; take hold with
+// the other one too and pull, and he comes apart.
 (function (V) {
   'use strict';
   const M = V.m, UP = [0, 1, 0];
@@ -5183,12 +5247,12 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   const CLAW = [[0.03, 0.06, 0, 0.10], [0.03, 0.15, 0.04, 0.08], [0.03, 0.15, -0.05, 0.08], [0.05, 0.24, 0.03, 0.07], [0.05, 0.24, -0.04, 0.07], [0, -0.06, 0, 0.09]];
   class Beast {
     constructor(app, m) {
-      this.app = app; this.m = m; m.rider = { head: app.loco.headW.slice(), headQ: [0, 0, 0, 1], mine: true }; m.far = null; m.busy = null; m.meal = null; m.state = 'roam'; m.quarry = null; this.rest = 0.6; this.count = 0; this.held = true;
+      this.app = app; this.m = m; m.rider = { head: app.loco.headW.slice(), headQ: [0, 0, 0, 1], mine: true }; m.far = null; m.busy = null; m.meal = null; m.state = 'roam'; m.quarry = null; this.rest = 0.6; this.count = 0; this.held = true; this.prey = null; this.hints = this.hints2 = 0;
       const L = app.loco; L.grow(SIZE[m.name] || SIZE.Stalker); L.crawl = false; L.stump = [0, 0]; L.bends = [false, false]; L.H = L.targetH; L.S = L.H; L.B = L.standH; app.hold.clear(); app.pull.clear(); app.things.dropAll(false); app.torch = false; m.rig.bodyYaw = null; this.hide(true);
     }
     // your own ape is nowhere while you are the monster
     hide(on) { const b = this.app.me; if (!b) return; b.away = b.shut = on; if (on) b.held = this; else if (b.held === this) b.held = null; }
-    off() { const { app, m } = this, L = app.loco; m.rider = null; m.rode = null; m.reins(); L.grow(null); L.H = L.targetH; L.S = L.H; L.B = L.standH; L.vel = [0, 0, 0]; this.hide(false); app.rig.bodyYaw = null; }
+    off() { if (this.prey) this.prey.b.prey = false; this.prey = null; this.app.hold.clear(); const { app, m } = this, L = app.loco; m.rider = null; m.rode = null; m.reins(); L.grow(null); L.H = L.targetH; L.S = L.H; L.B = L.standH; L.vel = [0, 0, 0]; this.hide(false); app.rig.bodyYaw = null; }
     // after you have moved. hands: [{pos, q}] in the world
     pose(dt, headW, headQ, handQ, fing) {
       const { m, app } = this, L = app.loco, R = m.rider; R.head = headW.slice(); R.headQ = headQ.slice(); if (app.me && !app.me.away) this.hide(true);
@@ -5199,11 +5263,38 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     // while the one you caught plays out your kill, you are where it says you are
     drag(dt, headL) { const { m, app } = this, L = app.loco, e = m.rode ? null : m.claws_; if (!m.far || !e) return; const h = L.headW, k = Math.min(1, dt * 9); M.add(L.rigPos, [(e[0] - h[0]) * k, (e[1] - h[1]) * k, (e[2] - h[2]) * k], L.rigPos); L.vel = [0, 0, 0]; L.toWorld(headL, L.headW); L.jumped(headL); }
     get stuck() { return !!(this.m.far || this.m.busy); }
-    // a claw on somebody? list: everyone who can be caught
+    // who is closest in front of you (that is who hears it coming), and how the one in your claws is doing. list: everyone who can be caught
     hunt(dt, list) {
-      const { m, app } = this, W = app.world, rig = m.rig, s = m.o.scale; this.rest = Math.max(0, this.rest - dt); let best = null, bd = 14; const h = m.rider.head, f = M.qrot(m.rider.headQ, [0, 0, -1]);
-      for (const p of list) { if (!p.on || p.hidden) continue; const d = M.sub(p.head, h), l = M.len(d); if (l < bd && (l < 2.5 || M.dot(d, f) / l > 0.35) && (l < 4 || W.sees(h, p.head))) { bd = l; best = p; } } m.quarry = best; m.state = best ? 'chase' : 'roam'; if (this.rest > 0 || this.held) return null;
-      for (const p of list) { if (!p.on || p.hidden || M.dist(p.head, h) > 3.2) continue; const S = p.shape; if (!S || !S.mid) continue; for (let i = 0; i < 2; i++) { const sd = rig.sides[i], w = rig.wp[sd.hd], q = rig.wq[sd.hd]; if (M.dist(w, S.mid) > S.size + 0.55) continue; for (const c of CLAW) { const x = M.add(w, M.qrot(q, [c[0] * -sd.sg * s, c[1] * s, c[2] * s])); let hit = S.inside(x[0], x[1], x[2]); for (let k = 0; !hit && k < 6; k++) { const a = k >> 1, v = x.slice(); v[a] += (k & 1 ? 1 : -1) * c[3]; hit = S.inside(v[0], v[1], v[2]); } if (hit && (W.sees(h, p.head, true) || W.sees(x, p.head, true))) { app.pulse(i, 1, 180); this.rest = 0.35; this.count++; return p; } } } } return null;
+      const { m, app } = this, W = app.world, H = app.hold; this.rest = Math.max(0, this.rest - dt); let best = null, bd = 14; const h = m.rider.head, f = M.qrot(m.rider.headQ, [0, 0, -1]);
+      for (const p of list) { if (!p.on || p.hidden) continue; const d = M.sub(p.head, h), l = M.len(d); if (l < bd && (l < 2.5 || M.dot(d, f) / l > 0.35) && (l < 4 || W.sees(h, p.head))) { bd = l; best = p; } } m.quarry = best; m.state = best ? 'chase' : 'roam';
+      const q = this.prey; if (!q) return; const { b, a } = q, n = H.on_(b).filter((i) => H.firm(b, H.g[i])).length, dead = a instanceof V.Friend ? a.body !== b : a.dead; q.t += dt; q.two = n > 1 ? q.two + dt : 0; { let k = 0; for (const v of b.st) if (v === 2) k++; if (k !== q.torn) { if (q.torn !== undefined && q.end) q.end = Math.max(q.end, q.t + 6); q.torn = k; } } // whoever is being taken apart does not wriggle out in between
+      // it is over: you let go, or there is nobody left. A bot with his neck open does not get up again
+      if (b.gone || dead || !n) { b.prey = false; this.prey = null; if (!b.gone && !dead && !(a instanceof V.Friend) && (b.st[0] || b.st[14])) a.die(); return; }
+      if (n === 1 && !q.torn && q.t > (q.tip || 0.9) && this.hints < 3) { this.hints++; q.tip = q.t + 5; app.hud.say('Take hold with your other hand too, then pull', 3500); } else if (q.two > 2.5 && this.hints2 < 2) { this.hints2++; q.two = -6; app.hud.say('Pull your hands apart', 2500); }
+      if (!(a instanceof V.Friend) && q.t > q.end && !V.giving(b)) this.slipped(q);
+    }
+    get open() { const A = this.app; return A.round.ph === 'hunt' && !this.held && !A.panel.open; }
+    // out of your claws. Nobody can be taken again at once
+    slipped(q) { const { app } = this; for (const i of app.hold.on_(q.b)) app.hold.drop(i); q.b.prey = false; if (!(q.a instanceof V.Friend)) q.a.slipT = app.mind.t + V.MAUL.grace; this.prey = null; app.buzz(0.7, 160); app.hud.say('It slipped away', 2000); }
+    // what a claw would close on: somebody who can still be caught, one at a time, or what is left of somebody
+    under(i, p) {
+      const { app, m } = this, R = app.round, W = app.world, rig = m.rig, s = m.o.scale, sd = rig.sides[i], w = rig.wp[sd.hd], q = rig.wq[sd.hd], K = V.MAUL, now = app.mind.t, X = [p, ...CLAW.slice(0, 5).map((c) => M.add(w, M.qrot(q, [c[0] * -sd.sg * s, c[1] * s, c[2] * s])))]; let best = null;
+      for (const B of app.ph.bodies) {
+        if (B.gone || B.away || B === app.me || M.dist(B.mid, p) > B.size + 1.2) continue; const a = B.friend || (B.ape && !B.ape.dead ? B.ape : null); let ok = null; if (a) { if (this.prey ? this.prey.b !== B : !B.posed || B.held || (a.slipT || 0) > now || !R.fair({ who: a }) || !a.prey().on) continue; ok = (k) => V.MAULED.includes(k); } else if (B.held) continue;
+        for (const x of X) { const h = B.find(x, a ? K.near : K.dead, ok, !!a); if (h && (!best || h.d < best.d) && (!a || this.prey || W.sees(m.rider.head, B.mid, true) || W.sees(x, B.mid, true))) { best = h; best.living = a; } } }
+      return best;
+    }
+    take(i, p, q) {
+      const h = this.under(i, p); if (!h) return null; const { app } = this, B = h.body, a = h.living; if (h.gut !== undefined) return app.hold.pull(i, B, h.gut, p); if (a && !this.prey) this.seize(B, a);
+      { const o = app.hold.g[1 - i]; if (a && o && o.b.owner === B && h.part === o.part) { const n = V.BESIDE[h.part]; if (n !== undefined && B.has[n] && B.joined(n)) h.part = n; } } // both on the same part: this one takes what is next to it
+      // it closes round the middle of what it got, and that is then drawn into the palm
+      let c = p; if (h.part !== undefined && h.bone === undefined) { let d = 9; for (const o of V.Body.BALL[h.part]) { const x = V.mat34.point(B.pm, h.part * 12, o), l = M.dist(x, p); if (l < d) { d = l; c = x; } } }
+      const g = B.grab(h, c, a ? V.MAUL.k : 4200), l = g.b; g.hand = i; g.palm = p.slice(); g.off = M.sub(c, p); g.q0 = M.qmul(M.qconj(q), [l.qx, l.qy, l.qz, l.qw]); g.turn = a ? 0.004 : l.m < 1 ? 0.12 : l.m < 4 ? 0.05 : 0.01; g.q = M.qmul(q, g.q0); B.calm = Math.max(B.calm || 0, 0.3); app.hold.g[i] = g; app.pulse(i, 1, 120); app.at('grab', p, 0.8, 0.8); app.tell('grab', g, i); return g;
+    }
+    // somebody is yours. A bot goes limp and kicks, a player notices by himself
+    seize(B, a) {
+      const { app, m } = this, friend = a instanceof V.Friend; this.count++; this.prey = { b: B, a, t: 0, two: 0, end: V.MAUL.hold * (0.75 + Math.random() * 0.4) }; B.prey = true; B.tough = 1; app.at('kill', m.rider.head, 0.8, 1); app.noises.push({ pos: B.mid.slice(), loud: 3, who: a });
+      if (friend) { B.limp(0.5); B.takenT = V.Links.now(); } else { if (a.far) app.net.own(B); a.held(true); a.scare = m.rider.head.slice(); }
     }
   }
   V.Beast = Beast; V.BEASTSIZE = SIZE; void UP;
@@ -5412,7 +5503,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     ballot() { for (const a of this.bots()) { const id = 'b' + a.name; if (this.votes.has(id)) continue; if (a.wish === undefined || a.wishN !== this.n + this.ph) { a.wishN = this.n + this.ph; a.wish = Math.random() < 0.35 && this.crowdWish >= 0 && this.crowdWish < this.o.length ? this.crowdWish : (Math.random() * this.o.length) | 0; a.wishT = LEN[this.ph] - rnd(0.6, 5.5); } if (a.said_ === this.n + this.ph || this.left < 1.2) { this.votes.set(id, a.wish); this.crowdWish = a.wish; this.news = true; } } }
     // people who leave, and bots that have died and get up again on the other side
     tidy(dt) {
-      const P = new Set(this.players().map((p) => p[0])); for (const l of this.L) if (l[0][0] === 'p' && l[3] !== OUT && !P.has(l[0])) { l[3] = OUT; this.news = true; } for (const m of this.M) if (m[0][0] === 'p' && !P.has(m[0])) { m[0] = 'b' + m[1]; this.news = true; const k = this.app.monsters[m[3]]; if (this.ph === 'hunt') { if (k.out) this.letIn(m, 0); else { const c = A_nav(this.app.world, k.p); k.far = null; k.rider = k.rode = null; k.reins(); k.busy = null; k.meal = null; k.snap = []; k.state = 'roam'; k.p = [c[0], 0, c[1]]; k.h = [0, 1].map((e) => { const p = k.ideal(e); return { p: p.slice(), a: p.slice(), b: p.slice(), s: 1 }; }); this.prowl.start(k); } } }
+      const P = new Set(this.players().map((p) => p[0])); for (const l of this.L) if (l[0][0] === 'p' && l[3] !== OUT && !P.has(l[0])) { l[3] = OUT; this.news = true; } for (const m of this.M) if (m[0][0] === 'p' && !P.has(m[0])) { m[0] = 'b' + m[1]; this.news = true; const k = this.app.monsters[m[3]]; if (this.ph === 'hunt') { if (k.out) this.letIn(m, 0); else { const c = A_nav(this.app.world, k.p); k.far = null; k.rider = k.rode = null; k.reins(); k.busy = null; k.meal = null; k.snap = []; k.state = 'roam'; k.p = [c[0], 0, c[1]]; k.h = [0, 1].map((e) => { const p = k.ideal(e); return { p: p.slice(), a: p.slice(), b: p.slice(), s: 1 }; }); this.prowl.start(k); k.wait = 3; } } }
       for (const r of this.rise) r.t -= dt; const up = this.rise.filter((r) => r.t <= 0); if (up.length) this.rise = this.rise.filter((r) => r.t > 0); for (const r of up) { const A = this.app, c = A.world.nearNav(r.p[0], r.p[2], A.world.navA), p = c >= 0 ? this.prowl.p(c) : r.p, a = A.apes.bot(p, r); a.inf = true; a.biteT = A.mind.t + 3; a.puff = rnd(2, 5); }
     }
 
@@ -5430,9 +5521,9 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
         A.play('rstart', 0.9); if (this.host) { const T = [], mon = this.M.map((q) => q[0]); this.gone = []; for (const a of this.bots()) { this.gone.push({ name: a.name, code: a.code, s: a.s }); if (mon.includes('b' + a.name)) { A.tell('left', a); A.apes.drop(a); continue; } a.inf = false; if (!a.body.posed) { a.body.posed = true; a.body.kins(); } this.place(a, this.near(this.level, 2, 8.5, T)); } this.keep = this.gone; }
       }
       if (ph === 'hunt') {
-        const j = this.M.findIndex((q) => q[0] === this.me); this.M.forEach((q, i) => { if (q[0][0] === 'p') return; this.letIn(q, i); }); if (this.role === 'mon' && this.beast) { const s = this.level.mon[j % this.level.mon.length]; this.where = 'map'; this.put(s, this.face(s)); this.beast.held = false; A.hud.say('Find them', 3500); } else if (this.role === 'sur') { const n = this.M.map((q) => q[2]); A.hud.say(n.length > 1 ? `${NAME(n[0], 1)} and ${NAME(n[1])} are out` : `${n[0] === 'Echo' ? 'Echo' : 'The ' + n[0]} is out`, 4500); } const b = this.M[0]; if (b) A.play(V.CALL[b[2]], 0.75, 0.9);
+        const j = this.M.findIndex((q) => q[0] === this.me); this.M.forEach((q, i) => { if (q[0][0] === 'p') return; this.letIn(q, i); }); if (this.role === 'mon' && this.beast) { const s = this.level.mon[j % this.level.mon.length]; this.where = 'map'; this.put(s, this.face(s)); this.beast.held = false; A.hud.say('Find them. Grab them and tear them apart', 4500); } else if (this.role === 'sur') { const n = this.M.map((q) => q[2]); A.hud.say(n.length > 1 ? `${NAME(n[0], 1)} and ${NAME(n[1])} are out` : `${n[0] === 'Echo' ? 'Echo' : 'The ' + n[0]} is out`, 4500); } const b = this.M[0]; if (b) A.play(V.CALL[b[2]], 0.75, 0.9);
       }
-      if (ph === 'end') { const mon = this.role === 'mon' || this.role === 'inf', won = this.res === 2 ? mon : this.role === 'sur'; A.play('roundend', 1); if (won) setTimeout(() => A.vr && A.play('win', 0.9), 650); else if (mon) setTimeout(() => A.vr && A.play('lose', 0.8), 650); A.hud.say(this.res === 2 ? (this.M.length > 1 ? 'The monsters got everyone' : 'The monster got everyone') : this.role === 'sur' ? 'You survived' : `${this.count(SAFE)} survived`, 5000);
+      if (ph === 'end') { if (A.attack instanceof V.Captive && !A.attack.dead) { A.attack.free(0); A.attack = null; } const mon = this.role === 'mon' || this.role === 'inf', won = this.res === 2 ? mon : this.role === 'sur'; A.play('roundend', 1); if (won) setTimeout(() => A.vr && A.play('win', 0.9), 650); else if (mon) setTimeout(() => A.vr && A.play('lose', 0.8), 650); A.hud.say(this.res === 2 ? (this.M.length > 1 ? 'The monsters got everyone' : 'The monster got everyone') : this.role === 'sur' ? 'You survived' : `${this.count(SAFE)} survived`, 5000);
         if (this.paid !== this.n && this.entry(this.me) && this.role !== 'none') { this.paid = this.n; const S = A.me_; S.chance = this.M.some((q) => q[0] === this.me) ? START : Math.min(100, S.chance + STEP); A.saveMe(); if (A.net.link && A.net.link.hello) A.net.link.hello(); } }
       if (ph === 'wait') { this.home(); A.world.shut(den, false); } void was;
     }
@@ -5455,6 +5546,11 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     // you
     caught(at) {
       const A = this.app; if (!this.live || (this.role !== 'sur' && this.role !== 'inf')) return; const inf = V.KINDS[this.kind].id === 'infect'; this.tellOut(inf ? INF : OUT); if (inf) { this.role = 'inf'; const c = A.world.nearNav(at[0], at[2], A.world.navA), p = c >= 0 ? this.prowl.p(c) : [this.level.start[0], 0, this.level.start[1]]; this.put([p[0], p[2]], rnd(0, 6)); A.hud.say('You are one of them now. Touch the others', 5000); } else { this.role = 'out'; this.where = 'lobby'; A.torch = false; setTimeout(() => A.vr && A.play('lose', 0.8), 500); A.hud.say('You were caught. The round goes on: watch it on the screen', 6000); }
+    }
+    // a monster that somebody plays closes a claw on you. Does it count?
+    grabbed(f) {
+      const A = this.app; if (!this.on || this.ph !== 'hunt' || this.role !== 'sur' || !A.me || this.state('p' + f.num) !== MON) return false; if (A.attack) return A.attack instanceof V.Captive && A.attack.f === f && !A.attack.done && !A.attack.dead; const s = f.snaps[f.snaps.length - 1], q = this.M.find((o) => o[0] === 'p' + f.num); if (!s || !q || !A.me.posed || A.gfx.time < (this.graceT || 0) || Math.min(M.dist(s.p[0], A.me.mid), M.dist(s.p[1], A.me.mid)) > 3.5) return false;
+      A.attack = new V.Captive(A, A.monsters[q[3]], f); return true;
     }
     tellOut(st) { if (this.host) this.lost(this.me, st); else { const l = this.entry(this.me); if (l) l[3] = st; this.app.net.post(['R', 'o', st]); } }
     // an infected hand on somebody. q: {id, who, head}
@@ -5495,7 +5591,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     // running is heard, whoever runs
     steps(dt, N) { this.stepT = (this.stepT || 0) - dt; if (this.stepT > 0 || this.ph !== 'hunt') return; this.stepT = 0.45; for (const a of this.app.apes.live) if (!a.inf && !a.dead && a.v > 2.4 && a.body.posed) N.push({ pos: [a.p[0], 0.1, a.p[2]], loud: a.v * 0.5, who: a }); }
     // your own hands, once you are one of the caught
-    grope(L, list) { if (this.role !== 'inf' || this.ph !== 'hunt' || this.app.attack) return; const t = this.app.gfx.time; if (t < (this.gropeT || 0)) return; for (const p of list) { if (!p.on || !p.who || !p.shape || !p.shape.mid || M.dist(p.shape.mid, L.headW) > 2) continue; for (let i = 0; i < 2; i++) { const h = L.handW[i], S = p.shape; let hit = false; for (const d of [[0, 0, 0], [0.07, 0, 0], [-0.07, 0, 0], [0, 0.07, 0], [0, -0.07, 0], [0, 0, 0.07], [0, 0, -0.07]]) if (S.inside(h[0] + d[0], h[1] + d[1], h[2] + d[2])) { hit = true; break; } if (hit) { this.gropeT = t + 0.8; this.app.pulse(i, 1, 150); this.bite({ id: this.rid(p.who), who: p.who, head: p.head }); return; } } } }
+    grope(L, list) { if (this.role !== 'inf' || this.ph !== 'hunt' || this.app.attack) return; const t = this.app.gfx.time; if (t < (this.gropeT || 0)) return; for (const p of list) { if (!p.on || !p.who || !p.shape || !p.shape.mid || M.dist(p.shape.mid, L.headW) > 2) continue; for (let i = 0; i < 2; i++) { const h = L.handW[i], S = p.shape; let hit = !!(p.who.body && p.who.body.find(h, 0.09, null, true)); if (!hit) for (const d of [[0, 0, 0], [0.07, 0, 0], [-0.07, 0, 0], [0, 0.07, 0], [0, -0.07, 0], [0, 0, 0.07], [0, 0, -0.07]]) if (S.inside(h[0] + d[0], h[1] + d[1], h[2] + d[2])) { hit = true; break; } if (hit) { this.gropeT = t + 0.8; this.app.pulse(i, 1, 150); this.bite({ id: this.rid(p.who), who: p.who, head: p.head }); return; } } } }
 
     // ---------- messages
     hear(f, [k, a, b, c]) {
@@ -5504,7 +5600,9 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
       if (k === 'o' && this.host) this.lost('p' + f.num, a === INF ? INF : OUT); if (k === 'b' && this.host) this.lost('b' + a, INF); if (k === 'i') { if (a === this.me) this.turn(); else { const q = A.apes.live.find((x) => 'b' + x.name === a && !x.far); if (q) this.turnBot(q); } } void c;
     }
     // you come into somebody else's room: whatever you were playing on your own is over
-    visit() { const A = this.app; if (!this.on || !A.vr) return; if (this.beast) { this.beast.off(); this.beast = null; } const out = this.where !== 'lobby' || A.world.region(A.loco.headW[0], A.loco.headW[2]) > 0 || this.role === 'out' || this.role === 'inf'; for (const m of A.monsters) this.park(m); const n = this.n; this.clear(); this.n = n; this.lit.clear(); A.world.shut(V.GATES.find((g) => g.den), false); if (out) { A.newBody(true); A.respawn(); A.wake = 1; A.torch = false; } if (A.board) A.board.dirty = true; }
+    visit() { const A = this.app; if (!this.on || !A.vr) return; if (this.beast) { this.beast.off(); this.beast = null; } if (A.attack) { A.attack.done = true; if (A.attack.m) A.attack.m.busy = null; A.attack = null; } const out = this.where !== 'lobby' || A.world.region(A.loco.headW[0], A.loco.headW[2]) > 0 || this.role === 'out' || this.role === 'inf'; for (const m of A.monsters) this.park(m); const n = this.n; this.clear(); this.n = n; this.lit.clear(); A.world.shut(V.GATES.find((g) => g.den), false); if (out) { A.newBody(true); A.respawn(); A.wake = 1; A.torch = false; } if (A.board) A.board.dirty = true; }
+    // you go to another room, under a new number: the round you were in ends for you, and your bots come home
+    anew() { if (!this.on || !this.app.vr) return; const L = this.keep; this.visit(); if (L) { this.keep = L; this.settle(); } }
     // you have come in while something was going on: stand in the lobby and wait for the next one
     join(ph) { this.ph = ph; this.role = 'none'; this.where = 'lobby'; const A = this.app; if (this.live) { this.prowl.use(this.map); for (const q of this.M) { const m = A.monsters[q[3]], f = this.friend(q[0]); if (q[0][0] !== 'p' && ph === 'hide') continue; m.reset(); m.out = false; m.title = q[1]; m.far = f ? f.id : A.net.host_; m.snap = []; } } A.world.shut(V.GATES.find((g) => g.den), ph === 'hide'); }
     // whose is this monster? null: whoever runs the room
@@ -5747,7 +5845,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     time(d = DELAY) { return now() - this.offset - d; }
     update(dt) {
       const k = this.offset === null ? null : pair(this.snaps, this.time()), b = this.body; if (!k) { b.shut = true; this.on = false; return; } const [a, c, w] = k, R = this.rig; const L = (x, y) => M.lerp(x, y, w); this.on = true; this.flags = c.f; this.head = L(a.h, c.h); const hq = M.qslerp(a.hq, c.hq, w); this.headQ = hq; for (let i = 0; i < 2; i++) { this.hand[i] = L(a.p[i], c.p[i]); this.handQ[i] = M.qslerp(a.q[i], c.q[i], w); for (let j = 0; j < 3; j++) this.fing[i][j] = a.g[i][j] + (c.g[i][j] - a.g[i][j]) * w; } this.p = [this.head[0], 0, this.head[2]]; this.up = !!(c.f & 16); this.loud += (c.l - this.loud) * Math.min(1, dt * 18); this.hit = Math.max(0, (this.hit || 0) - dt * 2); if (this.body.away) { b.shut = true; for (let i = 0; i < 2; i++) this.taps[i] = i ? c.tap & 15 : c.tap >> 4; return; }
-      this.flat = (this.flat || 0) + ((c.f & 2 ? 1 : 0) - (this.flat || 0)) * Math.min(1, dt * 4); if (!(c.f & 1) && b.posed) b.limp(0); else if ((c.f & 1) && !b.posed) { const st = [...b.st]; this.make(V.SIZE); st.forEach((v, t) => { if (v) this.c.tear(this.body, t, v, 0, true); }); } // on their feet again, still missing what they are missing
+      this.flat = (this.flat || 0) + ((c.f & 2 ? 1 : 0) - (this.flat || 0)) * Math.min(1, dt * 4); if (!(c.f & 1) && b.posed) b.limp(0); else if ((c.f & 1) && !b.posed && !(b.takenT && now() - b.takenT < 1500 && this.app.hold.on_(b).length)) { const st = [...b.st]; this.make(V.SIZE); st.forEach((v, t) => { if (v) this.c.tear(this.body, t, v, 0, true); }); } // on their feet again, still missing what they are missing
       if (this.body.posed) { const st = this.body.st, arm = [0, 1].map((i) => !(st[2 + i] || st[4 + i] || st[6 + i])); R.pose({ head: this.head, headQ: hq, hands: [0, 1].map((i) => ({ pos: this.hand[i], q: this.handQ[i] })), fingers: this.fing, touch: [!!(c.f & 4) && arm[0], !!(c.f & 8) && arm[1]], normals: [UP, UP], scale: b.s, dt, flat: this.flat, eyes: st[1] === 2 ? 0 : this.head[1] - this.app.ph.floorAt(this.head[0], this.head[1], this.head[2]), hideHead: false }); }
       this.face(this.body, this.loud, dt); for (let i = 0; i < 2; i++) { const n = i ? c.tap & 15 : c.tap >> 4; if (n !== this.taps[i]) { if (this.heardTap) this.slap(i, c.tl); this.taps[i] = n; } } this.heardTap = true;
     }
@@ -5755,7 +5853,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     face(b, l, dt) { V.talk(b, l, dt); }
     slap(i, l) { const p = this.hand[i], A = this.app; if (this.body.away) return; if (l > 3.4) this.hit = 0.85; if (this.c.host) A.noises.push({ pos: p.slice(), loud: l, who: this }); if (M.dist(p, A.loco.headW) > 16) return; const k = A.world.kindAt ? A.world.kindAt(p) : A.world.groundKind(p[0], p[2]); A.at(A.snd.kind(k, l, p), p, M.clamp(0.10 + l * 0.09, 0.08, 0.6), 0.94 + Math.random() * 0.12); }
     prey() { return { head: this.head, floor: 0, hidden: !this.app.round.on && this.app.world.hidden(this.head), on: this.on && this.body.posed && !(this.flags & 192) && now() - (this.graceT || 0) > 0, shape: this.shape.place(), who: this, lamp: !!this.torch }; }
-    gone() { this.dead = true; this.on = false; if (this.body) { this.body.drop(); this.app.gore.free(this.body); } if (this.voice) this.voice.stop(); }
+    gone() { if (this.real) for (let i = 0; i < 2; i++) this.c.letGo(this, i); this.dead = true; this.on = false; if (this.body) { this.body.drop(); this.app.gore.free(this.body); } if (this.voice) this.voice.stop(); }
   }
 
   class Crowd {
@@ -5768,7 +5866,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     near() { return [...this.list.values()].filter((f) => f.on && !f.dead); }
     // ---------- coming and going
     async join(code) {
-      this.leave(true); code = String(code || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12); if (!code) return; this.code = code; this.id = rid(10); this.mode = 'joining'; this.host_ = null; this.born = now(); this.stamp = Date.now(); this.settle = now() + 9000; this.seq = 0; this.out = []; const T = V.Links.inClaude() ? V.Links.Room : V.Links.Relay, l = (this.link = new T(this, code + (this.app.mode === 'btm' ? '~btm' : ''), this.id)); this.changed(); const ok = await l.start().catch(() => false); if (this.link !== l) return; if (!ok) { l.stop(); this.link = null; this.mode = 'failed'; this.changed(); return; }
+      this.leave(true); code = String(code || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12); if (!code) return; this.code = code; this.id = rid(10); if (this.app.round) this.app.round.anew(); this.mode = 'joining'; this.host_ = null; this.born = now(); this.stamp = Date.now(); this.settle = now() + 9000; this.seq = 0; this.out = []; const T = V.Links.inClaude() ? V.Links.Room : V.Links.Relay, l = (this.link = new T(this, code + (this.app.mode === 'btm' ? '~btm' : ''), this.id)); this.changed(); const ok = await l.start().catch(() => false); if (this.link !== l) return; if (!ok) { l.stop(); this.link = null; this.mode = 'failed'; this.changed(); return; }
       this.born = now(); this.stamp = Date.now(); this.settle = now() + 2600; this.mode = 'open'; if (this.app.bank) this.app.bank.room(code + (this.app.mode === 'btm' ? '~btm' : '')); this.changed();
     }
     leave(quiet) { const l = this.link, was = this.guest; this.link = null; this.host_ = null; if (l) l.stop(); for (const f of this.list.values()) f.gone(); this.list.clear(); this.code = ''; this.mode = 'solo'; if (l && this.app.bank) this.app.bank.room(null); if (l) { this.take(null); if (was) { this.app.apes.begin(); if (this.app.round) this.app.round.visit(); } } if (!quiet) this.changed(); }
@@ -5790,7 +5888,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
       this.host_ = best; if (best === this.id) { if (was) this.take(was); } else if (!was || was === this.id || this.list.has(was)) this.follow(); if (this.link.hello) this.link.hello(); this.changed();
     }
     // somebody else runs the room: put your own bots and bodies away and ask what is there
-    follow() { const A = this.app; if (A.attack && A.attack.m) { const m = A.attack.m; A.attack.done = true; A.attack = null; m.busy = null; A.me.held = null; A.me.tough = 1; } if (A.round) A.round.visit(); A.others.length = 0; for (const a of A.apes.all) a.gone(); A.apes.live = []; A.apes.dead = []; A.apes.wait = []; for (const m of A.monsters) { if (m.rider || m.out) continue; const own = this.home(m); m.reset(); m.far = own; m.snap = []; } this.needT = 0; this.got = false; if (A.things) A.things.follow(); }
+    follow() { const A = this.app; if (A.attack && A.attack.m) { const m = A.attack.m; A.attack.done = true; A.attack = null; m.busy = null; A.me.held = null; A.me.tough = 1; A.me.prey = false; } if (A.round) A.round.visit(); A.others.length = 0; for (const a of A.apes.all) a.gone(); A.apes.live = []; A.apes.dead = []; A.apes.wait = []; for (const m of A.monsters) { if (m.rider || m.out) continue; const own = this.home(m); m.reset(); m.far = own; m.snap = []; } this.needT = 0; this.got = false; if (A.things) A.things.follow(); }
     // take over what a player who left was running (all of it when id is null)
     take(id) { const A = this.app; if (A.things) A.things.orphans(id); for (const m of A.monsters) if (m.far && !m.out && (id === null || m.far === id || !this.list.has(m.far))) { const own = this.home(m); if (own === this.id && m.rider) { m.far = null; m.busy = null; m.snap = []; } else if (own !== this.id && this.list.has(own)) { m.far = own; m.snap = []; } else if (this.host) { m.far = null; m.snap = []; if (m.busy && m.busy.net) m.busy = null; m.state = 'roam'; m.path = null; m.target = null; m.meal = null; } else m.far = this.host_; } for (const a of A.apes.all) if (a.far && (id === null || a.far === id || !this.list.has(a.far))) { if (this.host) this.own(a, false); else { a.far = a.body.far = this.host_; a.snap = []; a.body.snap = []; } } }
     own(a, tell = true) { const b = a.body || a, p = b.ape; if (b.far === null || b.far === undefined) return; b.far = null; b.snap = []; if (tell) b.ver = (b.ver || 0) + 1; b.wake(); if (p) { p.far = null; p.snap = []; if (!p.dead) { if (b.posed) { p.state = 'calm'; p.act = null; p.goal = p.path = null; } else { p.state = 'down'; p.t = 0.8; } } } if (tell) this.post(['w', b.id, b.ver, this.id]); for (const f of this.list.values()) for (let i = 0; i < 2; i++) if (f.grips[i] && f.grips[i].id === b.id) this.gripOn(f, i); }
@@ -5798,8 +5896,9 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
 
     // ---------- things that happen once
     post(e) { if (!this.link) return; this.out.push([++this.seq, ...e]); }
+    // what follows from something another player said is not said again, but your own hands and your own new body are always news
     tell(kind, x, a, b, c) {
-      if (!this.link || this.quiet) return; const id = (q) => (q === this.app.me ? this.num : q.id); if (kind === 'tear') { if (x.far) return; const c = x.chain; this.post(['t', id(x), a, b, a === 0 && c ? c.k : 0]); } else if (kind === 'organ') { if (!x.far) this.post(['o', id(x), a, b]); } else if (kind === 'bot') this.post(['b', x.id, x.name, x.code.join(''), Math.round(x.s * 1000), Math.round(x.p[0] * 100), Math.round(x.p[2] * 100), Math.round(x.yaw * 100)]);
+      if (!this.link || (this.quiet && kind !== 'new' && kind !== 'let')) return; const id = (q) => (q === this.app.me ? this.num : q.id); if (kind === 'tear') { if (x.far) return; const c = x.chain; this.post(['t', id(x), a, b, a === 0 && c ? c.k : 0]); } else if (kind === 'organ') { if (!x.far) this.post(['o', id(x), a, b]); } else if (kind === 'bot') this.post(['b', x.id, x.name, x.code.join(''), Math.round(x.s * 1000), Math.round(x.p[0] * 100), Math.round(x.p[2] * 100), Math.round(x.yaw * 100)]);
       else if (kind === 'say') this.post(['v', x.id, a]); else if (kind === 'gush') this.post(['k', x, ...a.map((v) => Math.round(v * 100)), ...b.map((v) => Math.round(v * 100)), id(c)]);
       else if (kind === 'died') this.post(['d', a, x.id]); else if (kind === 'left') this.post(['x', x.id]); else if (kind === 'fade') this.post(['f', x.id]); else if (kind === 'fell') this.post(['d', this.num, x.id]); else if (kind === 'new') this.post(['n', Math.round(x.s * 1000)]);
       else if (kind === 'grab') { this.claim(x.b.owner); this.post(['g', a, id(x.b.owner), x.part === undefined ? -1 : x.part, x.org === undefined ? -1 : x.org, ...this.spot(x)]); } else if (kind === 'let') this.post(['u', a]);
@@ -5815,7 +5914,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
         case 's': { const B = f.body; if (B) [...String(a)].slice(0, 20).forEach((s, t) => { if (+s > B.st[t]) this.tear(B, t, +s, 0, true); }); break; }
         case 'h': { const B = this.body(a); if (B && B !== A.me && !B.friend) [...String(b)].slice(0, 20).forEach((s, t) => { if (+s > B.st[t]) this.tear(B, t, +s, 0, true); }); break; }
         case 'b': { if (!this.guest || f.id !== this.host_ || this.body(a)) return; this.addBot(f.id, [a, b, c, d, ...r]); break; }
-        case 'd': { const F = a === f.num ? f : null, q = !F && A.apes.live.find((x) => x.id === a); if (F) { const B = F.body; B.friend = null; if (B.posed) B.limp(0); const n = A.apes.adopt(B); n.id = B.id = b; n.far = B.far = f.id; F.body = null; F.make(B.s); } else if (q && q.far === f.id) { q.dead = true; q.state = 'dead'; q.id = q.body.id = b; q.age = 0; if (q.body.posed) q.body.limp(0); q.body.alive = false; A.apes.live = A.apes.live.filter((x) => x !== q); A.apes.dead.push(q); if (A.round) A.round.fell(q); } break; }
+        case 'd': { const F = a === f.num ? f : null, q = !F && A.apes.live.find((x) => x.id === a); if (F) { const B = F.body; B.friend = null; if (B.posed) B.limp(0); const n = A.apes.adopt(B); n.id = B.id = b; n.far = B.far = f.id; F.body = null; F.make(B.s); if (A.hold.on_(B).length) this.own(n); } else if (q && q.far === f.id) { q.dead = true; q.state = 'dead'; q.id = q.body.id = b; q.age = 0; if (q.body.posed) q.body.limp(0); q.body.alive = false; A.apes.live = A.apes.live.filter((x) => x !== q); A.apes.dead.push(q); if (A.round) A.round.fell(q); } break; }
         case 'n': if (f.body && f.body.open) f.make(M.clamp(a / 1000, 0.3, 1.2)); f.graceT = now() + 1500; break;
         case 'x': { const q = A.apes.live.find((x) => x.id === a); if (q && q.far === f.id) A.apes.drop(q); break; }
         case 'f': if (f.id === this.host_) A.apes.fade(a); break;
@@ -5823,6 +5922,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
         case 'g': { f.grips[a ? 1 : 0] = { id: b, part: c, org: d, l: r.slice(0, 3).map((v) => v / 1000), q: r.slice(3, 7).map((v) => v / 100) }; this.gripOn(f, a ? 1 : 0); break; }
         case 'u': this.gripOff(f, a ? 1 : 0); break;
         case 'y': if (a === this.id) A.heard(); break;
+        case 'l': { f.graceT = now() + (b === 2 ? 4000 : b ? V.MAUL.grace * 1000 : 500); if (a !== this.num || !f.body) return; const L = A.hold.on_(f.body); for (const i of L) A.hold.drop(i); f.body.takenT = 0; if (L.length && A.round.beast) { A.round.beast.prey = null; A.hud.say(b ? 'It slipped away' : 'You lost your grip', 2000); } break; } // somebody is out of your claws
         case 'v': { const q = A.apes.live.find((x) => x.id === a); if (q && q.far === f.id && b >= 0) A.snd.speak(q, b | 0); break; } // a stand-in says something
         case 'k': { const B = this.body(r[3]), p = [b, c, d].map((v) => v / 100), n = M.norm([r[0], r[1], r[2]].map((v) => v / 100)); if (M.dist(p, A.loco.headW) < 45) V.gush(A, a ? 1 : 0, p, n, B === A.me ? null : B); break; } // fists and walls, where everybody can see them
         case 'c': if (b === this.id) this.caught(f, a, c, d, r[0]); else if (A.monsters[a]) { A.monsters[a].far = b; A.monsters[a].snap = []; } break;
@@ -5836,7 +5936,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
       }
     }
     tear(B, t, stage, k, calm) { if (!(t >= 0 && t < 20)) return; const h = calm ? [B.onCrack, B.onRip] : null; if (h) B.onCrack = B.onRip = null; try { if (!B.st[t] && B.has[0]) { B.crack(t); if (t === 0 && B.chain && k > 0) { B.chain.k = k; B.chain.max = (k + 0.35) * V.SPINESTEP - V.SPINEEXIT; B.list(); } } if (stage === 2 && B.st[t] < 2) B.rip(t); } finally { if (h) [B.onCrack, B.onRip] = h; } if (B.lumps) for (const l of B.lumps) l.vx = l.vy = l.vz = 0; }
-    gripOn(f, i) { const A = this.app, G = f.grips[i], B = G && this.body(G.id); if (!B || B.far) return; if (f.real && f.real[i]) this.letGo(f, i); const o = G.org >= 0 ? B.org[G.org] : null; if (G.part < 0 && !o) return; if (B.ape && !B.ape.dead) B.ape.held(true); if (B === A.me && B.whole(G.part)) return; const h = o ? { org: G.org } : { part: G.part }, L = o ? o.L || B.L[B.root[o.d[1]]] : B.L[B.root[G.part]]; if (!L) return; const g = B.grab(h, L.at(G.l), 3600); g.peer = f; g.hand = -1; g.q0 = G.q; g.turn = 0.04; (f.real = f.real || [null, null])[i] = g; }
+    gripOn(f, i) { const A = this.app, G = f.grips[i], B = G && this.body(G.id), mon = !!A.round && A.round.on && A.round.state('p' + f.num) === 3; if (!B || B.far) return; if (f.real && f.real[i]) this.letGo(f, i); if (mon && B === A.me && !A.round.grabbed(f)) { f.grips[i] = null; this.post(['l', f.num, 0]); return; } const o = G.org >= 0 ? B.org[G.org] : null; if (G.part < 0 && !o) return; if (B.ape && !B.ape.dead) B.ape.held(true); if (B === A.me && !mon && B.whole(G.part)) return; const h = o ? { org: G.org } : { part: G.part }, L = o ? o.L || B.L[B.root[o.d[1]]] : B.L[B.root[G.part]]; if (!L) return; const g = B.grab(h, L.at(G.l), mon && B === A.me ? V.MAUL.k : 3600); g.peer = f; g.hand = -1; g.q0 = G.q; g.turn = mon && B === A.me ? 0.004 : 0.04; if (mon) { const s = f.snaps[f.snaps.length - 1]; g.mon = true; g.palm = s ? s.p[i].slice() : g.to.slice(); B.calm = Math.max(B.calm || 0, 0.3); } (f.real = f.real || [null, null])[i] = g; }
     letGo(f, i) { const g = f.real && f.real[i]; if (!g) return; f.real[i] = null; this.app.ph.grips = this.app.ph.grips.filter((q) => q !== g); const a = g.b.owner && g.b.owner.ape; if (a && !a.dead && !a.far && !this.app.ph.grips.some((q) => q.b.owner === a.body)) a.held(false); }
     gripOff(f, i) { this.letGo(f, i); f.grips[i] = null; }
 
@@ -5863,7 +5963,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     update(dt) {
       if (!this.link) return; if (this.link.poll) this.link.poll(); if (!this.link) return; const t = now(), A = this.app; if (!this.host_ && t > this.settle) this.elect();  if (this.guest && !this.got) { this.needT -= dt; if (this.needT <= 0) { this.needT = 5; this.post(['q']); } } for (const m of A.monsters) if (m.busy && m.busy.net && (!m.snap || !m.snap.length) && t - m.busy.t > 6000 && this.home(m) === this.id) { m.busy = null; m.far = null; m.go('roam'); }
       if (this.count + 1 > V.FULL && this.guest && this.born > Math.max(...[...this.list.values()].filter((f) => f.known).map((f) => f.since || 0))) { this.leave(); this.mode = 'full'; this.changed(); return; }
-      for (const f of this.list.values()) { f.update(dt); if (f.real) for (let i = 0; i < 2; i++) { const g = f.real[i]; if (!g) continue; if (!A.ph.grips.includes(g) || g.b.owner.gone) { f.real[i] = null; continue; } const s = f.snaps[f.snaps.length - 1]; if (!s) continue; M.lerp(g.to, s.p[i], Math.min(1, dt * 22), g.to); g.q = M.qmul(s.q[i], g.q0); if (M.dist(g.at(), g.to) > 0.9) this.gripOff(f, i); } }
+      for (const f of this.list.values()) { f.update(dt); if (f.real) for (let i = 0; i < 2; i++) { const g = f.real[i]; if (!g) continue; if (!A.ph.grips.includes(g) || g.b.owner.gone) { f.real[i] = null; continue; } const s = f.snaps[f.snaps.length - 1]; if (!s) continue; if (g.palm) M.copy(s.p[i], g.palm); M.lerp(g.to, s.p[i], Math.min(1, dt * 22), g.to); g.q = M.qmul(s.q[i], g.q0); if (M.dist(g.at(), g.to) > (g.mon ? V.MAUL.far : 0.9)) this.gripOff(f, i); } }
       // now and then say again what is missing from the bodies you run, in case somebody never heard
       this.sayT = (this.sayT || 0) - dt; if (this.sayT <= 0 && this.count) { const L = A.apes.all.filter((a) => !a.far && a.body.open), news = L.find((a) => a.body.said !== a.body.st.join('')); this.sayT = news ? 0.5 : 1.6; this.sayN = ((this.sayN || 0) + 1) % (L.length + 1); const a = news || L[this.sayN - 1]; if (a) { a.body.said = a.body.st.join(''); this.post(['h', a.id, a.body.said]); } else if (A.me && A.me.open) this.post(['s', [...A.me.st].join(''), '']); }
       // a bot you have finished with goes back to the one who runs them
@@ -5875,7 +5975,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
       const A = this.app, L = A.loco, me = A.me, o = new Out(), vr = !!A.vr, Q = A.attack; if (this.link.kind === 'room') o.max = 1600; o.u32(Math.round(now()) >>> 0); const hq = A.headWQ || [0, 0, 0, 1]; o.u8((me.posed ? 1 : 0) | (L.crawl ? 2 : 0) | (L.touching[0] ? 4 : 0) | (L.touching[1] ? 8 : 0) | (L.handW.some((h) => h && h[1] > L.headW[1] + 0.13) ? 16 : 0) | (vr ? 32 : 0) | (Q && !Q.fell ? 64 : 0) | (me.posed ? 0 : 128)); o.u8(Math.round(me.s * 200)); o.pos(L.headW); o.quat(hq);
       for (let i = 0; i < 2; i++) { o.pos(L.handW[i] || L.headW); o.quat((A.handWQ && A.handWQ[i]) || [0, 0, 0, 1]); } for (let i = 0; i < 2; i++) for (let k = 0; k < 3; k++) o.u8(Math.round(M.clamp(A.fing ? A.fing[i][k] : 0, 0, 1) * 255)); o.u8(Math.round((A.loud || 0) * 255)); o.u8((this.tapN[0] << 4) | this.tapN[1]); o.u8(Math.round(this.tapL * 40));
       const bots = A.apes.live.filter((a) => !a.far && a.bot); o.u8(bots.length); const S = { calm: 0, flee: 1, held: 2, caught: 3, down: 4 }; for (const a of bots) { const f = [-Math.sin(a.yaw), -Math.cos(a.yaw)], d = M.qrot(a.look, [0, 0, -1]), ly = M.angWrap(Math.atan2(-d[0], -d[2]) - a.yaw); void f; o.u32(a.id); o.i16(a.p[0] * U); o.i16(a.p[2] * U); o.i16(M.angWrap(a.yaw) * 10000); o.u8(Math.min(255, a.v * 30)); o.u8((S[a.state] || 0) | (a.gest << 4)); o.i16(ly * 10000); o.i16(Math.asin(M.clamp(d[1], -1, 1)) * 10000); o.u8(Math.round(M.clamp(a.mouth, 0, 1) * 15) | (a.hop > 0.01 ? 16 : 0) | (a.fear > 0 ? 32 : 0)); }
-      const mon = A.monsters.map((m, i) => [m, i]).filter(([m]) => !m.far && !m.out); o.u8(mon.length); for (const [m, i] of mon) { const k = m.claws, w = !k && m.rider ? m.rode : null, q = m.quarry && m.quarry.who; o.u8(i); o.i16(m.p[0] * U); o.i16(m.p[2] * U); o.i16(M.angWrap(m.yaw) * 10000); o.u8(['roam', 'search', 'stare', 'chase', 'lurk'].indexOf(m.state) + 1 + (k ? 16 : 0) + (k && k.hit ? 32 : 0) + (w ? 64 : 0) + (m.hush ? 128 : 0)); o.u8(Math.min(255, m.v * 30)); o.q8(m.look); o.pos(k ? k.h[0] : m.h[0].p); o.pos(k ? k.h[1] : m.h[1].p); o.pos(k ? k.e : w ? w.head : [0, m.air || 0, 0]); if (w) { o.u8((w.touch[0] ? 1 : 0) | (w.touch[1] ? 2 : 0)); o.q8(w.hands[0].q); o.q8(w.hands[1].q); } o.u32(m.state === 'chase' || m.state === 'stare' ? (q ? (q.num || q.id) : m.quarry ? this.num : 0) : 0); }
+      const mon = A.monsters.map((m, i) => [m, i]).filter(([m]) => !m.far && !m.out); o.u8(mon.length); for (const [m, i] of mon) { const k = m.claws, w = !k && m.rider ? m.rode : null, q = m.quarry && m.quarry.who; o.u8(i); o.i16(m.p[0] * U); o.i16(m.p[2] * U); o.i16(M.angWrap(m.yaw) * 10000); o.u8(['roam', 'search', 'stare', 'chase', 'lurk'].indexOf(m.state) + 1 + (k ? 16 : 0) + (k && k.hit ? 32 : 0) + (w ? 64 : 0) + (m.hush ? 128 : 0)); o.u8(Math.min(255, m.v * 30)); o.q8(m.look); o.pos(k ? k.h[0] : m.h[0].p); o.pos(k ? k.h[1] : m.h[1].p); o.pos(k ? k.e : w ? w.head : [0, m.air || 0, 0]); if (w) { o.u8((w.touch[0] ? 1 : 0) | (w.touch[1] ? 2 : 0) | (A.hold.g[0] && m.rider ? 4 : 0) | (A.hold.g[1] && m.rider ? 8 : 0)); o.q8(w.hands[0].q); o.q8(w.hands[1].q); } o.u32(m.state === 'chase' || m.state === 'stare' ? (q ? (q.num || q.id) : m.quarry ? this.num : 0) : 0); }
       // bodies that are moving, a few at a time
       const all = [me, ...A.apes.live.map((a) => a.body), ...A.apes.dead.map((a) => a.body)].filter((b) => b && !b.far && !b.gone && b.lumps.some((l) => !l.kin) && (!b.asleep || (b.sent || 0) < 4)); const at = o.i++; let n = 0; for (let k = 0; k < all.length && n < 5; k++) { const b = all[(this.rag + k) % all.length]; if (o.room < 40 + b.lumps.length * 11) break; o.u32(b === me ? this.num : b.id); this.lumps(o, b); b.sent = b.asleep ? (b.sent || 0) + 1 : 0; n++; } if (all.length) this.rag = (this.rag + n) % all.length; o.b[at] = n; return o.done();
     }
@@ -5891,7 +5991,9 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     // ---------- things someone else runs, shown a moment late so that they move smoothly
     when(far) { const f = this.list.get(far); return f && f.offset !== null ? f.time() : null; }
     // put the loose parts of a body where they are said to be
-    puppet(B, dt) { const t = this.when(B.far); if (t === null || !B.snap || !B.snap.length) { B.still = !B.posed; return; } const k = pair(B.snap, t); this.place(B, k[0], k[1], k[2], dt); const l = B.snap[B.snap.length - 1]; if (l.rest && t > l.t + 200) B.still = true; }
+    puppet(B, dt) { const t = this.when(B.far), e = B.posed ? null : this.app.hold.lead(B); if (t === null || !B.snap || !B.snap.length) { B.still = !B.posed && !e; if (e) this.shift(B, e); return; } const k = pair(B.snap, t); this.place(B, k[0], k[1], k[2], dt); if (e) { this.shift(B, this.app.hold.lead(B)); return; } const l = B.snap[B.snap.length - 1]; if (l.rest && t > l.t + 200) B.still = true; }
+    // what you hold is where your claws are, not where it was a moment ago
+    shift(B, e) { const l = M.len(e), k = l > 1.5 ? 1.5 / l : 1; for (const q of B.lumps) if (!q.kin) { q.x += e[0] * k; q.y += e[1] * k; q.z += e[2] * k; q.place(); } }
     place(B, a, c, w, dt) { for (const l of B.lumps) { if (l.kin) continue; const r = l.r !== undefined ? l.r : 100 + B.org.findIndex((q) => q.L === l), x = a.m.get(r) || c.m.get(r), y = c.m.get(r) || x; if (!x) continue; const p = M.lerp(x[0], y[0], w), q = M.qslerp(x[1], y[1], w); if (dt > 0) { const k = Math.min(1 / dt, 60); l.vx = M.clamp((p[0] - l.x) * k, -9, 9); l.vy = M.clamp((p[1] - l.y) * k, -9, 9); l.vz = M.clamp((p[2] - l.z) * k, -9, 9); } l.x = p[0]; l.y = p[1]; l.z = p[2]; l.qx = q[0]; l.qy = q[1]; l.qz = q[2]; l.qw = q[3]; l.place(); } if (!B.posed || B.st[15]) B.jaw = a.jaw + (c.jaw - a.jaw) * w; }
   }
   V.Crowd = Crowd; V.Friend = Friend; V.pair = pair;
@@ -6319,7 +6421,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     // if the headset cannot keep up, draw a little softer instead of stuttering
     pace(vr, fr.session, dt);
     const blind = me.st[18] === 2 && me.st[19] === 2; if (blind) quads.unshift({ tex: G.white, pos: M.add(headW, M.qrot(headQ, [0, 0, -0.35])), right: M.qrot(headQ, [1, 0, 0]), up: M.qrot(headQ, [0, 1, 0]), w: 3.5, h: 3.5, top: 1, col: [0.035, 0, 0, 0.86] }); // both eyes out: only shapes and lamps are left, through the red
-    const parted = A && !A.done ? A.apart() : 0; for (const v of pose.views) {
+    const parted = A && !A.done ? A.apart() : 0; app.gfx.thin = !!(A && !A.done && A.thin); for (const v of pose.views) {
       if (v.requestViewportScale && vr.res) v.requestViewportScale(vr.res); const side = v.eye === 'right' ? 1 : v.eye === 'left' ? 0 : -1;
       const p = layer.getViewport(v); gl.viewport(p.x, p.y, p.width, p.height); if (side >= 0 && me.st[18 + side] === 2 && !blind) { gl.enable(gl.SCISSOR_TEST); gl.scissor(p.x, p.y, p.width, p.height); gl.clearColor(0.012, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0.03, 0.045, 0.05, 1); gl.disable(gl.SCISSOR_TEST); continue; } // that eye is gone
       M.m4mul(rigM, v.transform.matrix, tmp); if (parted) { const k = side ? parted : -parted; for (let c = 0; c < 3; c++) tmp[12 + c] += tmp[c] * k; } M.m4invert(tmp, view); M.m4mul(v.projectionMatrix, view, vp);
@@ -6359,7 +6461,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   // ---------- everyone else: apes, monsters, bodies, blood
   function world(dt, headW, headQ, handQ, press, free) {
     const L = app.loco, ph = app.ph; let me = app.me; app.net.update(dt); app.round.update(dt); app.mind.step(dt); app.apes.update(dt); if (app.vr) hunt(dt); for (const a of app.others) a.update(dt); app.others = app.others.filter((a) => !a.done);
-    press = app.plushes.claim(press, free && me.posed && !app.attack); app.hold.update(dt, L.handW, handQ, press, free && me.posed); app.pull.update(dt, L.handW, handQ, press, free && me.posed && !app.attack); me = app.me; if (me.posed && !me.away) { me.kins(); me.follow(dt); } for (const a of app.apes.live) if (a.body.posed && !a.body.skip) { a.body.kins(); a.body.follow(dt); }
+    press = app.plushes.claim(press, free && me.posed && !app.attack); { const Z = app.round.beast; app.hold.update(dt, L.handW, handQ, press, Z ? Z.open : free && me.posed, Z); } app.pull.update(dt, L.handW, handQ, press, free && me.posed && !app.attack); me = app.me; if (me.posed && !me.away) { me.kins(); me.follow(dt); } for (const a of app.apes.live) if (a.body.posed && !a.body.skip) { a.body.kins(); a.body.follow(dt); }
     for (const f of app.net.list.values()) if (f.on && f.body.posed && !f.body.skip && !f.body.away) { f.body.kins(); f.body.follow(dt); } ph.step(dt); for (const b of ph.bodies) if ((!b.asleep || b.posed || b.fade > 0) && !b.skip && !b.away) b.sync(dt); app.things.update(dt); app.harm.update(dt); app.mine.update(dt); for (const o of ph.bodies) { const h = o.org[0]; if (h.st === 2 && o.beat > 0) { o.beat -= dt / 9; for (const q of o.inner) if (q.heart) q.s = 0.13 * Math.max(0, o.beat) * Math.pow(0.5 + 0.5 * Math.sin(app.gfx.time * 11), 4); } }
     if (app.vr) hide(headW); ph.draw(app.gore, headW); app.gore.begin(ph.bodies); shadows([headW[0], headW[1] - 0.45, headW[2], 0.5, ...L.handW[0], 0.17, ...L.handW[1], 0.17], headW);
   }
@@ -6374,9 +6476,9 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   function hunt(dt) {
     const L = app.loco, W = app.world, R = app.round, hidden = !R.on && W.hidden(L.headW), pl = { head: L.headW, floor: 0, hidden, on: true, shape: app.shape.place(), who: null, lamp: app.torch };
     app.safeT = hidden ? Math.min(app.safeT || 0, 0) : (app.safeT || 0) + dt; // a moment's grace after you leave somewhere safe, longer after you got away
-    pl.on = (R.on ? R.role === 'sur' : app.safeT > 1.2) && !app.attack; heart(dt); let list = [pl]; for (const f of app.net.near()) if (f.body.posed) list.push(f.prey()); for (const a of app.apes.live) if (a.body.posed && a.head) list.push(a.prey()); if (R.on) { list = list.filter((p) => R.fair(p)); if (!list.length) list.push(Object.assign(pl, { on: false })); } const N = app.noises.splice(0); if (!R.on || R.role === 'sur') for (const t of L.taps) if (t.speed > 0.8) N.push({ pos: t.pos, loud: Math.min(t.speed, 6), you: 1 }); shout(dt, N); if (R.on) R.steps(dt, N); for (const n of N) n.hid = !R.on && W.hidden(n.pos);
+    pl.on = (R.on ? R.role === 'sur' && app.gfx.time > (R.graceT || 0) : app.safeT > 1.2) && !app.attack; heart(dt); let list = [pl]; for (const f of app.net.near()) if (f.body.posed) list.push(f.prey()); for (const a of app.apes.live) if (a.body.posed && a.head) list.push(a.prey()); if (R.on) { list = list.filter((p) => R.fair(p)); if (!list.length) list.push(Object.assign(pl, { on: false })); } const N = app.noises.splice(0); if (!R.on || R.role === 'sur') for (const t of L.taps) if (t.speed > 0.8) N.push({ pos: t.pos, loud: Math.min(t.speed, 6), you: 1 }); shout(dt, N); if (R.on) R.steps(dt, N); for (const n of N) n.hid = !R.on && W.hidden(n.pos);
     const seize = (m, q) => { if (q.who instanceof V.Friend) app.net.snatch(m, q.who); else if (q.who) { if (q.who.far) app.net.own(q.who.body); if (q.who.state !== 'caught') app.others.push(new V.Attack(app, m, q.who, R.live ? { live: false } : undefined)); } else if (!app.attack) { app.hold.clear(); app.attack = new V.Attack(app, m, null, R.live ? { live: false } : app.force); app.hud.until = 0; app.panel.open = false; app.buzz(1, 400); } };
-    for (const m of app.monsters) { if (m.out) continue; m.clock = app.mind.t; if (m.seek) { m.dim = R.dark ? 0.5 : 1; R.prowl.watch(m, dt); R.prowl.power(m, dt, m.quarry); } if (m.far) { m.mirror(dt, app.net.when(m.far), app); continue; } if (m.busy) continue; if (m.rider) { const q = R.beast && R.ph === 'hunt' ? R.beast.hunt(dt, list) : null; if (q) seize(m, q); continue; } for (const n of N) if (m.hearing(n, { hidden: n.hid })) { if (n.you) app.heard(); else if (n.who instanceof V.Friend) app.net.heard(n.who); } const q = m.choose(dt, list); if (m.update(dt, q, app.monsters)) seize(m, q); }
+    for (const m of app.monsters) { if (m.out) continue; m.clock = app.mind.t; if (m.seek) { m.dim = R.dark ? 0.5 : 1; R.prowl.watch(m, dt); R.prowl.power(m, dt, m.quarry); } if (m.far) { m.mirror(dt, app.net.when(m.far), app); continue; } if (m.busy) continue; if (m.rider) { if (R.beast && R.ph === 'hunt') R.beast.hunt(dt, list); continue; } for (const n of N) if (m.hearing(n, { hidden: n.hid })) { if (n.you) app.heard(); else if (n.who instanceof V.Friend) app.net.heard(n.who); } const q = m.choose(dt, list); if (m.update(dt, q, app.monsters)) seize(m, q); }
     if (R.on) R.grope(L, list);
   }
   // talking is a noise too, and shouting is a loud one
