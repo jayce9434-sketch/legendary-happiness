@@ -7,7 +7,7 @@
   'use strict';
   const M = (V.m = {});
   // which version this is. Only the same ones meet in a room. V.HASH: what is in each file, so nobody gets an old one from his browser's memory after an update
-  V.BUILD = 22; V.url = (f) => (V.HASH && V.HASH[f] ? f + '?v=' + V.HASH[f] : f);
+  V.BUILD = 23; V.url = (f) => (V.HASH && V.HASH[f] ? f + '?v=' + V.HASH[f] : f);
 
   M.v = (x = 0, y = 0, z = 0) => [x, y, z];
   M.copy = (a, o = [0, 0, 0]) => ((o[0] = a[0]), (o[1] = a[1]), (o[2] = a[2]), o);
@@ -4200,9 +4200,9 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     // how many of this very sort there are. Asked for again while somebody is looking
     exists(e) { this.looked = 2; return this.counts[V.sortOf(e)] || 0; }
     // what a trader sees in it: what it takes to get one, and how few there are (dealers.js). As long as nobody has counted, as if there were some
-    worth(e) { this.looked = 2; return V.valueOf(e, this.odds(e) || 50); }
+    worth(e) { this.looked = 2; return V.valueOf(e, this.odds(e, true) || 50); }
     // one thing in how many is one of these? 0 as long as nobody has counted
-    odds(e) { this.looked = 2; if (!this.counted) return 0; const n = this.counts[V.sortOf(e)] || 0; return (this.sum + (n ? 0 : 1)) / Math.max(1, n); }
+    odds(e, even) { this.looked = 2; if (!this.counted) return 0; const k = V.sortOf(e), n = Math.max(0, (this.counts[k] || 0) - (even ? V.traderExtra()[k] || 0 : 0)); return (this.sum + (n ? 0 : 1)) / Math.max(1, n); }
     // in words for a screen
     odds_(e) { const o = this.odds(e); return o ? '1 in ' + V.UI.num(o < 9.5 ? Math.max(1, Math.round(o)) : o < 95 ? Math.round(o) : Number(o.toPrecision(3))) : ''; }
     async look(quick) { if (this.looking || !this.ready) return; this.looking = true; try { const r = await this.link.one(['count']); if (r && !r.no) { if (JSON.stringify(r) !== JSON.stringify(this.counts)) this.rev++; this.counts = r; this.counted = true; this.sum = 0; for (const k in r) if (!k.startsWith('look+')) this.sum += r[k]; } } finally { this.looking = false; this.countT = quick ? 0.5 : 3; } }
@@ -4849,7 +4849,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
         L.slice(this.page * 6, this.page * 6 + 6).forEach((r, i) => { const y = 112 + i * 106, e = sort(r.s), c = V.hueOf(e); U.card(x, 22, y, 1136, 94, 14, r.here ? GRN : BLU, 0.07, 0.28); text(x, V.nameOf(e), 46, y + 44, 40, c, 'left', 470, 900); text(x, (r.n > 1 ? 'x' + r.n + '    ' : '') + r.who, 46, y + 80, 28, '#b8d3dc', 'left', 470); title(x, r.here ? 'THIS ROOM' : 'ROOM ' + r.r.toUpperCase(), 540, y + 48, 40, r.here ? GRN : AMB, 'left', 400); text(x, (r.c ? r.c + (r.c === 1 ? ' player' : ' players') + ' there' : 'only traders') + (r.left ? (r.left < 90 ? ', leaves soon' : ', leaves in ' + Math.round(r.left / 60) + ' min') : ''), 540, y + 80, 26, r.left && r.left < 90 ? ORG : GREY, 'left', 380); this.btn(this.go[i], r.here ? (r.bot ? 'CALL' : 'HERE') : 'GO THERE', r.here ? GRN : AMB, 0, r.here && !r.bot, 32); });
         if (this.msg) { U.card(x, 200, H - 74, W - 400, 62, 31, this.msgC || RED, 0.5, 1); text(x, this.msg, W / 2, H - 32, 34, HOT, 'center', W - 440, 900); }
       } else {
-        const { rooms, players } = F.online_(); text(x, 'What are you looking for?', 24, 52, 44, HOT, 'left', 640, 900); text(x, `${rooms} ${F.pro ? 'Pro Plazas' : 'plazas'}, ` + (F.linked ? `${players} ${players === 1 ? 'player' : 'players'}` : 'no other players'), W - 24, 50, 32, BLU, 'right', 460, 800); text(x, 'Only the ones that are', 24, 132, 30, '#b8d3dc', 'left', 290); for (const k of this.tog) this.btn(k, k.t, { t: BLU, b: AMB, c: '#ff9be8' }[k.id], f[k.id], 0, 32);
+        const { rooms, players } = F.online_(); text(x, 'What are you looking for?', 24, 52, 44, HOT, 'left', 640, 900); text(x, `${rooms} ${F.pro ? 'Pro Plazas' : 'plazas'}, ` + (F.linked ? `${players} ${players === 1 ? 'player' : 'players'}` : 'no other players'), W - 24, 50, 32, BLU, 'right', 460, 800); text(x, 'Only the ones that are', 24, 132, 30, '#b8d3dc', 'left', 290); for (const k of this.tog) this.btn(k, k.t, { t: BLU, b: AMB, c: '#ff9be8' }[k.id], f[k.id], 0, 32); if (F.pro) { U.card(x, 1024, 82, 134, 78, 14, GOLD, 0.20, 0.7, 3); title(x, V.PROLUCK + 'X', 1091, 124, 42, GOLD, 'center', 118); title(x, 'LUCK', 1091, 153, 27, HOT, 'center', 118); }
         for (const k of this.grid) { const n = F.find(k.k, f).reduce((a, r) => a + r.n, 0), [a, b, w] = k.b; this.btn(k, '', n ? BLU : GREY, 0, !n); text(x, V.ITEMS[k.k].n, a + w / 2, b + 58, 32, n ? HOT : '#7d9aa5', 'center', w - 20, 900); text(x, n ? n + ' found' : 'none', a + w / 2, b + 100, 26, n ? AMB : '#5f7f88', 'center', w - 20, 800); }
       } U.finish(x, W, H, BLU);
     }
@@ -5031,11 +5031,15 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   const WHAT = [['screw', 20], ['nut', 17], ['valve', 13], ['sheet', 10], ['coal0', 4], ['coal1', 5], ['coal2', 3], ['bron0', 3], ['bron1', 4], ['bron2', 2], ['egg', 6], ['trap', 4], ['dyn', 4], ['pick', 3], ['pack', 2], ['tank', 0.35], ['plasma', 0.25], ['geode', 0.20], ['lava', 0.10], ['fossil', 0.10]], ALL = WHAT.reduce((n, w) => n + w[1], 0), SCARCE = new Set(['tank', 'plasma', 'geode', 'lava', 'fossil']);
   // how many of a hundred are mutated once, and how many twice
   const MUT = [5, 0.25], MUTR = [3, 0.10];
-  // ---------- the Pro Plazas are only for whoever has something worth that much in his stash (plaza.js). In there nobody has anything ordinary, and one thing in eleven is rare
+  // ---------- the Pro Plazas are only for whoever has something worth that much in his stash (plaza.js). In there nobody has anything ordinary, and nearly one thing in four is rare
   V.PROS = ['pro1', 'pro2', 'pro3']; V.PROMIN = 2000; V.isPro = (r) => /^pro\d{1,2}$/.test(String(r || '')); V.hallsOf = (r) => (V.isPro(r) ? V.PROS : V.PLAZAS); V.nextHall = (r) => { const m = /^(plaza|pro)(\d+)$/.exec(r); return m && +m[2] < 99 ? m[1] + (+m[2] + 1) : ''; };
-  const GOOD = [['screw', 8], ['nut', 8], ['valve', 11], ['sheet', 10], ['coal1', 4], ['coal2', 6], ['bron1', 7], ['bron2', 7], ['trap', 7], ['dyn', 7], ['pick', 7], ['pack', 5], ['tank', 3.6], ['plasma', 2.4], ['geode', 1.4], ['lava', 0.9], ['fossil', 0.7]], SUM = GOOD.reduce((n, w) => n + w[1], 0), MUTG = [78, 22], MUTGR = [9, 0.5];
+  const GOOD = [['screw', 8], ['nut', 8], ['valve', 11], ['sheet', 10], ['coal1', 4], ['coal2', 6], ['bron1', 7], ['bron2', 7], ['trap', 7], ['dyn', 7], ['pick', 7], ['pack', 5], ['tank', 3.6], ['plasma', 2.4], ['geode', 1.4], ['lava', 0.9], ['fossil', 0.7]], MG = [78, 22], MGR = [9, 0.5];
+  // luck: rare things, things mutated twice and rare things that are mutated all come up two and a half times as often as these numbers say
+  const LUCK = (V.PROLUCK = 2.5), OLD = GOOD.reduce((n, w) => n + w[1], 0), LOT = GOOD.reduce((n, w) => n + (SCARCE.has(w[0]) ? w[1] : 0), 0), UP = (LUCK * (OLD - LOT)) / (OLD - LUCK * LOT), LUCKY = GOOD.map(([k, w]) => [k, SCARCE.has(k) ? w * UP : w]), SUM = LUCKY.reduce((n, w) => n + w[1], 0), MUTG = [100 - MG[1] * LUCK, MG[1] * LUCK], MUTGR = MGR.map((v) => v * LUCK);
+  // for how many things without that luck one of these stands. What things are worth goes by that (bank.js, worth): luck does not make anybody's things cheaper
+  const share = (e) => { const m = (e.d ? 1 : 0) + (e.s ? 1 : 0); return SCARCE.has(e.k) ? (1 / LUCK) * (m ? 1 / LUCK : (100 - MGR[0] - MGR[1]) / (100 - MUTGR[0] - MUTGR[1])) : (SUM / OLD) * (m === 2 ? 1 / LUCK : MG[0] / MUTG[0]); };
   V.traderThing = (r = Math.random, pro = false) => {
-    let q = r() * (pro ? SUM : ALL), k = 'screw'; for (const [n, w] of pro ? GOOD : WHAT) if ((q -= w) < 0) { k = n; break; } const e = { k, d: 0, s: 0 }, [one, two] = pro ? (SCARCE.has(k) ? MUTGR : MUTG) : SCARCE.has(k) ? MUTR : MUT, m = r() * 100, z = r(), col = 1 + Math.floor(r() * 2147483646), tiny = 30 + Math.floor(r() * 26), big = 180 + Math.floor(r() * 51);
+    let q = r() * (pro ? SUM : ALL), k = 'screw'; for (const [n, w] of pro ? LUCKY : WHAT) if ((q -= w) < 0) { k = n; break; } const e = { k, d: 0, s: 0 }, [one, two] = pro ? (SCARCE.has(k) ? MUTGR : MUTG) : SCARCE.has(k) ? MUTR : MUT, m = r() * 100, z = r(), col = 1 + Math.floor(r() * 2147483646), tiny = 30 + Math.floor(r() * 26), big = 180 + Math.floor(r() * 51);
     if (m < two) { e.d = col; e.s = z < 0.64 ? tiny : big; } else if (m < two + one) { if (z < 0.45) e.d = col; else e.s = z < 0.80 ? tiny : big; } return e;
   };
   const NAMES = ['MOSS', 'BISCUIT', 'TANGO', 'PICKLE', 'VINE', 'NUGGET', 'BRUNO', 'PEPPER', 'SOCKS', 'TURBO', 'WOBBLE', 'GUMBO', 'RASCAL', 'MANGO', 'COCONUT', 'FIG', 'TATER', 'BEANS', 'NOODLE', 'SPROUT', 'WAFFLE', 'DUSTY', 'CLOVER', 'ACORN', 'ROOK', 'TOAST', 'MUFFIN', 'ZIGGY', 'PEBBLE', 'KIWI', 'BANJO', 'OOK', 'CHIP', 'HAZEL', 'JUNO', 'TWIG', 'BRICK', 'OTTO', 'PIP', 'GROVE', 'RUSTY', 'PENNY', 'COPPER', 'BASIL', 'FERN', 'GINGER', 'HICKORY', 'INKY', 'JUMBO', 'KETTLE', 'LEMON', 'MAPLE', 'NUTMEG', 'OATS', 'PAPRIKA', 'QUILL', 'RADISH', 'SAGE', 'THISTLE', 'UMBER', 'VELVET', 'WALNUT', 'YAMS', 'BOOTS', 'CRICKET', 'DOMINO', 'FLINT', 'GIZMO', 'JINX', 'KODIAK', 'LUCKY', 'MITTENS', 'NACHO', 'PRETZEL', 'QUARTZ', 'TRUFFLE', 'VESPER', 'WRENCH', 'YODEL', 'BUMBLE', 'CACTUS', 'DOODLE', 'EMBER', 'FIDDLE', 'GRAVY', 'HOBNAIL', 'IVY', 'JELLY', 'KAZOO', 'LENTIL', 'MARBLE', 'NIMBUS', 'OLIVE', 'PARSNIP', 'RAFTER', 'SALTY', 'TINKER', 'WICKER', 'ZESTY'], EACH = Math.floor(NAMES.length / SLOTS); V.TRADERNAMES = NAMES;
@@ -5053,7 +5057,9 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   };
 
   // how many of each sort the traders of all plazas have with them. Everybody works out the same, and it counts in Exist
-  let sums = null, sumT = 0, sumR = -1; V.traderCounts = () => { const now = V.clock(); if (sums && now >= sumT && now - sumT < 20000 && sumR === V.soldRev) return sums; sums = {}; sumT = now; sumR = V.soldRev; for (const c of [...V.PLAZAS, ...V.PROS]) for (let i = 0; i < SLOTS; i++) for (const e of V.traderOf(c, i, now).L) if (!V.isSold(e.key)) { const k = V.sortOf(e); sums[k] = (sums[k] || 0) + 1; } return sums; };
+  let sums = null, extra = {}, sumT = 0, sumR = -1; V.traderCounts = () => { const now = V.clock(); if (sums && now >= sumT && now - sumT < 20000 && sumR === V.soldRev) return sums; sums = {}; extra = {}; sumT = now; sumR = V.soldRev; for (const c of [...V.PLAZAS, ...V.PROS]) for (let i = 0; i < SLOTS; i++) for (const e of V.traderOf(c, i, now).L) if (!V.isSold(e.key)) { const k = V.sortOf(e); sums[k] = (sums[k] || 0) + 1; if (V.isPro(c)) extra[k] = (extra[k] || 0) + 1 - share(e); } return sums; };
+  // how many more of each sort there are only because of the luck in the Pro Plazas
+  V.traderExtra = () => { V.traderCounts(); return extra; };
 
   // ---------- what somebody has got from a trader is gone from his place for good. Every browser remembers it, and tells the others
   let gone = null; const load = () => { if (gone) return gone; gone = new Map(); try { for (const [k, t] of JSON.parse(localStorage.getItem('gora.sold')) || []) if (t > V.clock()) gone.set(+k, +t); } catch (e) {} return gone; };
