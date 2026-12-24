@@ -7,7 +7,7 @@
   'use strict';
   const M = (V.m = {});
   // which version this is. Only the same ones meet in a room. V.HASH: what is in each file, so nobody gets an old one from his browser's memory after an update
-  V.BUILD = 23; V.url = (f) => (V.HASH && V.HASH[f] ? f + '?v=' + V.HASH[f] : f);
+  V.BUILD = 24; V.url = (f) => (V.HASH && V.HASH[f] ? f + '?v=' + V.HASH[f] : f);
 
   M.v = (x = 0, y = 0, z = 0) => [x, y, z];
   M.copy = (a, o = [0, 0, 0]) => ((o[0] = a[0]), (o[1] = a[1]), (o[2] = a[2]), o);
@@ -3992,7 +3992,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   const scrap = () => { let r = rnd() * 100; for (const [k, w] of ODDS) if ((r -= w) < 0) return k; return 'screw'; };
   const cut = (s, n) => String(s === undefined || s === null ? '' : s).slice(0, n), tidy = (l) => (Array.isArray(l) ? [Math.floor(+l[0]) || 0, l[1] ? 1 : 0, cut(l[2], 12), cut(l[3], 12), cut(l[4], 72), cut(l[5], 72)] : [0, 0, '', '', '', '']); // when, whether it came to something, from whom, to whom, the bundle it was in, what was given or offered for it
   V.tidyPast = tidy;
-  const un = (a) => ({ id: a[0], k: a[1], d: a[2] || 0, s: a[3] || 0, st: a[4], w: a[5] || 0, b: +a[6] || 0, h: Array.isArray(a[7]) ? a[7].slice(-PAST).map(tidy) : null }), ar = (e) => (e.b || e.h ? [e.id, e.k, e.d || 0, e.s || 0, e.st, e.w || 0, e.b || 0, e.h || 0] : [e.id, e.k, e.d || 0, e.s || 0, e.st, e.w || 0]); // b: when it was found (below zero: before that day). h: the trades it has been in
+  const un = (a) => ({ id: a[0], k: a[1], d: a[2] || 0, s: a[3] || 0, st: a[4], w: a[5] || 0, b: +a[6] || 0, h: Array.isArray(a[7]) ? a[7].slice(-PAST).map(tidy) : null, f: cut(a[8], 12) }), ar = (e) => (e.b || e.h || e.f ? [e.id, e.k, e.d || 0, e.s || 0, e.st, e.w || 0, e.b || 0, e.h || 0, e.f || ''] : [e.id, e.k, e.d || 0, e.s || 0, e.st, e.w || 0]); // b: when it was found (below zero: before that day), f: by whom. h: the trades it has been in
   const list = (L, a) => [...(a ? [num(a) + ' Ambers'] : []), ...L.map((e) => V.nameOf(e))].slice(0, 6).join(', ') + (L.length > 6 ? ' and more' : '') || 'nothing', num = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); V.listOf = list;
   class No extends Error { constructor(why) { super(why); this.why = why; } }
 
@@ -4010,7 +4010,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     take: (d, id) => { const e = mine(d, id, 's'); e.st = 'h'; e.w = 0; return ar(e); },
     slot: (d, s) => { if (s !== d.l + 1 || s > TOP) throw new No('slot'); pay(d, SLOTS[s - FREE - 1]); return (d.l = s); },
     sell: (d, ids) => { let n = 0; for (const id of new Set(ids)) { const e = mine(d, id, 'hlp'); empty(d, id); n += Q(e.k).worth; delete d.i[id]; } d.a += n; return n; },
-    buy: (d, k) => { const D = Q(k); if (!D || !D.price) throw new No('buy'); if (all(d, 'hl').length > 150) throw new No('too many'); pay(d, D.price); const e = { id: nid(), k, d: 0, s: 0, st: 'h', w: 0, b: Date.now() }; d.i[e.id] = e; return ar(e); },
+    buy: (d, k, who) => { const D = Q(k); if (!D || !D.price) throw new No('buy'); if (all(d, 'hl').length > 150) throw new No('too many'); pay(d, D.price); const e = { id: nid(), k, d: 0, s: 0, st: 'h', w: 0, b: Date.now(), f: cut(who, 12) }; d.i[e.id] = e; return ar(e); },
     past: (d, ids, e) => { let n = 0; for (const id of ids) { const q = d.i[id]; if (q && Array.isArray(e)) { q.h = [...(q.h || []), tidy(e)].slice(-PAST); n++; } } return n; }, // a trade it was in, whether it came to something or not
     beast: (d, n) => { if (!BEASTS[n]) throw new No('beast'); if (d.b.includes(n)) throw new No('have'); pay(d, BEASTS[n]); d.b.push(n); return d.b; },
     look: (d, k) => { const W = V.LOOKS && V.LOOKS[k]; if (!W) throw new No('look'); d.c = d.c || []; if (d.c.includes(k)) throw new No('have'); if (W.until && Date.now() > W.until) throw new No('over'); pay(d, W.price); d.c.push(k); return d.c; },
@@ -4045,14 +4045,14 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
           d.a = Math.max(0, Math.min(1e9, Math.round(+me.ambers || 0))); d.b = (Array.isArray(me.beasts) ? me.beasts : []).map((b) => String(b).toLowerCase()).filter((b) => BEASTS[b]); const add = (k, w) => { const e = { id: nid(), k, d: 0, s: 0, st: w ? 'p' : 'h', w: w || 0, t: ++d.n }; d.i[e.id] = e; return e.id; }, fill = (l, P) => [...String(l || '')].slice(0, HOLDS).forEach((c) => { if (V.ORECODES[c]) add(V.ORECODES[c], P); }); if (me.pack) fill(String(me.pack).replace('-', ''), (d.worn = add('pack'))); for (const h of Array.isArray(me.held) ? me.held.slice(0, 2) : []) { const [k, l] = String(h).split(':'); if (Q(k) && Q(k).price) { const id = add(k); if (k === 'pack') fill(l, id); } } old = 1; }
         up(d); for (const e of Object.values(d.i)) if (!e.b) e.b = -now; const late = now - (d.at || 0) > SOON; for (const e of all(d, 'l')) if (late) { for (const q of inside(d, e.id)) delete d.i[q.id]; delete d.i[e.id]; } else e.st = 'h';
         const H = all(d, 'h').sort((a, b) => (inside(d, b.id).length > 0) - (inside(d, a.id).length > 0) || !!b.d + !!b.s - !!a.d - !!a.s || (Q(b.k).worth || 0) - (Q(a.k).worth || 0)); for (const e of H.slice(24)) delete d.i[e.id]; for (const e of all(d, 'p')) if (!d.i[e.w]) delete d.i[e.id]; d.at = now; for (const k in d.got) if (now - d.got[k] > 3e9) delete d.got[k]; return JSON.parse(JSON.stringify(d)); });
-      this.known = (await this.books.get('known')) || {}; if (old) { delete me.ambers; delete me.pack; delete me.held; delete me.beasts; this.app.saveMe(); } this.pid = d.pid; this.tr = d.tr; this.sent = d.sent; await this.tx(() => 1); return { c: d.pid.slice(0, 6).toUpperCase(), a: d.a, l: d.l, b: d.b, w: d.c || [], i: Object.values(d.i).map(ar), worn: d.worn };
+      this.known = (await this.books.get('known')) || {}; { let was = null, n = 0; for (const p in this.known) if (p.length !== d.pid.length) { if (p === 'x' + d.pid) was = this.known[p][1]; delete this.known[p]; n++; } if (n) this.books.set('known', this.known); V.life.old(was); } /* until version 23 what bots had stood in lists of its own */ if (old) { delete me.ambers; delete me.pack; delete me.held; delete me.beasts; this.app.saveMe(); } this.pid = d.pid; this.tr = d.tr; this.sent = d.sent; await this.tx(() => 1); return { c: d.pid.slice(0, 6).toUpperCase(), a: d.a, l: d.l, b: d.b, w: d.c || [], i: Object.values(d.i).map(ar), worn: d.worn };
     }
     // every wish on its own, at once: the books themselves see to it that one comes after the other
     async one([op, ...a]) {
-      if (this.books.gone) return { no: 'window' }; if (RULES[op]) { const r = await this.tx((d) => RULES[op](d, ...a)); return r; } switch (op) {
+      if (this.books.gone) return { no: 'window' }; if (op === 'buy') a[1] = this.app.me_.name; if (RULES[op]) { const r = await this.tx((d) => RULES[op](d, ...a)); return r; } switch (op) {
         case 'loot': { if (!this.host) return []; if (a[1]) this.loot.clear(); const o = []; for (let i = Math.min(a[0], 176 - [...this.loot.values()].filter((k) => Q(k).scrap).length); i > 0; i--) { const id = nid(), k = scrap(); this.loot.set(id, k); o.push([id, k]); } return o; }
         case 'crack': return this.at('k', a, () => this.crack(...a));
-        case 'claim': { const r = await this.at('c', a, () => this.give(a[0])); if (!Array.isArray(r) || !r.length) return r && r.no ? r : { no: 'gone' }; return this.tx((d) => r.filter(([id, k]) => Q(k) && !d.i[id]).map(([id, k]) => { d.i[id] = { id, k, d: 0, s: 0, st: 'h', w: 0, b: Date.now() }; return [id, k]; })); }
+        case 'claim': { const r = await this.at('c', a, () => this.give(a[0])); if (!Array.isArray(r) || !r.length) return r && r.no ? r : { no: 'gone' }; return this.tx((d) => r.filter(([id, k]) => Q(k) && !d.i[id]).map(([id, k]) => { d.i[id] = { id, k, d: 0, s: 0, st: 'h', w: 0, b: Date.now(), f: cut(this.app.me_.name, 12) }; return [id, k]; })); }
         case 'grab': return this.grab(a[0]);
         case 'tput': { this.puts = (this.puts || 0) + 1; this.putting = (this.putting || 0) + 1; try { const [no, side, id] = a, e = await this.tx((d) => { const q = mine(d, id, 'hls'); empty(d, id); if (q.st === 's') q.from = q.w; q.st = 't'; q.w = 0; return ar(q); }); if (e.no) return e; const r = await this.at('p', [no, side, e], () => this.table(this.net.id, 'p', [no, side, e])); if (r && !r.no) { this.seat = no; return r; } await this.off((d) => d.i[id] && d.i[id].st === 't' && home(d, d.i[id])); return r; } finally { this.putting--; } }
         case 'tget': { const r = await this.at('x', a, () => this.table(this.net.id, 'x', a)); if (r && !r.no) await this.off((d) => { const q = d.i[a[1]]; if (q && q.st === 't') home(d, q); }); return r; }
@@ -4081,7 +4081,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     ask(to, k, body, ms = 5200) { const N = this.net; if (!N || !N.link || !N.list.has(to)) return Promise.resolve({ no: 'away' }); return new Promise((ok) => { const q = rid(8), m = ['V', k, to, q, body]; let n = 0; const say = () => { const A = this.asks.get(q); if (!A) return; if (n++ > 3 || !N.list.has(to)) { this.asks.delete(q); ok({ no: 'away' }); return; } N.post(m); A.t = setTimeout(say, ms / 4); }; this.asks.set(q, { ok, to }); say(); }); }
     at(k, body, own) { return this.host ? Promise.resolve(own()) : this.ask(this.net.host_, k, body); }
     async heard(f, [k, to, q, body]) {
-      const N = this.net; if (k === 'n') { this.learn(to); return; } if (k === 'w') { this.bank.stir = 1; return; } if (to !== N.id) return; if (k === '=') { const A = this.asks.get(q); if (A && A.to === f.id) { clearTimeout(A.t); this.asks.delete(q); A.ok(body); } return; }
+      const N = this.net; if (k === 'n') { this.learn(to); return; } if (k === 'i') { V.life.learn(to); return; } if (k === 'w') { this.bank.stir = 1; return; } if (to !== N.id) return; if (k === '=') { const A = this.asks.get(q); if (A && A.to === f.id) { clearTimeout(A.t); this.asks.delete(q); A.ok(body); } return; }
       const key = f.id + q, had = this.said.get(key); if (had) { had.then((r) => N.post(['V', '=', f.id, q, r])); return; } const p = Promise.resolve().then(() => this.answer(f, k, body)).catch((e) => { console.warn('books', e); return { no: 'bad' }; }); this.said.set(key, p); if (this.said.size > 300) this.said.delete(this.said.keys().next().value); const r = await p; N.post(['V', '=', f.id, q, r]);
     }
     answer(f, k, b) {
@@ -4144,15 +4144,16 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
       for (const was in this.sent || {}) { const s = this.sent[was], f = [...N.list.values()].find((q) => q.pid && q.pid === s.to); if (f && Date.now() - s.t > 9000 && !(s.next > Date.now())) { s.next = Date.now() + 9000; const o = await this.ask(f.id, 'G', [was, s.i]); if (o === 1) await this.tx((d) => { delete d.sent[was]; return 1; }); } }
     }
 
-    // ---------- how many there are: your own, and what everybody you have ever met had when you last heard
-    count() { const n = Object.assign({}, this.own); for (const p in this.known) if (p !== this.pid) for (const k in this.known[p][1]) n[k] = (n[k] || 0) + this.known[p][1][k]; const add = (k, m = 1) => { n[k] = (n[k] || 0) + m; }, T = V.traderCounts(), D = this.app.dealers; for (const k in T) add(k, T[k]); if (D && D.on && D.host) for (const d of D.all) for (const e of d.items) if (!D.keys.has(e.id) && !D.kept.has(e.id)) add(V.sortOf(e)); return n; }
-    // what is not yours but is known here first counts like a player of its own and is passed on like one. x: what people have sold to traders
-    ledger(id, f) { const p = id + this.pid, o = this.known[p], c = Object.assign({}, o && o[1]); f(c); for (const k in c) if (!(c[k] > 0)) delete c[k]; this.known[p] = [Date.now(), c]; this.books.set('known', this.known); this.sum = ''; }
-    learn(L) { if (!Array.isArray(L)) return; let ch = 0; for (const [p, s, c] of L) { if (typeof p !== 'string' || p === this.pid || p.length > 20 || !c || typeof c !== 'object') continue; const o = this.known[p]; if (o && o[0] >= s) continue; const q = {}; for (const k in c) if ((Q(k.split('+')[0]) || /^look\+[a-z0-9_]{2,20}$/.test(k)) && c[k] > 0) q[k] = Math.min(1e6, c[k] | 0); this.known[p] = [+s || 0, q]; ch = 1; } if (ch) this.books.set('known', this.known); }
+    // ---------- how many there are: your own, what everybody you have ever met had when you last heard, and what the people of life.js have
+    count() { const n = Object.assign({}, this.own), add = (c) => { for (const k in c) n[k] = (n[k] || 0) + c[k]; }; for (const p in this.known) if (p !== this.pid) add(this.known[p][1]); add(V.life.counts()); return n; }
+    learn(L) { if (!Array.isArray(L)) return; let ch = 0; for (const [p, s, c] of L) { if (typeof p !== 'string' || p === this.pid || p.length !== this.pid.length || !c || typeof c !== 'object') continue; const o = this.known[p]; if (o && o[0] >= s) continue; const q = {}; for (const k in c) if ((Q(k.split('+')[0]) || /^look\+[a-z0-9_]{2,20}$/.test(k)) && c[k] > 0) q[k] = Math.min(1e6, c[k] | 0); this.known[p] = [+s || 0, q]; ch = 1; } if (ch) this.books.set('known', this.known); }
     tick(dt) {
-      if (this.books.gone) return; const N = this.net; { const h = this.host && (!N || !N.link || N.host_ === N.id); if (h && this.ran === false) this.inherit(); this.ran = h; if (h && this.app.mode === 'plaza' && (this.lookT = (this.lookT || 0) - dt) <= 0) { this.lookT = 1; for (const no in this.tabs) if (this.tabs[no].o && !this.tabs[no].lock) this.table(N.id, 's', [+no]); } } this.doubtT -= dt; if (this.doubtT <= 0) { this.doubtT = 2.5; if (this.tr || Object.keys(this.sent || {}).length) this.doubt().catch(() => {}); } this.tellT -= dt; if (this.tellT > 0 || !N || !N.link || !N.count || !this.own) return; this.tellT = 1.3; const s = JSON.stringify(this.own) + N.count; if (s === this.sum) return; this.sum = s; const L = [[this.pid, Date.now(), this.own]]; let n = JSON.stringify(L).length; for (const p of Object.keys(this.known).sort(() => Math.random() - 0.5)) { const e = [p, ...this.known[p]], l = JSON.stringify(e).length; if (n + l > 1500) break; n += l; L.push(e); } N.post(['V', 'n', L]);
+      if (this.books.gone) return; const N = this.net; { const h = this.host && (!N || !N.link || N.host_ === N.id); if (h && this.ran === false) this.inherit(); this.ran = h; if (h && this.app.mode === 'plaza' && (this.lookT = (this.lookT || 0) - dt) <= 0) { this.lookT = 1; for (const no in this.tabs) if (this.tabs[no].o && !this.tabs[no].lock) this.table(N.id, 's', [+no]); } } this.doubtT -= dt; if (this.doubtT <= 0) { this.doubtT = 2.5; if (this.tr || Object.keys(this.sent || {}).length) this.doubt().catch(() => {}); } this.pass(dt); this.tellT -= dt; if (this.tellT > 0 || !N || !N.link || !N.count || !this.own) return; this.tellT = 1.3; const s = JSON.stringify(this.own) + [...N.list.keys()].join(); if (s === this.sum) return; this.sum = s; const L = [[this.pid, Date.now(), this.own]]; let n = JSON.stringify(L).length; for (const p of Object.keys(this.known).sort(() => Math.random() - 0.5)) { const e = [p, ...this.known[p]], l = JSON.stringify(e).length; if (n + l > 1500) break; n += l; L.push(e); } N.post(['V', 'n', L]);
     }
   }
+
+  // what has happened to the things of the bots goes round in the room: something new soon, and all of it for whoever has just come in
+  Local.prototype.pass = function (dt) { const N = this.net, L = V.life; this.passT = (this.passT || 2) - dt; if (this.passT > 0 || !N || !N.link || !N.count) return; this.passT = 5; const w = [...N.list.keys()].sort().join(); if (w !== this.passN) { this.passN = w; this.passes = 6; } if (L.big !== this.passR) { this.passR = L.big; this.passes = Math.max(1, this.passes || 0); } if (!(this.passes > 0)) return; this.passes--; const o = L.tell(1500); if (o.length) N.post(['V', 'i', o]); };
 
   // ---------- the server. One request at a time, numbered; without an answer the same one goes out again, and the server never does a number twice
   class Server {
@@ -4201,8 +4202,8 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     exists(e) { this.looked = 2; return this.counts[V.sortOf(e)] || 0; }
     // what a trader sees in it: what it takes to get one, and how few there are (dealers.js). As long as nobody has counted, as if there were some
     worth(e) { this.looked = 2; return V.valueOf(e, this.odds(e, true) || 50); }
-    // one thing in how many is one of these? 0 as long as nobody has counted
-    odds(e, even) { this.looked = 2; if (!this.counted) return 0; const k = V.sortOf(e), n = Math.max(0, (this.counts[k] || 0) - (even ? V.traderExtra()[k] || 0 : 0)); return (this.sum + (n ? 0 : 1)) / Math.max(1, n); }
+    // one thing in how many is one of these? 0 as long as nobody has counted. usual: as it has been over the last days, that is what prices go by
+    odds(e, usual) { this.looked = 2; if (!this.counted) return 0; const k = V.sortOf(e), n = (this.counts[k] || 0) + (usual ? V.life.drift(k) : 0); return (this.sum + (n > 0 ? 0 : 1)) / Math.max(1, n); }
     // in words for a screen
     odds_(e) { const o = this.odds(e); return o ? '1 in ' + V.UI.num(o < 9.5 ? Math.max(1, Math.round(o)) : o < 95 ? Math.round(o) : Number(o.toPrecision(3))) : ''; }
     async look(quick) { if (this.looking || !this.ready) return; this.looking = true; try { const r = await this.link.one(['count']); if (r && !r.no) { if (JSON.stringify(r) !== JSON.stringify(this.counts)) this.rev++; this.counts = r; this.counted = true; this.sum = 0; for (const k in r) if (!k.startsWith('look+')) this.sum += r[k]; } } finally { this.looking = false; this.countT = quick ? 0.5 : 3; } }
@@ -4804,7 +4805,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   const SORTED = new Map(), sort = (s) => { let e = SORTED.get(s); if (!e) { const [k, ...m] = s.split('+'); e = { k, d: m.includes('c') ? 1 : 0, s: m.includes('t') ? 40 : m.includes('b') ? 200 : 0 }; if (SORTED.size < 400) SORTED.set(s, e); } return e; }, clock = (s) => { s = Math.max(0, Math.ceil(s)); return ((s / 60) | 0) + ':' + String(s % 60).padStart(2, '0'); };
   // the number a thing has had since it was found, short enough to be read aloud. No two have the same, and no trade and no mutation changes it
   const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; V.serialOf = (id) => { let n = BigInt(Math.round(id)), s = ''; for (let i = 0; i < 10; i++) { s = ABC[Number(n % 31n)] + s; n /= 31n; } return s.slice(0, 5) + '-' + s.slice(5); };
-  const day = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const day = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), ago = (t) => { const m = (V.clock() - t) / 60000; return m < 1 ? 'just now' : m < 60 ? Math.floor(m) + 'm ago' : m < 1440 ? Math.floor(m / 60) + 'h ago' : day(t).replace(/, \d+$/, ''); };
 
   // ---------- a machine with a slanted screen you touch. S: its middle, size in metres and how far it leans back; a key is given in pixels, a thousand to the metre
   class Desk extends Machine {
@@ -4882,19 +4883,19 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     on(m) { let b = null, bd = 9; for (const t of this.app.things.list.values()) { if (!t.free) continue; const c = this.local(m, t.p), r = Math.max(0, t.r - 0.16); if (Math.abs(c[0]) > 0.34 + r || Math.abs(c[2] - 0.47) > 0.32 + r || c[1] < 0.56 || c[1] > 1.15 + r) continue; const d = Math.hypot(c[0], c[2] - 0.47); if (d < bd) { bd = d; b = t; } } return b; }
     update(dt) {
       const A = this.app, B = A.bank, T = A.things, at = A.loco.headW; this.t += dt; for (const [i, m] of this.L.entries()) {
-        const d = M.dist(at, m.mid); if (d > 16) continue; const t = this.on(m), was = m.it; m.it = t; if (t !== was && t) { A.at('slot', m.mid, 0.6, 1.15); m.tellT = 0; } if (!t) m.d = null; else if (t.who === 'me') { const e = B.items.get(t.id); m.d = e ? { id: t.id, b: e.b || 0, h: e.h || [] } : null; m.tellT -= dt; if (e && m.tellT <= 0) { m.tellT = 4; T.tell('&', i, t.id, e.b || 0, e.h || 0); } } else if (m.d && m.d.id !== t.id) m.d = null;
+        const d = M.dist(at, m.mid); if (d > 16) continue; const t = this.on(m), was = m.it; m.it = t; if (t !== was && t) { A.at('slot', m.mid, 0.6, 1.15); m.tellT = 0; } if (!t) m.d = null; else if (t.who === 'me') { const e = B.items.get(t.id); m.d = e ? { id: t.id, b: e.b || 0, h: e.h || [], f: e.f || '' } : null; m.tellT -= dt; if (e && m.tellT <= 0) { m.tellT = 4; T.tell('&', i, t.id, e.b || 0, e.h || 0, e.f || 0); } } else if (m.d && m.d.id !== t.id) m.d = null;
         if (d < 6) B.looked = 2; const sig = t ? [t.id, t.type, t.d, t.size, t.who, B.exists(t.rec), m.d ? m.d.b + '.' + JSON.stringify(m.d.h).length : ''].join() : 'none'; if (sig !== m.sig) { m.sig = sig; const s = this.scrs[i]; this.paint(s, t, m.d); this.show(s); }
       }
     }
-    heard(f, op, a) { if (op !== '&') return false; const m = this.L[a[0]], t = this.app.things.list.get(a[1]); if (m && t && t.who === f.id) m.d = { id: a[1], b: Math.round(+a[2]) || 0, h: Array.isArray(a[3]) ? a[3].slice(-6).map(V.tidyPast) : [] }; return true; }
+    heard(f, op, a) { if (op !== '&') return false; const m = this.L[a[0]], t = this.app.things.list.get(a[1]); if (m && t && t.who === f.id) m.d = { id: a[1], b: Math.round(+a[2]) || 0, h: Array.isArray(a[3]) ? a[3].slice(-6).map(V.tidyPast) : [], f: a[4] ? V.cleanName(a[4]) : '' }; return true; }
     paint({ x, W, H }, t, d) {
       U.pane(x, W, H, IVO); if (!t) { U.icon(x, 'eye', W / 2, 210, 150, U.rgba(IVO, 0.7)); title(x, 'INSPECTOR', W / 2, 376, 92, IVO, 'center'); text(x, 'Lay something on the round plate', W / 2, 446, 44, HOT, 'center', W - 80, 800); text(x, 'Before you trade, let the other one lay his here: nobody can take it', W / 2, 512, 30, '#d9cba4', 'center', W - 80); text(x, 'name, size, mutations, how many there are, serial number, old trades', W / 2, 556, 28, '#a99c78', 'center', W - 80); U.finish(x, W, H, IVO); return; }
       const e = t.rec, o = V.MODELS[e.k], s = t.s, c = V.hueOf(e), dim = o.hi.map((v, i) => (v - o.lo[i]) * s * 100).sort((a, b) => b - a), cm = dim.map((v) => (v < 9.95 ? v.toFixed(1) : String(Math.round(v)))).join(' x ') + ' cm', half = (W - 60) / 2; title(x, t.name, 28, 76, 70, c, 'left', W - 340); text(x, 'belongs to ' + (t.who === 'me' ? this.app.me_.name : this.app.things.whoseName(t)), W - 28, 62, 28, '#d9cba4', 'right', 300);
       const cell = (a, b, w, head, l1, l2, c1 = HOT) => { U.card(x, a, b, w, 104, 12, IVO, 0.06, 0.24); text(x, head, a + 18, b + 30, 23, '#a99c78', 'left', w - 36, 700); text(x, l1, a + 18, b + 72, 38, c1, 'left', w - 36, 900); if (l2) text(x, l2, a + w - 18, b + 72, 25, '#d9cba4', 'right', w * 0.5); };
       cell(28, 98, half, 'EXACT SIZE', (e.s || 100) + '%', cm); const mu = [e.s ? (e.s < 100 ? 'TINY' : 'BIG') : '', e.d ? 'COLORED' : ''].filter(Boolean); cell(32 + half, 98, half, 'MUTATIONS', mu.length ? mu.join(' + ') : 'none', '', mu.length ? c : PALE); cell(28, 212, half, 'EXIST IN THE WHOLE GAME', num(this.app.bank.exists(e)), this.app.bank.odds(e) ? this.app.bank.odds_(e) + ' things' : 'of exactly this kind', AMB);
-      const b = d && d.b; cell(32 + half, 212, half, 'FIRST FOUND', b ? (b < 0 ? 'before ' : '') + day(Math.abs(b)) : d ? 'unknown' : '...'); U.card(x, 28, 326, W - 56, 66, 12, IVO, 0.10, 0.34); text(x, 'SERIAL NUMBER', 46, 368, 25, '#a99c78', 'left', 300); x.font = U.MONO(44); x.textAlign = 'right'; x.fillStyle = HOT; x.fillText(V.serialOf(t.id), W - 50, 374);
+      const b = d && d.b; cell(32 + half, 212, half, 'FIRST FOUND', b ? (b < 0 ? 'before ' : '') + day(Math.abs(b)) : d ? 'unknown' : '...', d && d.f ? 'by ' + d.f : ''); U.card(x, 28, 326, W - 56, 66, 12, IVO, 0.10, 0.34); text(x, 'SERIAL NUMBER', 46, 368, 25, '#a99c78', 'left', 300); x.font = U.MONO(44); x.textAlign = 'right'; x.fillStyle = HOT; x.fillText(V.serialOf(t.id), W - 50, 374);
       text(x, 'RECENT TRADES', 30, 432, 25, '#a99c78', 'left', 400); text(x, 'worth about ' + V.about(this.app.bank.worth(e)) + ' Ambers', W - 30, 432, 27, AMB, 'right', 460, 800); const L = d ? d.h.slice().reverse().slice(0, 5) : []; if (!L.length) text(x, d ? 'It has never been offered to anybody' : 'One moment', W / 2, 560, 36, PALE, 'center', W - 80);
-      L.forEach((l, i) => { const y = 446 + i * 52, g = l[1] ? GRN : RED; U.card(x, 28, y, W - 56, 46, 9, g, 0.07, 0.22, 1.5); text(x, l[0] ? day(l[0]).replace(/, \d+$/, '') : '', 44, y + 32, 24, '#d9cba4', 'left', 90); text(x, l[1] ? 'TRADED' : 'DECLINED', 142, y + 32, 24, g, 'left', 128, 900); text(x, 'for ' + (l[5] || 'nothing'), 284, y + 32, 25, HOT, 'left', 540, 800); text(x, (l[2] || '?') + ' > ' + (l[3] || '?'), W - 44, y + 32, 23, '#b9ad8a', 'right', 250); }); U.finish(x, W, H, IVO);
+      L.forEach((l, i) => { const y = 446 + i * 52, g = l[1] ? GRN : RED; U.card(x, 28, y, W - 56, 46, 9, g, 0.07, 0.22, 1.5); text(x, l[0] ? ago(l[0]) : '', 44, y + 32, 24, '#d9cba4', 'left', 90); text(x, l[1] ? 'TRADED' : 'DECLINED', 142, y + 32, 24, g, 'left', 128, 900); text(x, 'for ' + (l[5] || 'nothing'), 284, y + 32, 25, HOT, 'left', 540, 800); text(x, (l[2] || '?') + ' > ' + (l[3] || '?'), W - 44, y + 32, 23, '#b9ad8a', 'right', 250); }); U.finish(x, W, H, IVO);
     }
     quads(at) { const o = []; this.L.forEach((m, i) => { const d = M.dist(at, m.mid); if (d < 24) o.push(this.plate.quads.get(m)); if (d < 15) o.push(this.scrs[i].quads.get(m)); }); return o; }
     more(out, m, d, put) { if (d < 10 && V.MODELS.lensG) put('lensG', [0, 0, 0], ONE, 1); }
@@ -4953,29 +4954,31 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
 
     // ---------- the way into a Pro Plaza
     // the best thing in your stash (e, v), and the best of what you have with you (o, ov), both at what a trader sees in them
-    ticket() { const B = this.app.bank, now = Math.floor(performance.now() / 1500), k = B.rev + '/' + now; if (this.tick && this.tickK === k) return this.tick; const T = { e: null, v: 0, o: null, ov: 0 }; for (const e of B.items.values()) { if (!V.ITEMS[e.k]) continue; const v = B.worth(e); if (e.st === 's') { if (v > T.v) { T.v = v; T.e = e; } } else if (v > T.ov) { T.ov = v; T.o = e; } } this.tickK = k; return (this.tick = T); }
+    ticket() { const B = this.app.bank, now = Math.floor(performance.now() / 1500), k = B.rev + '/' + now; if (this.tick && this.tickK === k) return this.tick; const T = { e: null, v: 0, o: null, ov: 0 }; for (const e of B.items.values()) { if (!V.ITEMS[e.k]) continue; const w = B.worth(e), v = e.id === this.app.me_.pass ? Math.max(w, V.PROMIN) : w; if (e.st === 's') { if (v > T.v) { T.v = v; T.e = e; } } else if (v > T.ov) { T.ov = v; T.o = e; } } this.tickK = k; return (this.tick = T); }
     pass_() { const T = this.ticket(); return [T.e && T.e.id, Math.floor(T.v), T.o && T.o.id, Math.floor(T.ov)].join('/'); }
     // nothing if you may go in, otherwise why not
     door() { const T = this.ticket(); return T.v >= V.PROMIN ? '' : T.ov >= V.PROMIN ? `Put your ${V.nameOf(T.o)} into your stash first` : `You need something worth ${num(V.PROMIN)} Ambers in your stash`; }
+    // what has got you in once is good enough for the next time too, as long as it lies in your stash: even if there are a few more of its kind by then
+    stamp() { const T = this.ticket(), me = this.app.me_; if (T.e && T.v >= V.PROMIN && me.pass !== T.e.id) { me.pass = T.e.id; this.app.saveMe(); } }
     // black stone and gold (pro.js). Its light is fetched once
     dress() { const A = this.app, on = this.pro; if (on && !this.lit) { this.lit = true; Promise.all(['lm_plazapro.jpg', 'airpro.jpg'].map(A.picture)).then(([a, b]) => A.gfx.proLight(a, b)).catch(() => { this.lit = false; }); } A.gfx.dress(on); const W = A.world; (this.names = this.names || A.signs.map((s, i) => [s, s.tex, W.signs[i]]).filter((q) => q[2] && q[2].text === 'TRADING PLAZA')).forEach((q) => { if (on && !q[3]) q[3] = V.signTexture(A.gfx, Object.assign({}, q[2], { text: 'PRO PLAZA', go: 3 })); q[0].tex = on ? q[3] : q[1]; }); }
 
     // ---------- going from one plaza to another. Without a code of your own you all meet in the first one that has room
-    enter(pro) { const W = this.app.world, room = roomOf(this.app.me_.room), m = V.MAPS.find((q) => q.trade); this.was = [W.spawn, W.spawnYaw]; W.spawn = [m.start[0], 0, m.start[1]]; W.spawnYaw = 0; this.fresh(); this.all.clear(); this.ad = null; this.rev++; this.want = this.last = pro ? (V.isPro(room) ? room : V.PROS[0]) : room && !V.isPro(room) ? room : V.PLAZAS[0]; if (!pro) this.home = this.want; this.retry = 20; this.dress(); }
+    enter(pro) { if (pro) this.stamp(); const W = this.app.world, room = roomOf(this.app.me_.room), m = V.MAPS.find((q) => q.trade); this.was = [W.spawn, W.spawnYaw]; W.spawn = [m.start[0], 0, m.start[1]]; W.spawnYaw = 0; this.fresh(); this.all.clear(); this.ad = null; this.rev++; this.want = this.last = pro ? (V.isPro(room) ? room : V.PROS[0]) : room && !V.isPro(room) ? room : V.PLAZAS[0]; if (!pro) this.home = this.want; this.retry = 20; this.dress(); }
     leave() { const W = this.app.world; this.send({ bye: 1, i: this.pid }); if (this.was) [W.spawn, W.spawnYaw] = this.was; this.was = null; this.fresh(); this.all.clear(); this.ad = null; this.rev++; this.want = V.PLAZAS[0]; this.dress(); }
     // no tables, no booths from the last room
     fresh() { const A = this.app, L = A.bank.link; if (L.tabs) L.tabs = {}; if (A.trader.reset) A.trader.reset(); }
     join() { this.app.net.join(this.want); this.sayT = 2.5; this.asked = false; this.retry = 20; }
     // '' when you are on your way, otherwise why not
-    go(code, m, i) { const A = this.app, r = roomOf(code), pro = V.isPro(r); if (!r || r === A.net.code || this.moving > this.t) return ''; if (pro) { const w = this.door(); if (w) return w; } this.moving = this.t + 3; const T = A.trader, sat = T.L.find((q) => q.v && q.v.me >= 0), on = () => { if (!this.on) return; this.last = A.net.code || this.last; this.want = r; if (!pro) this.home = r; this.dress(); this.fresh(); this.all.clear(); this.rev++; this.join(); A.apes.begin(); A.respawn(); A.wake = 1; A.hud.say((pro ? 'Pro Plaza, room ' : 'Trading Plaza, room ') + r.toUpperCase(), 4500); this.again = 5; }; if (sat) T.up(sat).then(on, on); else on(); if (i !== undefined) A.pulse(i, 0.8, 60); return ''; }
+    go(code, m, i) { const A = this.app, r = roomOf(code), pro = V.isPro(r); if (!r || r === A.net.code || this.moving > this.t) return ''; if (pro) { const w = this.door(); if (w) return w; this.stamp(); } this.moving = this.t + 3; const T = A.trader, sat = T.L.find((q) => q.v && q.v.me >= 0), on = () => { if (!this.on) return; this.last = A.net.code || this.last; this.want = r; if (!pro) this.home = r; this.dress(); this.fresh(); this.all.clear(); this.rev++; this.join(); A.apes.begin(); A.respawn(); A.wake = 1; A.hud.say((pro ? 'Pro Plaza, room ' : 'Trading Plaza, room ') + r.toUpperCase(), 4500); this.again = 5; }; if (sat) T.up(sat).then(on, on); else on(); if (i !== undefined) A.pulse(i, 0.8, 60); return ''; }
 
     // ---------- the word everybody says: his room, how many are in it, what he has, what he advertises
-    word() { const n = new Map(), N = this.app.net, a = this.ad; for (const e of [...this.app.bank.items.values()].filter((q) => 'hlst'.includes(q.st)).sort((p, q) => rank(q) - rank(p))) { const k = V.sortOf(e); n.set(k, (n.get(k) || 0) + 1); } return { q: ++this.q, i: this.pid, n: this.app.me_.name, r: N.code, c: N.count + 1, L: [...n].slice(0, SORTS), a: a ? [a.k, a.d, a.s, Math.round(a.till - this.t)] : 0, b: this.app.dealers.word(), x: V.soldList() }; }
+    word() { const n = new Map(), N = this.app.net, a = this.ad; for (const e of [...this.app.bank.items.values()].filter((q) => 'hlst'.includes(q.st)).sort((p, q) => rank(q) - rank(p))) { const k = V.sortOf(e); n.set(k, (n.get(k) || 0) + 1); } return { q: ++this.q, i: this.pid, n: this.app.me_.name, r: N.code, c: N.count + 1, L: [...n].slice(0, SORTS), a: a ? [a.k, a.d, a.s, Math.round(a.till - this.t)] : 0, b: this.app.dealers.word(), x: V.life.tell() }; }
     send(o) { const N = this.app.net, l = N.link; if (!l) return; if (l.market) l.market(o); else N.post(['F', o]); }
     say(soon) { this.sayT = Math.min(this.sayT, soon); }
     put(e) { this.ad = e ? { id: e.id, k: e.k, d: e.d || 0, s: e.s || 0, till: this.t + HANGS } : null; if (e) this.adT = this.t + 15; this.rev++; this.sayT = 0; if (this.on) this.app.dealers.ad(e); }
     heard(o) {
-      if (!this.on || !o || typeof o !== 'object') return; if (o.ask) { this.say(0.2 + Math.random() * 2.5); return; } const i = cut(o.i, 20), r = roomOf(o.r); if (!i || !r || i === this.pid) return; if (o.bye) { if (this.all.delete(i)) this.rev++; return; } const was = this.all.get(i); if (was && was.q === (o.q | 0)) return; if (!was && this.all.size >= 400) return; if (Array.isArray(o.x)) V.sell(o.x.slice(0, 60).filter((e) => Array.isArray(e)).map((e) => [+e[0] || 0, V.clock() + M.clamp(+e[1] || 0, 0, 1800) * 1000]));
+      if (!this.on || !o || typeof o !== 'object') return; if (o.ask) { this.say(0.2 + Math.random() * 2.5); return; } const i = cut(o.i, 20), r = roomOf(o.r); if (!i || !r || i === this.pid) return; if (o.bye) { if (this.all.delete(i)) this.rev++; return; } const was = this.all.get(i); if (was && was.q === (o.q | 0)) return; if (!was && this.all.size >= 400) return; if (Array.isArray(o.x)) V.life.learn(o.x);
       const has = (l) => { const L = new Map(); for (const e of Array.isArray(l) ? l.slice(0, SORTS) : []) if (Array.isArray(e) && typeof e[0] === 'string' && /^[a-z0-9]{2,10}(\+c)?(\+[tb])?$/.test(e[0]) && V.ITEMS[e[0].split('+')[0]]) L.set(e[0], M.clamp(e[1] | 0, 1, 999)); return L; }, hangs = (l) => (Array.isArray(l) && typeof l[0] === 'string' && V.ITEMS[l[0]] ? { k: l[0], d: Math.floor(+l[1]) || 0, s: V.sizeOk(l[2]), till: this.t + M.clamp(+l[3] || 0, 0, HANGS) } : null), L = has(o.L), a = hangs(o.a), b = (Array.isArray(o.b) ? o.b.slice(0, 9) : []).filter((q) => Array.isArray(q)).map((q) => ({ n: V.cleanName(q[0]) || 'TRADER', L: has(q[1]), a: hangs(q[2]) }));
       const p = { q: o.q | 0, n: V.cleanName(o.n) || 'SOMEBODY', r, c: M.clamp(o.c | 0, 1, V.FULL), L, a, b, t: this.t, z: '' }; p.z = [p.n, r, p.c, [...L].join(), a ? [a.k, a.d, a.s].join() : '', b.map((q) => [q.n, [...q.L].join(), q.a ? [q.a.k, q.a.d, q.a.s].join() : ''].join()).join()].join('|'); this.all.set(i, p); if (!was || was.z !== p.z) this.rev++;
     }
@@ -4991,11 +4994,11 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     // everybody who has one of these. f: only tiny, big, coloured ones
     find(k, f) { const o = [], me = this.app.net.code, add = (L, who, r, c, bot, left) => { for (const [s, n] of L) { const e = sort(s); if (e.k !== k || (f.c && !e.d) || (f.t && !(e.s && e.s < 100)) || (f.b && !(e.s > 100))) continue; o.push({ s, n, who, r, c, bot, left, here: r === me, m: (e.d ? 1 : 0) + (e.s ? 1 : 0) }); } }; for (const p of this.all.values()) if (this.mine(p)) add(p.L, p.n, p.r, p.c, 0); for (const [q, p] of this.traders()) add(q.L, q.n, p.r, p.c, 1, q.till ? Math.max(1, (q.till - V.clock()) / 1000) : 0); return o.sort((a, b) => b.m - a.m || b.here - a.here || b.n - a.n || (a.r < b.r ? -1 : 1)); }
     // the traders of every plaza, those of this room as they are right now
-    traders() { const o = [], me = this.app.net.code || ''; for (const q of this.app.dealers.word() || []) o.push([{ n: q[0], L: new Map(q[1]), a: q[2] ? { k: q[2][0], d: q[2][1], s: q[2][2], till: this.t + q[2][3] } : null }, { r: me, c: this.app.net.count + 1 }]); for (const p of this.all.values()) if (this.mine(p) && (p.r !== me || this.app.net.guest)) for (const q of p.b) o.push([q, p]); return o.concat(this.quiet()); }
+    traders() { const o = [], me = this.app.net.code || ''; for (const q of this.app.dealers.word() || []) o.push([{ n: q[0], L: new Map(q[1]), a: q[2] ? { k: q[2][0], d: q[2][1], s: q[2][2], till: this.t + q[2][3] } : null }, { r: me, c: this.app.net.count + 1 }]); for (const p of this.all.values()) if (this.mine(p) && (p.r !== me || this.app.net.guest)) for (const q of p.b) o.push([q, p]); const N = new Set(); return o.concat(this.quiet()).filter(([q]) => !N.has(q.n) && N.add(q.n)); } // nobody is in two places: where somebody has seen him counts
     // the plazas nobody is in: only traders there, the ones the clock says (stock.js). Whoever goes there meets just these
     quiet() {
-      const now = V.clock(), HALLS = V.hallsOf(this.want), R = new Set([...this.all.values()].map((p) => p.r)); R.add(this.want); if (this.app.net.code) R.add(this.app.net.code); const k = HALLS[0] + [...R].filter((r) => HALLS.includes(r)).sort().join() + V.soldRev; if (this.quietL && now < this.quietT && k === this.quietK) return this.quietL; this.quietT = now + 5000; this.quietK = k; let sum = k; for (const c of HALLS) if (!R.has(c)) for (let i = 0; i < V.TRADERS; i++) sum += V.traderOf(c, i, now).key; if (sum === this.quietS && this.quietL) return this.quietL; this.quietS = sum;
-      const o = []; for (const c of HALLS) { if (R.has(c)) continue; const p = { r: c, c: 0 }; for (let i = 0; i < V.TRADERS; i++) { const T = V.traderOf(c, i, now), L = new Map(); let a = null; for (const e of T.L) { if (V.isSold(e.key)) continue; const s = V.sortOf(e); L.set(s, (L.get(s) || 0) + 1); if (T.ad === e.key) a = { k: e.k, d: e.d, s: e.s, till: this.t + (T.till - now) / 1000 }; } o.push([{ n: T.name, L, a, till: T.till }, p]); } } return (this.quietL = o);
+      const now = V.clock(), HALLS = V.hallsOf(this.want), R = new Set([...this.all.values()].map((p) => p.r)); R.add(this.want); if (this.app.net.code) R.add(this.app.net.code); const k = HALLS[0] + [...R].filter((r) => HALLS.includes(r)).sort().join() + V.life.big; if (this.quietL && now < this.quietT && k === this.quietK) return this.quietL; this.quietT = now + 5000; this.quietK = k; let sum = k; for (const c of HALLS) if (!R.has(c)) for (let i = 0; i < V.TRADERS; i++) { const T = V.traderOf(c, i); sum += T ? T.key : '-'; } if (sum === this.quietS && this.quietL) return this.quietL; this.quietS = sum;
+      const o = []; for (const c of HALLS) { if (R.has(c)) continue; const p = { r: c, c: 0 }; for (let i = 0; i < V.TRADERS; i++) { const T = V.traderOf(c, i), L = new Map(); let a = null; if (!T) continue; for (const e of T.L) { const s = V.sortOf(e); L.set(s, (L.get(s) || 0) + 1); if (T.ad === e.id) a = { k: e.k, d: e.d, s: e.s, till: this.t + (T.till - now) / 1000 }; } o.push([{ n: T.name, L, a, till: T.till }, p]); } } return (this.quietL = o);
     }
     rooms(pro = this.pro) { const R = new Map(), N = this.app.net, me = pro === this.pro ? N.code : ''; for (const p of this.all.values()) { if (V.isPro(p.r) !== pro) continue; const q = R.get(p.r) || { r: p.r, c: 0, names: [], here: p.r === me }; q.names.push(p.n); q.c = Math.max(q.c, p.c, q.names.length); R.set(p.r, q); } if (me) { const q = R.get(me) || { r: me, c: 0, names: [], here: true }; q.names.unshift(this.app.me_.name); q.c = N.count + 1; R.set(me, q); } else if (pro === this.pro) R.set(this.want, { r: this.want, c: 1, names: [this.app.me_.name], here: true }); for (const c of pro ? V.PROS : V.PLAZAS) if (!R.has(c)) R.set(c, { r: c, c: 0, names: [], here: false }); return [...R.values()].sort((a, b) => b.here - a.here || b.c - a.c || a.r.localeCompare(b.r, 'en', { numeric: true })); }
     ads() { const o = this.ad ? [Object.assign({ who: this.app.me_.name, r: this.app.net.code || '', here: true }, this.ad)] : []; for (const p of this.all.values()) if (p.a && this.mine(p)) o.push(Object.assign({ who: p.n, r: p.r, here: p.r === this.app.net.code }, p.a)); o.sort((a, b) => b.till - a.till); const T = []; for (const [q, p] of this.traders()) if (q.a) T.push(Object.assign({ who: q.n, r: p.r, here: p.r === this.app.net.code, bot: 1 }, q.a)); return o.concat(T.sort((a, b) => b.here - a.here || V.valueOf(b) - V.valueOf(a) || (a.who < b.who ? -1 : 1)).slice(0, 12)).slice(0, 40); }
@@ -5020,52 +5023,218 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   Object.assign(V, { Fair, Finder, Crier, Lens, Wayout, Gate, PLAZAKINDS: KINDS });
 })(globalThis.V || (globalThis.V = {}));
 
-// ===== stock.js =====
-// Who is in which Trading Plaza, and what he has with him. All of it follows from the name of the plaza, his place in it and the clock: so there are
-// ten plazas at any time, with or without people, and everybody who looks sees the same. Every quarter of an hour somebody else has a trader's place.
-// What is rare is really rare here: often there is none of it in any plaza, and whoever wants one has to look again later, or go from one to the next.
+// ===== life.js =====
+// The people of GORA. Two hundred and forty bots have a name, a coat and a character, Ambers and things of their own, and a life that goes on whether
+// anybody looks or not: about an hour in the facility and the caves, picking up what lies there, breaking rock, recycling, buying, saving up ten of a
+// kind for the Mutation Machine, then a round of the Trading Plazas, a quarter of an hour in each. Those who collect and own something worth 2,000
+// Ambers go to the Pro Plazas. Nothing any of them has with him is made up for you: one of them found it, dug it out, bought it or mutated it one day,
+// and it has been with whoever traded for it since. It has its number from the first moment on, and it is there only once.
+// There is no server for this. Everybody works out the same life for himself, from the same first day on. So everything in the first half of this file
+// may use nothing but whole numbers and + - * /, which come out the same in every browser, and nothing from outside. The second half is what somebody
+// has seen happen: a trade with a person, what a bot picked up in front of you. That is told on from player to player (news) and lies over the rest.
+// Before any rule in the first half is changed, write down how things stand (tools/life.js), or everybody has other things from one day to the next.
 (function (V) {
   'use strict';
-  const STAY = 15 * 60000, SLOTS = (V.TRADERS = 9), KEEP = 60; V.PLAZAS = Array.from({ length: 10 }, (_, i) => 'plaza' + (i + 1)); V.clock = () => Date.now();
-  // out of a hundred things a trader has. Everything from the tank on is rare
-  const WHAT = [['screw', 20], ['nut', 17], ['valve', 13], ['sheet', 10], ['coal0', 4], ['coal1', 5], ['coal2', 3], ['bron0', 3], ['bron1', 4], ['bron2', 2], ['egg', 6], ['trap', 4], ['dyn', 4], ['pick', 3], ['pack', 2], ['tank', 0.35], ['plasma', 0.25], ['geode', 0.20], ['lava', 0.10], ['fossil', 0.10]], ALL = WHAT.reduce((n, w) => n + w[1], 0), SCARCE = new Set(['tank', 'plasma', 'geode', 'lava', 'fossil']);
-  // how many of a hundred are mutated once, and how many twice
-  const MUT = [5, 0.25], MUTR = [3, 0.10];
-  // ---------- the Pro Plazas are only for whoever has something worth that much in his stash (plaza.js). In there nobody has anything ordinary, and nearly one thing in four is rare
-  V.PROS = ['pro1', 'pro2', 'pro3']; V.PROMIN = 2000; V.isPro = (r) => /^pro\d{1,2}$/.test(String(r || '')); V.hallsOf = (r) => (V.isPro(r) ? V.PROS : V.PLAZAS); V.nextHall = (r) => { const m = /^(plaza|pro)(\d+)$/.exec(r); return m && +m[2] < 99 ? m[1] + (+m[2] + 1) : ''; };
-  const GOOD = [['screw', 8], ['nut', 8], ['valve', 11], ['sheet', 10], ['coal1', 4], ['coal2', 6], ['bron1', 7], ['bron2', 7], ['trap', 7], ['dyn', 7], ['pick', 7], ['pack', 5], ['tank', 3.6], ['plasma', 2.4], ['geode', 1.4], ['lava', 0.9], ['fossil', 0.7]], MG = [78, 22], MGR = [9, 0.5];
-  // luck: rare things, things mutated twice and rare things that are mutated all come up two and a half times as often as these numbers say
-  const LUCK = (V.PROLUCK = 2.5), OLD = GOOD.reduce((n, w) => n + w[1], 0), LOT = GOOD.reduce((n, w) => n + (SCARCE.has(w[0]) ? w[1] : 0), 0), UP = (LUCK * (OLD - LOT)) / (OLD - LUCK * LOT), LUCKY = GOOD.map(([k, w]) => [k, SCARCE.has(k) ? w * UP : w]), SUM = LUCKY.reduce((n, w) => n + w[1], 0), MUTG = [100 - MG[1] * LUCK, MG[1] * LUCK], MUTGR = MGR.map((v) => v * LUCK);
-  // for how many things without that luck one of these stands. What things are worth goes by that (bank.js, worth): luck does not make anybody's things cheaper
-  const share = (e) => { const m = (e.d ? 1 : 0) + (e.s ? 1 : 0); return SCARCE.has(e.k) ? (1 / LUCK) * (m ? 1 / LUCK : (100 - MGR[0] - MGR[1]) / (100 - MUTGR[0] - MUTGR[1])) : (SUM / OLD) * (m === 2 ? 1 / LUCK : MG[0] / MUTG[0]); };
-  V.traderThing = (r = Math.random, pro = false) => {
-    let q = r() * (pro ? SUM : ALL), k = 'screw'; for (const [n, w] of pro ? LUCKY : WHAT) if ((q -= w) < 0) { k = n; break; } const e = { k, d: 0, s: 0 }, [one, two] = pro ? (SCARCE.has(k) ? MUTGR : MUTG) : SCARCE.has(k) ? MUTR : MUT, m = r() * 100, z = r(), col = 1 + Math.floor(r() * 2147483646), tiny = 30 + Math.floor(r() * 26), big = 180 + Math.floor(r() * 51);
-    if (m < two) { e.d = col; e.s = z < 0.64 ? tiny : big; } else if (m < two + one) { if (z < 0.45) e.d = col; else e.s = z < 0.80 ? tiny : big; } return e;
-  };
-  const NAMES = ['MOSS', 'BISCUIT', 'TANGO', 'PICKLE', 'VINE', 'NUGGET', 'BRUNO', 'PEPPER', 'SOCKS', 'TURBO', 'WOBBLE', 'GUMBO', 'RASCAL', 'MANGO', 'COCONUT', 'FIG', 'TATER', 'BEANS', 'NOODLE', 'SPROUT', 'WAFFLE', 'DUSTY', 'CLOVER', 'ACORN', 'ROOK', 'TOAST', 'MUFFIN', 'ZIGGY', 'PEBBLE', 'KIWI', 'BANJO', 'OOK', 'CHIP', 'HAZEL', 'JUNO', 'TWIG', 'BRICK', 'OTTO', 'PIP', 'GROVE', 'RUSTY', 'PENNY', 'COPPER', 'BASIL', 'FERN', 'GINGER', 'HICKORY', 'INKY', 'JUMBO', 'KETTLE', 'LEMON', 'MAPLE', 'NUTMEG', 'OATS', 'PAPRIKA', 'QUILL', 'RADISH', 'SAGE', 'THISTLE', 'UMBER', 'VELVET', 'WALNUT', 'YAMS', 'BOOTS', 'CRICKET', 'DOMINO', 'FLINT', 'GIZMO', 'JINX', 'KODIAK', 'LUCKY', 'MITTENS', 'NACHO', 'PRETZEL', 'QUARTZ', 'TRUFFLE', 'VESPER', 'WRENCH', 'YODEL', 'BUMBLE', 'CACTUS', 'DOODLE', 'EMBER', 'FIDDLE', 'GRAVY', 'HOBNAIL', 'IVY', 'JELLY', 'KAZOO', 'LENTIL', 'MARBLE', 'NIMBUS', 'OLIVE', 'PARSNIP', 'RAFTER', 'SALTY', 'TINKER', 'WICKER', 'ZESTY'], EACH = Math.floor(NAMES.length / SLOTS); V.TRADERNAMES = NAMES;
+  const START = Date.UTC(2026, 11, 22, 14), STEP = 10, DAY = 86400, SLOTS = (V.TRADERS = 9), LINES = 5;
+  V.PLAZAS = Array.from({ length: 10 }, (_, i) => 'plaza' + (i + 1)); V.PROS = ['pro1', 'pro2', 'pro3']; V.PROMIN = 2000; V.clock = () => Date.now();
+  V.isPro = (r) => /^pro\d{1,2}$/.test(String(r || '')); V.hallsOf = (r) => (V.isPro(r) ? V.PROS : V.PLAZAS); V.nextHall = (r) => { const m = /^(plaza|pro)(\d+)$/.exec(r); return m && +m[2] < 99 ? m[1] + (+m[2] + 1) : ''; };
+  const HALLS = [...V.PLAZAS, ...V.PROS], NORMAL = V.PLAZAS.length, PLACES = HALLS.length * SLOTS;
+
+  // ---------- the things: what traders give for one, how many the machine eats to mutate it, rare or not
+  const KIND = ['screw', 'nut', 'valve', 'sheet', 'tank', 'plasma', 'lava', 'egg', 'trap', 'dyn', 'pick', 'pack', 'coal0', 'coal1', 'coal2', 'bron0', 'bron1', 'bron2', 'geode', 'fossil'];
+  const COST = [10, 15, 20, 25, 330, 870, 2300, 4, 24, 43, 68, 100, 10, 20, 50, 25, 60, 150, 1000, 2240], NEED = KIND.map((k) => ({ tank: 2, plasma: 1, lava: 1, geode: 3, fossil: 3 })[k] || 10), RARE = KIND.map((k) => ['tank', 'plasma', 'lava', 'geode', 'fossil'].includes(k)), WHERE = KIND.map((k) => (/^(coal|bron|geode|fossil)/.test(k) ? 1 : ['egg', 'trap', 'dyn', 'pick', 'pack'].includes(k) ? 2 : 0));
+  // what comes out of the machine: colored, tiny, big. The same odds as for everybody (bank.js, mix)
+  const C = 0.45, T = 0.80, OC = 0.45, OT = 0.35, OB = 0.20;
+  // the sort of a thing: its kind, times six, plus 0 plain, 1 colored, 2 tiny, 3 big, 4 tiny and colored, 5 big and colored
+  const mut = (e) => (e.d ? (e.s ? (e.s < 100 ? 4 : 5) : 1) : e.s ? (e.s < 100 ? 2 : 3) : 0), sortOf = (e) => e.k * 6 + mut(e), GOOD = Uint8Array.from({ length: KIND.length * 6 }, (_, i) => (RARE[Math.floor(i / 6)] || i % 6 ? 1 : 0)), good = (e) => GOOD[e.x] === 1;
+  // what people reckon each sort is worth: what has to be fed to the machine for it, and how seldom one sees it (dealers.js has the exact way)
+  const PRICE = []; KIND.forEach((_, k) => { const b = COST[k] * (RARE[k] ? 0.6 : 1), n = NEED[k], one = (o) => (b * (1 + n) * 1.25) / (3 * o), mix = n * b * 1.1, r1 = RARE[k] ? 3.4 : 1.35, r2 = RARE[k] ? 5 : 2, two = (o) => Math.min(one(o) + mix / OC, one(OC) + mix / o); for (const v of [COST[k], one(OC) * r1, one(OT) * r1, one(OB) * r1, two(OT) * r2, two(OB) * r2]) PRICE.push(Math.floor(v)); });
+
+  // ---------- who they are
+  const NAMES = (V.FOLKNAMES = ('MOSS BISCUIT TANGO PICKLE VINE NUGGET BRUNO PEPPER SOCKS TURBO WOBBLE GUMBO RASCAL MANGO COCONUT FIG TATER BEANS NOODLE SPROUT WAFFLE DUSTY CLOVER ACORN ROOK TOAST MUFFIN ZIGGY PEBBLE KIWI BANJO OOK CHIP HAZEL JUNO TWIG BRICK OTTO PIP GROVE RUSTY PENNY COPPER BASIL FERN GINGER HICKORY INKY JUMBO KETTLE LEMON MAPLE NUTMEG OATS PAPRIKA QUILL RADISH SAGE THISTLE UMBER VELVET WALNUT YAMS BOOTS CRICKET DOMINO FLINT GIZMO JINX KODIAK LUCKY MITTENS NACHO PRETZEL QUARTZ TRUFFLE VESPER WRENCH YODEL BUMBLE CACTUS DOODLE EMBER FIDDLE GRAVY HOBNAIL IVY JELLY KAZOO LENTIL MARBLE NIMBUS OLIVE PARSNIP RAFTER SALTY TINKER WICKER ZESTY '
+    + 'ALMOND ANCHOR APRICOT ARROW ASPEN BADGER BAGEL BAMBOO BARLEY BEACON BEETLE BERRY BIRCH BLAZE BLINK BOLT BONGO BRAMBLE BREEZE BUBBLES BUCKET BUTTON CANDLE CARAMEL CEDAR CHILI CINDER CLOUD COBALT COBBLE COMET COOKIE CORAL CRUMBS DAISY DASH DIZZY DONUT DRIZZLE ELDER FALCON FENNEL FLICKER FROSTY FUDGE GADGET GECKO GHERKIN GLITCH GOOSE GRANITE GUAVA HAMMER HARBOR HERON HOOT ICICLE IGLOO JASPER JIGSAW JUNIPER KAYAK KERNEL LATTE LICHEN LOLLY LOTUS MAGNET MELON MILO MOCHI MONTY MUSTARD NEPTUNE NOVA ORBIT OTTER PANCAKE PEACH PEANUT PESTO PISTON POPCORN PUDDLE PUMPKIN QUINCE RADAR RAISIN RAVIOLI RIPPLE ROCKET RUMBLE SALSA SCOUT SESAME SHADOW SKIPPER SPARKY SPUD SQUID SUNNY TACO TEAPOT TOFFEE TOPAZ TRACTOR TUNDRA TWISTER VIOLET VOLT WASABI WHISKER WILLOW YETI YOYO ZEPHYR ZIGZAG PADDLE PIXEL PLUM POGO PUFFIN PUZZLE QUIVER RHUBARB SAFFRON SCOOTER SIZZLE SMUDGE SORBET SPRUCE STUMPY SUNDAE TADPOLE TEMPO TIMBER TULIP TURNIP').split(' '));
   const COATS = [[3, 2, 1], [2, 1, 1], [5, 3, 2], [1, 1, 1], [7, 6, 5], [4, 3, 3], [6, 4, 1], [8, 8, 8], [7, 1, 1], [1, 3, 7], [8, 4, 1], [4, 1, 6], [8, 7, 1], [1, 5, 5], [7, 2, 4], [2, 5, 2], [0, 0, 0], [6, 6, 7], [3, 4, 1], [2, 2, 4]];
   const hash = (V.seedOf = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ (h >>> 16)) >>> 0; });
-  const dice = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  // the next number between 0 and 1 out of a: [state]
+  const dice = (a) => { a[0] = (a[0] + 0x6d2b79f5) | 0; let t = a[0]; t = Math.imul(t ^ (t >>> 15), 1 | t); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  // how many Ambers somebody like him usually has
+  const PURSE = [180, 340, 650, 1240, 2350, 4450], PURSEG = [2980, 4450, 6630, 9900, 14760, 22000], purse = (q, L) => { const i = Math.min(4, Math.floor(q * 5)), v = L[i] + (L[i + 1] - L[i]) * (q * 5 - i); return Math.floor(v / 10) * 10; };
+  // one in six collects: he sells what is ordinary, keeps only what is rare or mutated and lives in the Pro Plazas
+  const WHO = NAMES.map((name, i) => { const a = [hash(name + '*') | 0], r = () => dice(a), rich = i % 6 === 5, shop = r() < 0.34; return { i, name, rich, shop, want: shop ? 7 + Math.floor(r() * 3) : 4 + Math.floor(r() * 4), code: COATS[Math.floor(r() * COATS.length)].map((v) => Math.max(0, Math.min(9, v + Math.floor(r() * 3) - 1))), s: 0.62 + r() * 0.12, taste: r(), greed: r() * 0.19 - 0.04, err: 0.02 + r() * 0.12, purse: purse(r(), rich ? PURSEG : PURSE), dig: r(), mix: r(), egg: r(), trap: r(), urge: 0.75 + r() * 0.6 }; }), BY = new Map(WHO.map((w) => [w.name, w]));
 
-  // how many Ambers somebody like him has with him
-  V.purseOf = (q, pro) => Math.round(Math.exp(pro ? 8 + 2 * q : 5.2 + 3.2 * q) / 10) * 10;
-  // whoever has place number slot of this plaza at that time: his name and coat, how rich he is, what he loves, what he has, until when he stays
-  const known = new Map(); V.traderOf = (code, slot, now = V.clock()) => {
-    const off = hash(code + '/' + slot) % STAY, n = Math.floor((now + off) / STAY), key = code + '/' + slot + '/' + n, had = known.get(key); if (had) return had; const pro = V.isPro(code), r = dice(hash(key)), rnd = (a, b) => a + r() * (b - a);
-    const T = { key, slot, name: NAMES[slot + SLOTS * Math.floor(r() * EACH)], code: COATS[Math.floor(r() * COATS.length)].map((v) => Math.max(0, Math.min(9, v + Math.floor(r() * 3) - 1))), s: rnd(0.62, 0.74), from: n * STAY - off, till: (n + 1) * STAY - off, am: V.purseOf(rnd(0, 1), pro), taste: r(), greed: rnd(-0.04, 0.15), err: rnd(0.02, 0.14), shop: r() < 0.34, ad: 0, L: [] };
-    for (let i = T.shop ? 7 + Math.floor(r() * 3) : 4 + Math.floor(r() * 4); i > 0; i--) T.L.push(Object.assign(V.traderThing(r, pro), { key: hash(key + '#' + i) })); const b = T.L.slice().sort((x, y) => V.valueOf(y) - V.valueOf(x))[0]; if (r() < 0.4 && V.valueOf(b) > (pro ? 600 : 60)) T.ad = b.key; if (known.size > 600) known.clear(); known.set(key, T); return T;
-  };
+  // ---------- what they do. Out of a hundred ordinary things somebody keeps to trade; what the collectors take up; the rare ones in both
+  const PLAIN = [['screw', 20], ['nut', 17], ['valve', 13], ['sheet', 10], ['coal0', 4], ['coal1', 5], ['coal2', 3], ['bron0', 3], ['bron1', 4], ['bron2', 2], ['egg', 6], ['trap', 4], ['dyn', 4], ['pick', 3], ['pack', 2]], FINE = [['screw', 8], ['nut', 8], ['valve', 11], ['sheet', 10], ['coal1', 4], ['coal2', 6], ['bron1', 7], ['bron2', 7], ['trap', 7], ['dyn', 7], ['pick', 7], ['pack', 5]], SEEN = [['tank', 38], ['plasma', 27], ['geode', 21], ['lava', 8], ['fossil', 6]], KEPT = [['tank', 39], ['plasma', 25], ['geode', 14.5], ['lava', 7], ['fossil', 4.5]];
+  const table = (L) => { let n = 0; const o = L.map(([k, w]) => [KIND.indexOf(k), (n += w)]); return (r) => { const q = r * n; for (const [k, w] of o) if (q < w) return k; return o[0][0]; }; }, plainK = table(PLAIN), fineK = table(FINE), seenK = table(SEEN), keptK = table(KEPT);
+  // how often things happen when somebody is there to see it: per hour in the facility, and how many trades he starts in a quarter of an hour in a hall.
+  // What the bots do in front of you goes by the same numbers (folk.js). With nobody in their code they do a fifth less of everything
+  const RATE = (V.LIFERATE = { use: 0.55, lose: 0.6, find: 0.038, save: 6.6, again: 0.8, loseG: 0.22, twice: 1.2, rare: 0.095, rare2: 0.035, take: 5, buy: 0.6, own: 0.26, deal: 4.85, dealG: 5.5 }), IDLE = (V.LIFEIDLE = 0.8);
 
-  // how many of each sort the traders of all plazas have with them. Everybody works out the same, and it counts in Exist
-  let sums = null, extra = {}, sumT = 0, sumR = -1; V.traderCounts = () => { const now = V.clock(); if (sums && now >= sumT && now - sumT < 20000 && sumR === V.soldRev) return sums; sums = {}; extra = {}; sumT = now; sumR = V.soldRev; for (const c of [...V.PLAZAS, ...V.PROS]) for (let i = 0; i < SLOTS; i++) for (const e of V.traderOf(c, i, now).L) if (!V.isSold(e.key)) { const k = V.sortOf(e); sums[k] = (sums[k] || 0) + 1; if (V.isPro(c)) extra[k] = (extra[k] || 0) + 1 - share(e); } return sums; };
-  // how many more of each sort there are only because of the luck in the Pro Plazas
-  V.traderExtra = () => { V.traderCounts(); return extra; };
+  class World {
+    constructor() {
+      this.t = 0; this.a = [20261222]; this.N = [0, 0, 0]; this.P = WHO.map((w) => ({ i: w.i, st: 0, t0: 0, in: 0, n: 0, am: 0, at: -1, sk: -1, v: 0, bag: [] })); this.S = Array.from({ length: PLACES }, () => ({ who: -1, from: 0, ad: 0 })); this.Q = [[], []]; this.till = new Int32Array(PLACES); this.C = new Int32Array(KIND.length * 6); this.M = new Float64Array(KIND.length * 6); this.ids = new Map(); this.rev = 0;
+      for (const p of this.P) p.am = Math.floor(WHO[p.i].purse * 0.3); for (let s = 0; s < PLACES; s++) this.till[s] = this.int(90) * STEP; for (const p of this.P) p.t0 = p.in = -1800 - this.int(5400);
+    }
+    r() { return dice(this.a); }
+    int(n) { return Math.floor(dice(this.a) * n); }
 
-  // ---------- what somebody has got from a trader is gone from his place for good. Every browser remembers it, and tells the others
-  let gone = null; const load = () => { if (gone) return gone; gone = new Map(); try { for (const [k, t] of JSON.parse(localStorage.getItem('gora.sold')) || []) if (t > V.clock()) gone.set(+k, +t); } catch (e) {} return gone; };
-  V.isSold = (key) => load().has(key); V.soldRev = 0;
-  V.sell = (L) => { const G = load(), now = V.clock(); let n = 0; for (const [k, t] of L) if (k > 0 && t > now && t < now + 2 * STAY && !G.has(k)) { G.set(k, t); n++; } if (!n) return; V.soldRev++; for (const [k, t] of G) if (t < now || G.size > 400) G.delete(k); try { localStorage.setItem('gora.sold', JSON.stringify([...G])); } catch (e) {} };
-  V.soldList = () => { const now = V.clock(); return [...load()].filter(([, t]) => t > now).slice(-KEEP).map(([k, t]) => [k, Math.round((t - now) / 1000)]); };
+    // ---------- things come and go
+    make(p, k, t) { const id = 1 + this.int(16777216) * 16777216 + this.int(16777216), e = { id, k, d: 0, s: 0, x: k * 6, b: t, f: p.i, o: p.i, home: 0, h: null }; p.bag.push(e); p.v++; this.C[k * 6]++; this.ids.set(id, e); if (RARE[k]) this.N[2]++; return e; }
+    drop(p, e) { const i = p.bag.indexOf(e); if (i < 0) return; p.bag.splice(i, 1); p.v++; this.C[e.x]--; this.ids.delete(e.id); }
+    pass(a, b, e) { const i = a.bag.indexOf(e); a.bag.splice(i, 1); e.o = b.i; e.home = 0; b.bag.push(e); a.v++; b.v++; }
+    // one turn of the Mutation Machine for this thing. What it had already may come up again, and then the ten are gone for nothing
+    turn(e) { const z = this.r(), c = z < C, x = this.r(), y = this.r(), fresh = c ? !e.d : !e.s; if (!fresh) return false; this.P[e.o].v++; this.C[e.x]--; if (c) e.d = 1 + Math.floor(x * 2147483646); else e.s = z < T ? 30 + Math.floor(y * 26) : 180 + Math.floor(y * 51); e.x = sortOf(e); this.C[e.x]++; this.N[1]++; return true; }
+    // x of a against y of b (or nothing), and the difference in Ambers. It is written down on both things, seven numbers at a time: when, from whom, to whom, the
+    // Ambers that went with it, what came back for it (its sort, or -1) and the Ambers with that, and what sort it was itself
+    trade(a, b, x, y, am, t) { const pb = am > 0 ? am : 0, pa = am < 0 ? -am : 0; this.line(x, t, a.i, b.i, pa, y ? y.x : -1, pb); if (y) this.line(y, t, b.i, a.i, pb, x.x, pa); a.am += am; b.am -= am; this.pass(a, b, x); if (y) this.pass(b, a, y); this.N[0]++; }
+    line(e, t, from, to, ga, so, gb) { const h = e.h || (e.h = [0]), i = 1 + (h[0]++ % (GOOD[e.x] ? LINES : 2)) * 7; h[i] = t; h[i + 1] = from; h[i + 2] = to; h[i + 3] = ga; h[i + 4] = so; h[i + 5] = gb; h[i + 6] = e.x; } // round and round: the newest one takes the place of the oldest. h[0] counts them
+
+    // ---------- an hour or so in the facility, seen from its end. f: how many hours of work that was
+    live(p, t) { const w = WHO[p.i], gone = (t - p.t0) / 3600, f = Math.min(2, gone) * IDLE; if (w.rich) this.collect(p, w, t, f); else this.play(p, w, t, f); p.am = Math.max(0, p.am + Math.floor((w.purse - p.am) * (0.25 + 0.5 * this.r()) * Math.min(1, gone))); }
+    when(p, t) { return Math.max(0, t - Math.floor(this.r() * (t - p.t0))); }
+    // so and so many times on the average
+    times(x) { const n = Math.floor(x); return n + (this.r() < x - n ? 1 : 0); }
+    play(p, w, t, f) {
+      const R = RATE; let n = 0, home = 0; for (let i = p.bag.length; i-- > 0;) { const e = p.bag[i]; if (e.home) { home++; continue; } if (this.r() < (!GOOD[e.x] ? R.use : e.x % 6 > 3 ? R.lose * 0.35 : R.lose) * f) this.drop(p, e); else n++; }
+      // now and then he keeps something rare instead of recycling it
+      if (this.r() < R.find * f) { this.make(p, seenK(this.r()), this.when(p, t)); n++; }
+      // ten of a kind and one more: over the roof beam and through the vent to the Mutation Machine
+      if (w.mix > 0.62) for (let i = this.times(R.save * f); i > 0; i--) { if (p.sk < 0) { const q = this.r() < R.again ? p.bag.find((q) => !q.home && !RARE[q.k] && !q.d !== !q.s) : null; p.sk = q ? q.k : plainK(this.r()); } const e = this.make(p, p.sk, this.when(p, t)); e.home = 1; home++; const need = NEED[p.sk]; if (home < need) continue; const old = p.bag.find((q) => !q.home && q.k === p.sk && !q.d !== !q.s); if (!old && home === need) continue; const L = p.bag.filter((q) => q.home), b = old || L.pop(); for (const q of L) this.drop(p, q); this.turn(b); b.home = 0; p.sk = -1; home = 0; if (!old) n++; }
+      while (n < w.want) { let k = plainK(this.r()); if (WHERE[k] === 1 && this.r() > 0.35 + 1.3 * w.dig) k = plainK(this.r()); this.make(p, k, this.when(p, t)); n++; }
+    }
+    collect(p, w, t, f) {
+      const R = RATE, any = (g) => { const L = p.bag.filter(g); return L.length ? L[this.int(L.length)] : null; }; for (let i = p.bag.length; i-- > 0;) if (this.r() < R.loseG * f) this.drop(p, p.bag[i]);
+      if (this.r() < R.twice * f) { const e = any((q) => !RARE[q.k] && !q.d !== !q.s); if (e) this.turn(e); } if (this.r() < R.rare * f) { const e = any((q) => RARE[q.k] && !q.d && !q.s); if (e) this.turn(e); } if (this.r() < R.rare2 * f) { const e = any((q) => RARE[q.k] && !q.d !== !q.s); if (e) this.turn(e); }
+      for (let i = this.times(R.take * f); i > 0 && p.bag.length < w.want; i--) { if (this.r() < R.buy && this.shop(p, t)) continue; if (this.r() < R.own) this.make(p, keptK(this.r()), this.when(p, t)); else { const e = this.make(p, fineK(this.r()), this.when(p, t)); this.turn(e); } }
+    }
+    // somebody at the table in the lobby has something good and takes Ambers for it
+    shop(p, t) { for (let i = 0; i < 10; i++) { const q = this.P[this.int(this.P.length)]; if (q.st !== 0 || WHO[q.i].rich) continue; const e = q.bag.find((x) => GOOD[x.x] && !x.home && PRICE[x.x] > 90); if (!e) continue; /* an egg of another color is nothing for him */ const c = Math.floor(PRICE[e.x] * (0.9 + 0.2 * this.r())); if (c > p.am) continue; this.trade(q, p, e, null, c, t); return true; } return false; }
+
+    // ---------- in a hall: before he goes on he may have traded one of his things for something of about the same worth
+    deals(s, t) { for (let i = this.times((s >= NORMAL * SLOTS ? RATE.dealG : RATE.deal) * IDLE); i > 0; i--) this.deal(s, t); }
+    deal(s, t) {
+      const h = Math.floor(s / SLOTS), pro = h >= NORMAL, a = this.P[this.S[s].who], A = a.bag; if (!A.length) return; for (let i = 0; i < 6; i++) {
+        const w = this.S[h * SLOTS + this.int(SLOTS)].who, x = A[this.int(A.length)]; if (w < 0 || w === a.i || x.home || (pro && !GOOD[x.x])) continue; const b = this.P[w], v = PRICE[x.x]; let y = null, best = v * 0.6;
+        for (const e of b.bag) { if (e.x === x.x || e.home || (pro && !GOOD[e.x])) continue; const d = PRICE[e.x] - v, c = d < 0 ? -d : d; if (c < best && (d > 0 ? a.am >= d : b.am >= -d)) { best = c; y = e; } }
+        if (!y) { if (b.am < v || A.length < 4 || this.r() > 0.25) continue; this.trade(a, b, x, null, v, t); return; } const am = Math.floor((v - PRICE[y.x]) * (0.9 + 0.2 * this.r())); if (am > b.am || -am > a.am) continue; this.trade(a, b, x, y, am, t); return; }
+    }
+    // may he go into a Pro Plaza?
+    ticket(p) { if (p.bag.length < 3) return false; for (const e of p.bag) if (PRICE[e.x] >= V.PROMIN) return true; return false; }
+    // whose turn it is in this hall: somebody who goes from hall to hall, or somebody who has been in the facility for a long time
+    next(h, t) {
+      const pro = h >= NORMAL ? 1 : 0, Q = this.Q[pro]; if (Q.length > (pro ? 1 : 3)) { const i = Q.findIndex((q) => q[1] !== h); if (i >= 0) return this.P[Q.splice(i, 1)[0][0]]; }
+      let b = null, bs = 0; for (const p of this.P) { if (p.st !== 0) continue; const w = WHO[p.i], s = (t - p.in) * w.urge; if (s <= bs || (w.rich ? 1 : 0) !== pro || t - p.in < 900 || (pro && !this.ticket(p))) continue; bs = s; b = p; }
+      if (b) { this.live(b, t); b.n = pro ? 6 + this.int(5) : 3 + this.int(3); b.t0 = t; if (!pro || this.ticket(b)) return b; } const i = Q.findIndex((q) => q[1] !== h); return i >= 0 ? this.P[Q.splice(i, 1)[0][0]] : null;
+    }
+    change(s, t) {
+      const S = this.S[s], h = Math.floor(s / SLOTS), pro = h >= NORMAL; if (S.who >= 0) { this.deals(s, t); const p = this.P[S.who]; p.at = -1; S.who = -1; if (--p.n > 0 && (!pro || this.ticket(p))) { p.st = 1; this.Q[pro ? 1 : 0].push([p.i, h]); } else { p.st = 0; p.t0 = p.in = t; } }
+      const p = this.next(h, t); this.rev++; if (!p) { this.till[s] = t + 6 * STEP; return; } p.st = 2; p.at = s; S.who = p.i; S.from = t; this.till[s] = t + 600 + this.int(61) * STEP; S.ad = 0; if (this.r() < 0.4) { let b = null, v = pro ? 600 : 60; for (const e of p.bag) if (!e.home && PRICE[e.x] > v) { v = PRICE[e.x]; b = e; } if (b) S.ad = b.id; }
+    }
+    // on to that second. most: stop after so many steps, for a long way back
+    go(to, most = 1e9) { while (this.t + STEP <= to && most-- > 0) { this.t += STEP; for (let i = (this.t / STEP) % 12; i < this.P.length; i += 12) { const p = this.P[i]; if (p.st === 0 && this.t - p.t0 >= (WHO[i].rich ? 2100 : 4200)) { this.live(p, this.t); p.t0 = this.t; } } const T = this.till, t = this.t; for (let s = 0; s < PLACES; s++) if (T[s] <= t) this.change(s, t); if (t % 3600 === 0) { const k = Math.max(1 / 72, 3600 / t), M = this.M, C = this.C; for (let i = 0; i < M.length; i++) M[i] += (C[i] - M[i]) * k; } } return this.t + STEP > to; }
+
+    // ---------- written down, and read again
+    save() { return JSON.stringify([1, this.t, this.a[0], this.N, this.P.map((p) => [p.st, p.t0, p.in, p.n, p.am, p.at, p.sk, p.bag.map((e) => [e.id, e.k, e.d, e.s, e.b, e.f, e.home, e.h || 0])]), this.S.map((s, i) => [s.who, s.from, this.till[i], s.ad]), this.Q, [...this.M]]); }
+    static read(j) { const [v, t, a, N, P, S, Q, M] = JSON.parse(j); if (v !== 1 || P.length !== WHO.length || S.length !== PLACES) throw new Error('life'); const w = new World(); w.t = t; w.a = [a]; w.N = N; w.C.fill(0); w.ids.clear(); P.forEach(([st, t0, in_, m, am, at, sk, bag], i) => { const p = w.P[i]; Object.assign(p, { st, t0, in: in_, n: m, am, at, sk }); p.bag = bag.map(([id, k, d, s, b, f, home, h]) => { const e = { id, k, d, s, x: 0, b, f, o: i, home, h: h || null }; e.x = sortOf(e); w.C[e.x]++; w.ids.set(id, e); return e; }); }); S.forEach((q, i) => ([w.S[i].who, w.S[i].from, w.till[i], w.S[i].ad] = q)); w.Q = Q; w.M.set(M); return w; }
+  }
+  Object.assign(World, { WHO, BY, KIND, PRICE, RARE, sortOf, good, START, HALLS, NORMAL, SLOTS, STEP, DAY }); V.LifeWorld = World; void OB;
+
+  // ==================== what has been seen happen, and what the rest of the game asks for
+  const KEY = 'gora.life', BACK = 'gora.life0', RULES = 1, MOST = 1500, STRANGE = 500, HOUR = 3600000, EARLY = 1.5 * DAY, EACH = 14; // EARLY: nobody sees anything earlier than that. EACH: more than that nobody lays out in a hall
+  const at = (t) => START + t * 1000, fineOf = (n) => RARE[n.k] || n.d > 0 || n.s > 0, plainOf = (s) => ({ k: KIND[Math.floor(s / 6)], d: s % 6 === 1 || s % 6 > 3 ? 1 : 0, s: s % 6 === 2 || s % 6 === 4 ? 40 : s % 6 === 3 || s % 6 === 5 ? 200 : 0 });
+  class Life {
+    constructor() { this.w = null; this.news = new Map(); this.his = new Map(); this.paid = new Map(); this.rev = 1; this.big = 1; this.turn = 0; this.T = new Map(); this.saveT = 0; this.dirty = false; this.load(); }
+    get WHO() { return WHO; }
+    who(name) { return BY.get(name) || null; }
+
+    // ---------- on to this moment. ms: no longer than that at a time; true once it is done
+    go(ms = 0) {
+      const to = Math.max(EARLY, Math.floor((V.clock() - START) / 1000)); if (this.w && to < this.w.t - 900) this.w = null; if (!this.w) this.w = this.back(to) || new World(); if (to < this.w.t + STEP) return true;
+      const end = ms ? performance.now() + ms : Infinity; while (!this.w.go(to, 180)) if (performance.now() > end) return false; if (this.w.t - (this.kept || 0) > 6 * 3600) this.keep(); return true;
+    }
+    // what has gone on since you were here last, or nothing if that was a moment ago
+    away() { let o = null; try { o = JSON.parse(localStorage.getItem('gora.here')); } catch (e) {} this.go(); this.here(); if (!Array.isArray(o) || this.w.t - o[0] < 1800) return ''; const [a, b, c] = this.w.N.map((n, i) => n - (+o[i + 1] || 0)), num = V.UI.num; return a > 0 ? `While you were away: ${num(a)} bot trades, ${num(b)} mutations, ${num(c)} rare finds` : ''; }
+    here() { if (!this.w) return; this.hereT = 60; try { localStorage.setItem('gora.here', JSON.stringify([this.w.t, ...this.w.N])); } catch (e) {} }
+    // written down every now and then, so that nobody has to begin at the first day again
+    keep() { this.kept = this.w.t; try { localStorage.setItem(BACK, RULES + '|' + WHO.length + '|' + this.w.save()); } catch (e) {} }
+    back(to) { let b = null; const take = (s) => { try { const m = /^(\d+)\|(\d+)\|/.exec(s || ''); if (!m || +m[1] !== RULES || +m[2] !== WHO.length) return; const w = World.read(s.slice(m[0].length)); if (w.t <= to && (!b || w.t > b.t)) b = w; } catch (e) {} }; take(V.LIFE0); /* how things stood when this version was made, if it brings that along (tools/life.js) */ try { take(localStorage.getItem(BACK)); } catch (e) {} if (b) this.kept = b.t; return b; }
+
+    // ---------- what somebody has. A thing: its number, kind, color, size, when it was found (b) and by whom (f), its trades so far
+    lives(id, n, now = V.clock()) { if (n.o < 0) return false; const r = (id % 9973) / 9973, f = fineOf(n); return now - n.t < (n.q ? (f ? (12 + 16 * r) * 24 : 12) : f ? (WHO[n.o].rich ? 5 + 10 * r : 1 + 4 * r) * 24 : 2) * HOUR; }
+    things(i) {
+      this.go(); const o = [], now = V.clock(); for (const e of this.w.P[i].bag) { const n = this.news.get(e.id); if (n && (n.o < 0 || this.lives(e.id, n, now))) { if (n.o === i) o.push(this.seen(e.id, n)); } else o.push({ id: e.id, k: KIND[e.k], d: e.d, s: e.s, b: at(e.b), f: WHO[e.f].name, home: e.home, fine: good(e), v: PRICE[e.x], raw: e.h }); }
+      for (const id of this.his.get(i) || []) { const e = this.w.ids.get(id), n = this.news.get(id); if (!(e && e.o === i) && this.lives(id, n, now)) o.push(this.seen(id, n)); } return o;
+    }
+    seen(id, n) { return { id, k: KIND[n.k], d: n.d, s: n.s, b: n.b, f: n.f, h: n.h, home: 0, fine: fineOf(n), v: PRICE[n.k * 6 + mut(n)] }; }
+    // its trades in words, as they stand in everybody's books (bank.js)
+    past(e) { if (e.h) return e.h; if (!e.raw) return null; const o = [], L = []; for (let i = 1; i < e.raw.length; i += 7) L.push(e.raw.slice(i, i + 7)); L.sort((p, q) => p[0] - q[0]); for (const [t, a, b, ga, so, gb, sx] of L) { o.push(V.tidyPast([at(t), 1, WHO[a].name, WHO[b].name, V.listOf([plainOf(sx)], ga), V.listOf(so < 0 ? [] : [plainOf(so)], gb)])); } return o; }
+    owner(id) { this.go(); const n = this.news.get(id); if (n && (n.o < 0 || this.lives(id, n))) return n.o; const e = this.w.ids.get(id); return e ? e.o : -1; }
+    am(i) { this.go(); return Math.max(0, this.w.P[i].am + this.extra(i)); }
+    extra(i) { const a = this.paid.get(i); return a ? Math.round(a[2] * Math.max(0, 1 - (V.clock() - a[1]) / (6 * HOUR))) : 0; }
+
+    // ---------- who is where
+    // whoever stands in this place of that hall now: what he is like, what he has with him, until when he stays. Null: nobody at the moment
+    slot(code, i) { const h = HALLS.indexOf(code); if (h < 0 || !(i >= 0 && i < SLOTS)) return null; this.go(); const S = this.w.S[h * SLOTS + i]; return S.who < 0 ? null : this.about(S.who, i, h >= NORMAL, S, this.w.till[h * SLOTS + i]); }
+    about(i, slot = -1, pro = false, S = null, till = 0) {
+      const w = WHO[i], key = w.name + '/' + (S ? S.from : 0) + '/' + this.w.P[i].v + '/' + this.rev, had = this.T.get(i); if (had && had.key === key && had.pro === pro) return had; const L = this.things(i).filter((e) => !e.home && (!pro || e.fine)); if (L.length > EACH) { L.sort((a, b) => b.v - a.v); L.length = EACH; } const ad = S && S.ad && L.some((e) => e.id === S.ad) ? S.ad : 0;
+      const T = { key, pro, p: i, slot, name: w.name, code: w.code, s: w.s, from: S ? at(S.from) : 0, till: S ? at(till) : 0, am: this.am(i), taste: w.taste, greed: w.greed, err: w.err, shop: w.shop, rich: w.rich, ad, L }; this.T.set(i, T); return T;
+    }
+    // somebody who comes along: into a hall that is not on the list, or because he has seen an advertisement
+    guest(i, pro = false) { this.go(); return this.about(i, -1, pro, null); }
+    // is he in the facility, in no hall and not on his way to one?
+    out(i) { this.go(); return this.w.P[i].st === 0; }
+    // everybody who is, whoever has come last first: they stay longest
+    free() { this.go(); return this.w.P.filter((p) => p.st === 0).sort((a, b) => b.in - a.in || a.i - b.i).map((p) => p.i); }
+
+    // ---------- something has happened in front of somebody
+    // this thing is with that one now; -1: with none of them any more. q: it came out of a trade with a person, or went into one
+    move(e, o, q = 0) {
+      const was = this.news.get(e.id), sim = this.go() && this.w.ids.get(e.id), k = KIND.indexOf(e.k); if (k < 0) return; if (o < 0 && !sim && !(was && was.told)) { if (was) this.wipe(e.id, was); return; }
+      this.set(e.id, { v: (was ? was.v : 0) + 1, t: V.clock(), o, k, d: Math.floor(e.d) || 0, s: e.s || 0, b: Math.round(e.b) || 0, f: String(e.f || '').slice(0, 12), h: o < 0 ? null : this.past(e), q: q || (was && was.q) ? 1 : 0, told: was ? was.told : 0 });
+    }
+    wipe(id, n) { if (n.o >= 0 && this.his.get(n.o)) this.his.get(n.o).delete(id); this.news.delete(id); this.touch(n); }
+    set(id, n) { const was = this.news.get(id); if (was) this.wipe(id, was); this.news.set(id, n); if (n.o >= 0) { let L = this.his.get(n.o); if (!L) this.his.set(n.o, (L = new Set())); L.add(id); } this.touch(n); }
+    // rev: anything has changed. big: something others would like to hear about
+    touch(n) { this.rev++; this.dirty = true; if (n && (fineOf(n) || n.q)) this.big++; }
+    // he has so many Ambers now. After some hours he is back to what somebody like him has
+    purse(i, am) { this.go(); const a = this.paid.get(i), x = Math.round(am) - this.w.P[i].am; if (x === this.extra(i)) return; this.paid.set(i, [(a ? a[0] : 0) + 1, V.clock(), x]); this.touch(); }
+
+    // ---------- how many there are of each sort, all of theirs together. Everybody wears a backpack
+    counts() {
+      this.go(); const k = this.w.rev + '/' + this.w.t + '/' + this.rev; if (this.cK === k) return this.c; const n = Int32Array.from(this.w.C), now = V.clock(); n[KIND.indexOf('pack') * 6] += WHO.length; for (const [id, q] of this.news) { const e = this.w.ids.get(id), on = this.lives(id, q, now); if (e) { if (q.o < 0) n[e.x]--; else if (on) { n[e.x]--; n[q.k * 6 + mut(q)]++; } } else if (on) n[q.k * 6 + mut(q)]++; }
+      const c = {}; n.forEach((v, s) => { if (v > 0) c[V.sortOf(plainOf(s))] = v; }); this.cK = k; return (this.c = c);
+    }
+    // how many more or fewer of this sort there usually are than right now: what it is worth goes by the last few days (bank.js)
+    drift(sort) { this.go(); if (!this.sorts) { this.sorts = {}; for (let i = 0; i < KIND.length * 6; i++) this.sorts[V.sortOf(plainOf(i))] = i; } const i = this.sorts[sort]; return i === undefined ? 0 : this.w.M[i] - this.w.C[i]; }
+
+    // ---------- told on: what is worth telling, in no more than so many letters. The newest first, all the rest in turns
+    tell(max = 2600) {
+      const now = V.clock(), L = [...this.news].filter(([id, n]) => (fineOf(n) || n.q) && (n.o < 0 || this.lives(id, n, now))), neu = L.filter(([, n]) => now - n.t < 240000).sort((a, b) => b[1].t - a[1].t), old = L.filter(([, n]) => now - n.t >= 240000), o = []; let size = 0; const put = ([id, n]) => { const a = [id, n.v, Math.round((n.t - START) / 1000), n.o, n.k, n.d, n.s]; if (n.o >= 0) a.push(Math.round(n.b / 1000), n.f || '', (n.h || []).slice(-3), n.q); const l = JSON.stringify(a).length; if (size + l > max) return false; size += l; n.told = 1; o.push(a); return true; };
+      for (const e of neu) if (!put(e)) break; for (let i = old.length; i > 0; i--) { this.turn = (this.turn + 1) % old.length; if (!put(old[this.turn])) break; } return o;
+    }
+    learn(L) {
+      if (!Array.isArray(L)) return; const now = V.clock(), int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b; let n = 0, odd = 0; for (const id of this.news.keys()) if (!this.w || !this.w.ids.has(id)) odd++;
+      for (const a of L.slice(0, 60)) { if (!Array.isArray(a)) continue; const [id, v, t, o, k, d, s, b, f, h, q] = a; if (!int(id, 1, 9e15) || !int(v, 1, 1e6) || !int(t, 0, 4e9) || !int(o, -1, WHO.length - 1) || !int(k, 0, KIND.length - 1) || !int(d, 0, 2147483647) || at(t) > now + 180000) continue; const was = this.news.get(id); if (was && (was.v > v || (was.v === v && was.t >= at(t) - 500))) continue; if (!was && !(this.w && this.w.ids.has(id)) && ++odd > STRANGE) continue;
+        this.set(id, { v, t: at(t), o, k, d, s: V.sizeOk ? V.sizeOk(s) : +s || 0, b: Math.round(+b * 1000) || 0, f: o < 0 ? '' : (V.cleanName && V.cleanName(f)) || '', h: o < 0 || !Array.isArray(h) || !h.length ? null : h.slice(-6).map(V.tidyPast), q: q ? 1 : 0, told: 1 }); n++; } return n;
+    }
+
+    // ---------- kept in this browser
+    load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (!o || o.v !== 1) return; for (const [id, v, t, k, d, s, w, b, f, h, q, told] of o.n) if (w < WHO.length) this.set(id, { v, t, o: w, k, d, s, b, f, h: h || null, q, told }); for (const [i, v, t, x] of o.a) if (WHO[i]) this.paid.set(i, [v, t, x]); this.dirty = false; } catch (e) {} }
+    // all: the ordinary things too. They are only of interest for an hour or two, so that is done when the page is left
+    save(all = true) { if (all) this.dirty = false; this.bigS = this.big; try { localStorage.setItem(KEY, JSON.stringify({ v: 1, n: [...this.news].filter(([, n]) => all || fineOf(n) || n.q).map(([id, n]) => [id, n.v, n.t, n.k, n.d, n.s, n.o, n.b, n.f, n.h || 0, n.q, n.told || 0]), a: [...this.paid].map(([i, a]) => [i, ...a]) })); } catch (e) {} }
+    // what is over and done with is forgotten: things that have gone their way since, and what nobody has any more
+    tidy() {
+      this.go(); const now = V.clock(); for (const [id, n] of this.news) if (n.o < 0 ? !this.w.ids.has(id) && (!n.told || now - n.t > 48 * HOUR) : !this.lives(id, n, now)) { this.wipe(id, n); } for (const [i, a] of this.paid) if (now - a[1] > 6 * HOUR) this.paid.delete(i);
+      if (this.news.size > MOST) { const L = [...this.news].sort((a, b) => (fineOf(a[1]) || a[1].q ? 1 : 0) - (fineOf(b[1]) || b[1].q ? 1 : 0) || a[1].t - b[1].t); for (const [id, n] of L.slice(0, this.news.size - MOST)) this.wipe(id, n); }
+    }
+    update(dt) { if ((this.saveT -= dt) > 0) return; this.saveT = 9; if ((this.tidyN = (this.tidyN || 0) + 1) % 5 === 1) this.tidy(); if (this.bigS !== this.big) this.save(false); if (V.app && V.app.vr && (this.hereT = (this.hereT || 60) - 9) <= 0) this.here(); }
+    // what the bots had until version 23: the good things of those who lived in this facility are still theirs, and what people had sold to traders is with some of them
+    old(sold) {
+      const now = V.clock(), num = (n) => Math.floor(Math.random() * n), add = (k, d, s, o, q) => { const i = KIND.indexOf(k); if (i >= 0) this.set(1 + num(16777216) * 16777216 + num(16777216), { v: 1, t: now, o, k: i, d: Math.max(0, Math.floor(+d) || 0), s: V.sizeOk(s), b: -now, f: '', h: null, q, told: 0 }); };
+      try { const r = (JSON.parse(localStorage.getItem('gora.folk')) || {}).r || {}; for (const n in r) { const w = BY.get(n); let m = 0; if (w) for (const e of [r[n][2], ...(r[n][4] || []), ...(r[n][5] || [])]) { const [k, d, s] = Array.isArray(e) ? e : [e, 0, 0]; if (k && m < 8 && (d || s || RARE[KIND.indexOf(k)])) { m++; add(k, d, s, w.i, 0); } } } localStorage.removeItem('gora.folk'); localStorage.removeItem('gora.sold'); } catch (e) {}
+      const L = WHO.filter((w) => w.rich); for (const k in sold || {}) for (let i = Math.min(20, sold[k] | 0); i > 0; i--) { const [n, ...m] = k.split('+'); add(n, m.includes('c') ? 1 + num(2147483646) : 0, m.includes('t') ? 30 + num(26) : m.includes('b') ? 180 + num(51) : 0, L[num(L.length)].i, 1); }
+    }
+  }
+  V.Life = Life; V.life = new Life(); V.LIFERULES = RULES; V.traderOf = (code, i) => V.life.slot(code, i); if (typeof addEventListener === 'function') for (const e of ['pagehide', 'visibilitychange']) addEventListener(e, () => { if (V.app && V.app.vr) V.life.here(); if (V.life.dirty && (e === 'pagehide' || document.hidden)) V.life.save(); }, true);
 })(globalThis.V || (globalThis.V = {}));
 
 // ===== dealers.js =====
@@ -5091,13 +5260,12 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
 
   V.round = round; V.about = (v) => num(round(v)); // the way a trader says it
   const rare = (e) => !!V.ITEMS[e.k].rare, TASTES = [['Lava Lamps', (e) => e.k === 'lava'], ['Plasma Balls', (e) => e.k === 'plasma'], ['Fossils', (e) => e.k === 'fossil'], ['Geodes', (e) => e.k === 'geode'], ['Water Tanks', (e) => e.k === 'tank'], ['tiny things', (e) => e.s > 0 && e.s < 100], ['big things', (e) => e.s > 100], ['colored things', (e) => e.d > 0], ['ore', (e) => !!V.ITEMS[e.k].ore && !rare(e)], ['tools', (e) => ['pick', 'pack', 'dyn', 'trap'].includes(e.k)], ['eggs', (e) => e.k === 'egg'], ['Valves', (e) => e.k === 'valve']];
-  const id_ = () => { const a = new Uint32Array(2); crypto.getRandomValues(a); return 1 + ((a[0] * 2097152 + (a[1] >>> 11)) % 281474976710656); };
-  // a thing in a trader's bag, with a number of its own from the moment he stands in a hall (stock.js says what it is)
-  const thing = (e = V.traderThing(), b = Date.now()) => ({ id: id_(), k: e.k, d: e.d, s: e.s, b, h: null, key: e.key || 0 });
+  // a thing in a trader's bag: the very one that somebody has found, bought or mutated (life.js), with its number and its trades. bag: as a table wants it
+  const thing = (e) => ({ id: e.id, k: e.k, d: e.d, s: e.s, b: e.b, f: e.f, h: V.life.past(e) }), bag = (V.bagOf = (q) => [q.id, q.k, q.d, q.s, 't', 0, q.b || 0, q.h || 0, q.f || '']), back = (a) => ({ id: a[0], k: a[1], d: a[2] || 0, s: a[3] || 0, b: +a[6] || 0, h: Array.isArray(a[7]) ? a[7] : null, f: String(a[8] || '').slice(0, 12) });
   const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return ((h >>> 0) % 10007) / 10007; };
 
   class Dealers {
-    constructor(app) { this.app = app; this.t = 0; this.next = 0; this.tex = new Map(); this.signs = {}; this.due = []; this.meh = {}; this.calls = {}; this.wanted = {}; this.fanT = {}; this.keys = new Map(); this.kept = new Set(); }
+    constructor(app) { this.app = app; this.t = 0; this.next = 0; this.tex = new Map(); this.signs = {}; this.due = []; this.meh = {}; this.calls = {}; this.wanted = {}; this.fanT = {}; this.own = []; }
     later(t, f) { this.due.push([this.t + t, f]); }
     get on() { return this.app.mode === 'plaza'; }
     get host() { return !(this.app.net && this.app.net.guest); }
@@ -5111,32 +5279,34 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
 
     // ---------- coming and going
     // a fresh hall: whoever was at a table is gone, and new ones stand about
-    clear() { this.t = 0; this.next = 3; this.due = []; this.meh = {}; this.calls = {}; this.wanted = {}; this.fanT = {}; this.heardOf = []; for (const T of Object.values((this.books && this.books.tabs) || {})) { if (T.o && String(T.o.id)[0] === '#') this.books.free(T); for (const s of ['a', 'b']) if (T[s] && String(T[s].id)[0] === '#') T[s] = null; } if (this.on && this.host) { this.keys.clear(); for (let i = 0; i < this.want; i++) { const p = this.spot(), T = V.traderOf(this.code, i); if (p) this.make(this.app.apes.bot(p, T), T); } this.settle(); } }
+    clear() { this.t = 0; this.next = 3; this.due = []; this.meh = {}; this.calls = {}; this.wanted = {}; this.fanT = {}; this.heardOf = []; for (const T of Object.values((this.books && this.books.tabs) || {})) { if (T.o && String(T.o.id)[0] === '#') this.books.free(T); for (const s of ['a', 'b']) if (T[s] && String(T[s].id)[0] === '#') T[s] = null; } this.own = []; if (this.on && this.host) { for (let i = 0; i < this.want; i++) { const p = this.spot(), T = this.place(i); if (p && T) this.make(this.app.apes.bot(p, T), T); } this.settle(); } }
     // in a Pro Plaza nobody looks at anything small
     get pro() { return V.isPro(this.code); }
     get low() { return this.pro ? 90 : 12; }
-    get lot() { return V.traderThing(Math.random, this.pro); }
     // the plaza we are in, or on the way to
     get code() { return this.app.fair.want || V.PLAZAS[0]; }
     // one or two of them have had a booth for a while when you come in
     settle() { if (!this.books) return; for (let i = this.quota(); i > 0; i--) { const A = this.all.filter((q) => !q.at && q.items.length > 3), S = A.filter((q) => q.shop), ways = (L) => L.map((q) => [q, this.opens(q)]).filter((q) => q[1]), Y = ways(S), T = Y.length ? Y : ways(A); if (!T.length) return; const [d, j] = pick(T); const m = this.tables[j.no - 1], p = m.side[0].P(0, 0, 0.98); this.app.round.place(d.a, p); d.a.yaw = Math.atan2(p[0] - m.mid[0], p[2] - m.mid[2]); d.a.act = this.sit(d, j); d.a.act.went = 1; d.there = true; this.keeps(d, 0); } }
-    // what he is like: as the clock has it, or, if somebody has come in for an advertisement, like anybody
+    // whose place this is right now. In a hall that is on no list: somebody who has nothing better to do, for as long as nothing calls him away. Null: nobody at the moment
+    get listed() { return V.hallsOf(this.code).includes(this.code); }
+    place(i) { if (this.listed) return V.traderOf(this.code, i); const Y = V.life, used = (p) => this.own.some((q, j) => j !== i && q === p) || this.all.some((d) => d.p === p && d.slot !== i); let p = this.own[i]; if (p === undefined || !Y.out(p) || used(p)) { const h = (q) => V.seedOf(this.code + Y.WHO[q].name), L = Y.free().slice(0, 60).filter((q) => !used(q) && !Y.WHO[q].rich).sort((x, y) => h(x) - h(y)); p = L[0]; } this.own[i] = p; return p === undefined ? null : Object.assign({}, Y.guest(p), { slot: i, till: Infinity }); }
+    // what he is like and what he has with him
     make(a, T = this.known(a)) {
-      const t = T ? TASTES[(T.taste * TASTES.length) | 0] : pick(TASTES), now = V.clock(), d = (a.deal = { id: '#' + a.id, a, slot: T ? T.slot : -1, end: T ? T.till : 0, shop: !!T && T.shop, items: [], am: T ? T.am : V.purseOf(Math.random(), this.pro), taste: t[1], loves: t[0], greed: T ? T.greed : rnd(-0.04, 0.15), err: T ? T.err : rnd(0.02, 0.14), seed: T ? T.key : String(Math.random()), at: null, done: 0, born: this.t, till: this.t + rnd(300, 600), restT: this.t + rnd(1, 9) });
-      if (T) for (const e of T.L) { if (V.isSold(e.key)) continue; const q = thing(e, T.from); d.items.push(q); this.keys.set(q.id, [e.key, T.till]); if (T.ad === e.key) d.ad = q.id; } else for (let i = 4 + ((Math.random() * 4) | 0); i > 0; i--) d.items.push(thing(this.lot)); void now; return d;
+      if (!T) { const p = V.life.free().find((q) => !this.all.some((d) => d.p === q)); T = V.life.guest(p === undefined ? 0 : p, this.pro); } const t = TASTES[(T.taste * TASTES.length) | 0], d = (a.deal = { id: '#' + a.id, a, p: T.p, slot: T.slot, end: T.till, shop: T.shop, items: T.L.map(thing), am: T.am, taste: t[1], loves: t[0], greed: T.greed, err: T.err, seed: T.name, ad: T.ad || 0, at: null, done: 0, born: this.t, till: this.t + rnd(300, 600), restT: this.t + rnd(1, 9) }); return d;
     }
-    // somebody else has run the room until now: this one is whoever has his name here at this time, or had it a moment ago
-    known(a) { for (const back of [0, 60000]) for (let i = 0; i < V.TRADERS; i++) { const T = V.traderOf(this.code, i, V.clock() - back); if (T.name === a.name && !this.all.some((d) => d.a !== a && d.slot === i)) return T; } return null; }
-    // what a person has got is not in its old place any more, neither here nor for anybody else
-    sold(L) { const o = []; for (const e of L) { const k = this.keys.get(e[0]); if (k) { o.push(k); this.keys.delete(e[0]); } } if (o.length) { V.sell(o); this.app.fair.say(1); } }
-    // and what he has got from a person goes on existing when he has left. Ordinary scrap he throws into the next recycler
-    bought(L) { const B = this.app.bank, K = L.map(un).filter((e) => V.ITEMS[e.k] && (e.d || e.s || V.ITEMS[e.k].rare)); if (!K.length || !B.link || !B.link.ledger) return; for (const e of K) this.kept.add(e.id); B.link.ledger('x', (c) => { for (const e of K) { const k = V.sortOf(e); c[k] = (c[k] || 0) + 1; } }); }
-    back(L) { const B = this.app.bank, K = L.map(un).filter((e) => this.kept.delete(e.id)); if (K.length && B.link && B.link.ledger) B.link.ledger('x', (c) => { for (const e of K) { const k = V.sortOf(e); c[k] = (c[k] || 0) - 1; } }); }
+    // somebody else has run the room until now: this one goes on being who he is
+    known(a) { const w = V.life.who(a.name); if (!w) return null; for (let i = 0; i < V.TRADERS; i++) { const T = this.listed ? V.traderOf(this.code, i) : null; if (T && T.p === w.i) return T; } if (!this.listed) for (let i = 0; i < V.TRADERS; i++) if (!this.all.some((d) => d.slot === i) && (this.own[i] === undefined || this.own[i] === w.i)) { this.own[i] = w.i; return Object.assign({}, V.life.guest(w.i), { slot: i, till: Infinity }); } return V.life.guest(w.i, this.pro); }
+    // he has to go: his time here is up, or something calls him away
+    due_(d) { return d.slot < 0 ? this.t > d.till : d.end === Infinity ? !V.life.out(d.p) : V.clock() > d.end + 30000; }
+    // what has changed hands at a table is written down for good, wherever he goes from here. hu: with a person
+    kept(d, hu) { const Y = V.life; for (const e of d.items) if (Y.owner(e.id) !== d.p) Y.move(e, d.p, hu); Y.purse(d.p, d.am); }
+    // he leaves: what he has in front of everybody's eyes he takes with him
+    bye(d) { const Y = V.life; for (const e of d.items) if ((e.d || e.s || V.ITEMS[e.k].rare) && Y.owner(e.id) !== d.p) Y.move(e, d.p); }
     spot() { const w = this.app.world, L = w.maps[V.MAPS.findIndex((m) => m.trade)].walkA; for (let i = 0; i < 60; i++) { const c = pick(L), x = (c % V.MAP.W) + 0.5, z = ((c / V.MAP.W) | 0) + 0.5; if (w.navA[c] < 2 || this.app.apes.live.some((a) => Math.hypot(a.p[0] - x, a.p[2] - z) < 1.5) || this.tables.some((m) => Math.hypot(m.mid[0] - x, m.mid[2] - z) < 1.9)) continue; return [x, 0, z]; } return null; }
     update(dt) {
       if (!this.on) return; this.t += dt; if (!this.host) return; for (let i = this.due.length; i-- > 0;) if (this.due[i][0] <= this.t) this.due.splice(i, 1)[0][1](); for (const a of this.bots) if (!a.deal) this.make(a); this.next -= dt;
       // one goes when his time is up or people need the room, another one comes into his place
-      if (this.next <= 0) { this.next = rnd(4, 9); const w = this.want, L = this.all, now = V.clock(), o = L.find((d) => !d.at && !d.fan && d.a.state === 'calm' && (d.slot < 0 ? this.t > d.till : d.slot >= w || now > d.end + 30000)); if (o) { this.app.tell('left', o.a); this.app.apes.drop(o.a); } else for (let i = 0; i < w; i++) if (!L.some((d) => d.slot === i) && this.app.apes.players() + this.bots.length < V.FULL) { const T = V.traderOf(this.code, i), s = this.app.world.spawn; this.make(this.app.apes.bot([s[0] + rnd(-1.2, 1.2), 0, s[2] + rnd(0, 0.8)], T), T); break; } }
+      if (this.next <= 0) { this.next = rnd(4, 9); const w = this.want, L = this.all, o = L.find((d) => !d.at && !d.fan && d.a.state === 'calm' && (d.slot >= w || this.due_(d))); if (o) { this.bye(o); if (this.own[o.slot] === o.p) this.own[o.slot] = undefined; this.app.tell('left', o.a); this.app.apes.drop(o.a); } else for (let i = 0; i < w; i++) if (!L.some((d) => d.slot === i) && this.app.apes.players() + this.bots.length < V.FULL) { const T = this.place(i), s = this.app.world.spawn, he = T && L.find((d) => d.p === T.p); if (!T) continue; if (he) { he.slot = i; he.end = T.till; break; } this.make(this.app.apes.bot([s[0] + rnd(-1.2, 1.2), 0, s[2] + rnd(0, 0.8)], T), T); break; } }
       this.serveT = (this.serveT || 0) - dt; if (this.serveT <= 0) { this.serveT = 0.8; this.serve(); this.stroll(); } for (const d of this.all) { this.think(d, dt); const a = d.a, m = d.at && d.there && a.state === 'calm' && a.act && a.act.k === 'deal' && a.on < 0 && this.tables[d.at.no - 1], p = m && m.side[d.at.s].P(0, 0, 0.98), up = p && Math.hypot(a.p[0] - p[0], a.p[2] - p[2]) < 0.22 ? STOOL : 0; if (up && !a.lift) a.jump(); a.lift = up; }
     }
     serve() {
@@ -5188,7 +5358,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     think(d, dt) {
       const B = this.books, a = d.a; if (!B || a.dead || a.state !== 'calm') { if (d.at) this.quit(d, 20); return; } if (!d.at) return; if (!d.there) { if (this.t > d.goT) this.quit(d); return; } if (d.at.stall) { if (d.at.keep) this.keeps(d, dt); else this.asks(d, dt); return; } const { no, s, buy } = d.at, T = B.tab(no), K = s ? 'b' : 'a', H = s ? 'a' : 'b', his = T[H]; let my = T[K]; if (my && my.id !== d.id) { d.at = null; this.quit(d, 5); return; } if (T.lock || d.deal) return; d.wait += dt;
       // one thing after the other onto the table
-      if (d.lay && d.lay.length) { if ((d.layT -= dt) > 0) return; const e = d.lay.shift(); d.layT = rnd(0.55, 0.95); const r = typeof e === 'number' ? B.table(d.id, 'm', [no, s, e]) : B.table(d.id, 'p', [no, s, [e.id, e.k, e.d, e.s, 't', 0, e.b || 0, e.h || 0]]); a.gest = 6; a.gt = 0.45; if (r && r.no) { d.lay = null; if (r.no === 'taken' || r.no === 'both') this.quit(d); return; } if (!d.lay.length) d.sig = d.sigL = this.sigOf(T[H]); return; }
+      if (d.lay && d.lay.length) { if ((d.layT -= dt) > 0) return; const e = d.lay.shift(); d.layT = rnd(0.55, 0.95); const r = typeof e === 'number' ? B.table(d.id, 'm', [no, s, e]) : B.table(d.id, 'p', [no, s, bag(e)]); a.gest = 6; a.gt = 0.45; if (r && r.no) { d.lay = null; if (r.no === 'taken' || r.no === 'both') this.quit(d); return; } if (!d.lay.length) d.sig = d.sigL = this.sigOf(T[H]); return; }
       if (buy && !his) { this.quit(d, rnd(2, 6)); return; }
       if (!buy && !my && !d.laid) { d.laid = 1; if (d.at.fan && d.fan) { this.compose(d, { id: d.fan.who, pid: 'ad', i: [[d.fan.e.id, d.fan.e.k, d.fan.e.d, d.fan.e.s]], m: 0 }) && this.tellTo(d.fan.who, a.name, 2, V.listOf(d.offer.L, d.offer.am)); return; } d.lay = d.wish && d.items.includes(d.wish) ? [d.wish] : this.goods(d); d.layT = 0.6; return; } if (buy && !my && !d.laid) { d.laid = 1; this.compose(d, his); return; }
       my = T[K]; if (d.over) return; const sig = this.sigOf(his); if (sig !== d.sig) { d.sig = sig; d.thinkT = his ? rnd(0.9, 1.9) : 0.6; d.ripe = true; d.yes = false; d.count = 0; d.idle = 0; } d.idle = (d.idle || 0) + dt; { const m = this.tables[no - 1]; if (m.count || m.his > this.app.trader.t) d.idle = Math.min(d.idle, 1); }
@@ -5239,11 +5409,11 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     // 'x': the line broke in the middle of it. What he gave is gone, and what he would have got stays where it is
     give(id, k, x) {
       const d = this.all.find((q) => q.id === id); if (!d) return { no: 'away' }; if (k === 'y') { const [T, give, get, , ga, gb] = x; if (ga > d.am || !give.every((i) => d.items.some((e) => e.id === i))) return { no: 'changed' }; d.deal = { T, give, get, ga: ga || 0, gb: gb || 0 }; return 1; } if (k !== 'z' || !d.deal || d.deal.T !== x[0]) return 1;
-      const q = d.deal; d.deal = null; if (x[1] === 'a') return 1; if (x[1] !== 'c') { d.items = d.items.filter((e) => !q.give.includes(e.id)); d.am -= q.ga; this.quit(d); return 1; } const gave = d.items.filter((e) => q.give.includes(e.id)), L = gave.reduce((n, e) => n + this.worth(d, e, true), 0) + q.ga, G = q.get.reduce((n, e) => n + this.worth(d, un(e)), 0) + q.gb, r = L > 0 ? G / L : 9; const line = V.tidyPast([Date.now(), 1, x[2] || '?', d.a.name, V.listOf(gave, q.ga), V.listOf(q.get.map(un), q.gb)]); d.items = d.items.filter((e) => !q.give.includes(e.id)).concat(q.get.map((e) => ({ id: e[0], k: e[1], d: e[2] || 0, s: e[3] || 0, b: e[6] || 0, h: [...(e[7] || []), line].slice(-6) }))).slice(-14); d.am += q.gb - q.ga; d.done++; d.over = true; this.later(0.9, () => { if (!d.a.dead && this.on) { this.say(d.a, r > 1.13 ? 'W for me' : r < 0.96 ? 'I took an L there' : 'Good trade', 4, r > 1.13 ? WIN : r < 0.96 ? LOSS : FAIR); if (r > 1.13) d.a.jump(); if (d.at && d.at.keep) this.next_(d); else this.quit(d, rnd(8, 20)); } }); return 1;
+      const q = d.deal; d.deal = null; if (x[1] === 'a') return 1; if (x[1] !== 'c') { d.items = d.items.filter((e) => !q.give.includes(e.id)); d.am -= q.ga; this.quit(d); return 1; } const gave = d.items.filter((e) => q.give.includes(e.id)), L = gave.reduce((n, e) => n + this.worth(d, e, true), 0) + q.ga, G = q.get.reduce((n, e) => n + this.worth(d, un(e)), 0) + q.gb, r = L > 0 ? G / L : 9; const line = V.tidyPast([V.clock(), 1, x[2] || '?', d.a.name, V.listOf(q.get.map(un), q.gb), V.listOf(gave, q.ga)]); d.items = d.items.filter((e) => !q.give.includes(e.id)).concat(q.get.map((a) => { const e = back(a); e.h = [...(e.h || []), line].slice(-6); return e; })).slice(-20); d.am += q.gb - q.ga; d.done++; d.over = true; this.later(0.9, () => { if (!d.a.dead && this.on) { this.say(d.a, r > 1.13 ? 'W for me' : r < 0.96 ? 'I took an L there' : 'Good trade', 4, r > 1.13 ? WIN : r < 0.96 ? LOSS : FAIR); if (r > 1.13) d.a.jump(); if (d.at && d.at.keep) this.next_(d); else this.quit(d, rnd(8, 20)); } }); return 1;
     }
     // a trade has gone through at one of the tables: whoever stands about says what he thinks of it, to one of the two
     saw(no, a, b) {
-      if (this.who(a.id) && !this.who(b.id)) { this.sold(a.i); this.back(a.i); this.bought(b.i); } if (this.who(b.id) && !this.who(a.id)) { this.sold(b.i); this.back(b.i); this.bought(a.i); } if (!this.on || !this.host) return; const m = this.tables[no - 1], v = (s) => s.i.reduce((n, e) => n + this.app.bank.worth(un(e)), 0) + (s.m || 0), va = v(a), vb = v(b), S = [[a, va > 0 ? vb / va : 9, 0], [b, vb > 0 ? va / vb : 9, 1]], hu = S.filter(([s]) => !this.who(s.id)); if (!hu.length && Math.random() < 0.5) return; const [, r, side] = hu.length ? pick(hu) : pick(S), k = r > 1.18 ? WIN : r < 0.85 ? LOSS : FAIR, at = m.side[side].P(0, 0.9, 0.95), L = this.all.filter((d) => !d.at && !d.a.dead && d.a.state === 'calm' && d.a.on < 0 && M.dist(d.a.p, m.mid) < 11).sort((p, q) => M.dist(p.a.p, m.mid) - M.dist(q.a.p, m.mid)).slice(0, 3);
+      { const Y = V.life, A = this.bot(a.id), B = this.bot(b.id), hu = A && B ? 0 : 1; if (A || B) { if (!B && A) for (const e of a.i) Y.move(back(e), -1, 1); if (!A && B) for (const e of b.i) Y.move(back(e), -1, 1); for (const d of [A, B]) if (d) this.kept(d, hu); if (hu) this.app.fair.say(1); } } if (!this.on || !this.host) return; const m = this.tables[no - 1], v = (s) => s.i.reduce((n, e) => n + this.app.bank.worth(un(e)), 0) + (s.m || 0), va = v(a), vb = v(b), S = [[a, va > 0 ? vb / va : 9, 0], [b, vb > 0 ? va / vb : 9, 1]], hu = S.filter(([s]) => !this.who(s.id)); if (!hu.length && Math.random() < 0.5) return; const [, r, side] = hu.length ? pick(hu) : pick(S), k = r > 1.18 ? WIN : r < 0.85 ? LOSS : FAIR, at = m.side[side].P(0, 0.9, 0.95), L = this.all.filter((d) => !d.at && !d.a.dead && d.a.state === 'calm' && d.a.on < 0 && M.dist(d.a.p, m.mid) < 11).sort((p, q) => M.dist(p.a.p, m.mid) - M.dist(q.a.p, m.mid)).slice(0, 3);
       L.forEach((d, i) => this.later(0.7 + i * 0.65 + rnd(0, 0.3), () => { if (d.at || d.a.dead || !this.on) return; d.a.act = { k: 'hang', t: 4 }; d.a.path = d.a.goal = null; d.a.lookAt = at; d.a.yawTo = at; d.a.eyeT = 4; this.say(d.a, k === WIN ? pick(['W trade', 'Huge W', 'W']) : k === LOSS ? pick(['L trade', 'Big L', 'L']) : pick(['Fair trade', 'Even']), 3.6, k); d.a.chat(k === WIN ? 'yes' : k === LOSS ? 'crazy' : 'fine', i ? 0 : 0.8); }));
     }
 
@@ -5256,7 +5426,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     hello(a, h) {
       const d = a.deal; if (!d || !this.host || (h && this.greets(d, h))) return; const t = h && this.holds(h); if (t && V.ITEMS[t.type]) { const e = t.rec, v = this.worth(d, e), n = V.nameOf(e); if (v < this.low + 2) { this.say(a, an(n) + '? L', 4, LOSS); a.chat('no', 0.6); } else if (d.taste(e)) this.say(a, `${n}! I give ${num(round(v / 1.05))}`, 5, WIN); else this.say(a, `${n}? I give ${num(round(v / (1.03 + Math.max(0, d.greed))))}`, 5, v > 1500 ? WIN : 0); return; } const b = d.items.slice().sort((p, q) => V.valueOf(q) - V.valueOf(p))[0], r = Math.random(); this.say(a, r < 0.45 ? 'I want ' + d.loves : r < 0.8 && b ? 'I have ' + an(V.nameOf(b), 1) : 'Want to trade?', 4); }
     // what they have, for the Search Machine of every plaza, and what they advertise on the board
-    word() { return this.host && this.on ? this.all.slice(0, 9).map((d) => { const n = {}; for (const e of d.items) { const k = V.sortOf(e); n[k] = (n[k] || 0) + 1; } const e = d.ad && d.items.find((q) => q.id === d.ad); return [d.a.name, Object.entries(n).slice(0, 14), e ? [e.k, e.d, e.s, Math.max(1, Math.round(d.slot < 0 ? d.till - this.t : (d.end - V.clock()) / 1000))] : 0]; }) : 0; }
+    word() { return this.host && this.on ? this.all.slice(0, 9).map((d) => { const n = {}; for (const e of d.items) { const k = V.sortOf(e); n[k] = (n[k] || 0) + 1; } const e = d.ad && d.items.find((q) => q.id === d.ad); return [d.a.name, Object.entries(n).slice(0, 14), e ? [e.k, e.d, e.s, Math.max(1, Math.round(d.slot < 0 || d.end === Infinity ? d.till - this.t : (d.end - V.clock()) / 1000))] : 0]; }) : 0; }
 
     texture(t) { let q = this.tex.get(t); if (q) return q; if (this.tex.size > 40) { const [k, o] = this.tex.entries().next().value; this.app.gfx.gl.deleteTexture(o.tex); this.tex.delete(k); } const c = V.canvas(64, 64), x = c.getContext('2d'); x.font = U.F(40, 900); const w = Math.min(900, Math.ceil(x.measureText(t).width) + 60), W = w + (w & 1); c.width = W; c.height = 84; U.rr(x, 3, 3, W - 6, 78, 26); x.fillStyle = 'rgba(8,14,13,.90)'; x.fill(); x.lineWidth = 3.5; x.strokeStyle = U.rgba(AMB, 0.75); x.stroke(); U.text(x, t, W / 2, 56, 40, HOT, 'center', W - 40, 900); q = { tex: this.app.gfx.texture(c, { clamp: true }), w: W / 84 }; this.tex.set(t, q); return q; }
     sign(k) { if (this.signs[k]) return this.signs[k]; const c = V.canvas(192, 192), x = c.getContext('2d'), h = [0, GRN, RED, AMB, AMB][k], t = ['', 'W', 'L', '=', '!'][k]; const g = x.createRadialGradient(96, 96, 20, 96, 96, 94); g.addColorStop(0, U.rgba(h, 0.55)); g.addColorStop(1, U.rgba(h, 0)); x.fillStyle = g; x.fillRect(0, 0, 192, 192); x.font = U.TITLE(168); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 16; x.lineJoin = 'round'; x.strokeStyle = 'rgba(6,10,10,.92)'; x.strokeText(t, 96, 102); x.fillStyle = h; x.fillText(t, 96, 102); return (this.signs[k] = this.app.gfx.texture(c, { clamp: true })); }
@@ -5269,7 +5439,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   }
   const key = (V.whose = (q) => q.pid || q.id);
   const an = (t, low) => (/^\d/.test(t) || t === 'all this' ? t : (low ? 'a ' : 'A ').replace(/a/i, (c) => (/^[AEIOU]/i.test(t) ? c + 'n' : c)) + t);
-  V.Dealers = Dealers; V.TASTES = TASTES; V.bagged = thing; V.an = an;
+  V.Dealers = Dealers; V.TASTES = TASTES; V.an = an;
 })(globalThis.V || (globalThis.V = {}));
 
 // ===== booths.js =====
@@ -5436,7 +5606,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
         if (T.b || T.want) { if (d.wait > 12) this.quit(d, 4); return; } const r = B.table(d.id, 'W', [no, d.at.want]); if (!r || r.no) { this.quit(d, 5); return; } if (d.step !== 1) { d.step = 1; if (!this.compose(d, his)) return; } d.step = 2; d.idle = d.wait = 0; d.said = this.t + rnd(16, 24); return;
       }
       // one after the other onto the counter, then he says yes to it. What the owner lays down for it is what he asked for, so he says yes again
-      if (d.lay && d.lay.length) { if ((d.layT -= dt) > 0) return; const q = d.lay.shift(); d.layT = rnd(0.5, 0.9); const r = typeof q === 'number' ? B.table(d.id, 'm', [no, 1, q]) : B.table(d.id, 'p', [no, 1, [q.id, q.k, q.d, q.s, 't', 0, q.b || 0, q.h || 0]]); a.gest = 6; a.gt = 0.45; if (r && r.no) { d.lay = null; this.quit(d); } return; }
+      if (d.lay && d.lay.length) { if ((d.layT -= dt) > 0) return; const q = d.lay.shift(); d.layT = rnd(0.5, 0.9); const r = typeof q === 'number' ? B.table(d.id, 'm', [no, 1, q]) : B.table(d.id, 'p', [no, 1, V.bagOf(q)]); a.gest = 6; a.gt = 0.45; if (r && r.no) { d.lay = null; this.quit(d); } return; }
       const A = T.a, right = T.want === d.at.want && (!A || (!A.m && (!A.i.length || (A.i.length === 1 && A.i[0][0] === T.want)))); if (!right) { this.quit(d); return; } if (!mine.ok) { if (this.t > (d.okT || 0)) { d.okT = this.t + 0.7; B.table(d.id, 'o', [no, T.v, 1]); } return; } d.idle += dt; if (A && A.i.length) { d.idle = Math.min(d.idle, 4); return; }
       // a trader behind the counter says what is missing. A person who says nothing for a while is offered a little more, and in the end he goes
       const k = this.bot(o.id); if (k) { if (k.ripe === false && !k.yes && k.miss && d.idle > 2.6) { if (!this.raise(d, T, mine, his, k.miss)) { this.say(a, 'Too much for me. Bye', 3); (d.no = d.no || {})[key(o) + no] = this.t + 150; this.quit(d); } } else if (d.idle > 25) this.quit(d); return; }
@@ -5467,7 +5637,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
       if (d.ripe && (d.thinkT -= dt) <= 0) { d.ripe = false; d.yes = false; if (full) this.judge(d, my, c); else if (man) this.price(d, my); if (!d.yes && T.a && T.a.i.length) { B.table(d.id, 'x', [no, T.want]); return; } }
       if (!d.yes && full && d.close && d.idle > 7) { d.idle = 0; if (d.g > Math.min(0.02, d.greed)) { d.g = Math.max(Math.min(0.02, d.greed), d.g - 0.05); d.soft = true; this.judge(d, my, c); d.soft = false; } }
       // agreed: his thing goes onto the table, and once the other one has said yes to all of it he counts to three
-      if (d.yes) { if (!T.a || !T.a.i.length) { if (this.t < (d.layT || 0)) return; d.layT = this.t + 1.2; a.gest = 6; a.gt = 0.45; const r = B.table(d.id, 'p', [no, 0, [e.id, e.k, e.d, e.s, 't', 0, e.b || 0, e.h || 0]]); if (r && r.no) this.quit(d); return; } if (c.ok) { if (!d.count) { d.count = this.t + 3; d.cv = T.v; this.tick(no, a, true); } else if (T.v !== d.cv) d.count = 0; else if (this.t >= d.count) { d.count = 0; B.table(d.id, 'o', [no, T.v, 1]); } } else d.count = 0; }
+      if (d.yes) { if (!T.a || !T.a.i.length) { if (this.t < (d.layT || 0)) return; d.layT = this.t + 1.2; a.gest = 6; a.gt = 0.45; const r = B.table(d.id, 'p', [no, 0, V.bagOf(e)]); if (r && r.no) this.quit(d); return; } if (c.ok) { if (!d.count) { d.count = this.t + 3; d.cv = T.v; this.tick(no, a, true); } else if (T.v !== d.cv) d.count = 0; else if (this.t >= d.count) { d.count = 0; B.table(d.id, 'o', [no, T.v, 1]); } } else d.count = 0; }
       if (d.idle > (man ? 55 : 35)) { this.say(a, 'Next one, please', 3); B.table(d.id, 'N', [no]); }
     },
     // he has sold something: on with the next one
@@ -5486,10 +5656,11 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
       const own = v < this.low ? null : this.all.filter((d) => !d.at && !d.fan && d.a.state === 'calm' && this.worth(d, e) > v * 1.02 && this.fancy(d, [list(e)])).sort((a, b) => this.worth(b, e) - this.worth(a, e))[0]; if (own) { this.later(rnd(1.5, 3), () => { if (this.wanted[who] === e && !own.at && !own.a.dead) { own.fan = { who, e, till: this.t + 150, n: 0 }; own.a.act = null; this.tellTo(who, own.a.name, 0); } }); t += 5; }
       for (let i = 0; i < n; i++) { this.later(t, () => this.comes(who, e)); t += rnd(11, 24); }
     },
-    // in through the gate: he loves this kind of thing and can pay for it
+    // in through the gate: somebody who is in no hall just now, likes this kind of thing and can pay for it with what he really has. Nobody like that: nobody comes
     comes(who, e) {
-      const A = this.app, w = A.world; if (!this.on || this.wanted[who] !== e || !this.person(who) || A.apes.players() + this.bots.length >= V.FULL) return; const taken = new Set(this.bots.map((q) => q.name)); for (let i = 0; i < V.TRADERS; i++) for (const s of [0, 900000]) taken.add(V.traderOf(this.code, i, V.clock() + s).name); const free = V.TRADERNAMES.filter((n) => !taken.has(n)), a = A.apes.bot([w.spawn[0] + rnd(-1.2, 1.2), 0, w.spawn[2] + rnd(0, 0.8)], { name: pick(free), code: V.traderOf('x' + Math.random(), 0).code, s: rnd(0.62, 0.74) }), d = this.make(a, null), L = V.TASTES.filter((t) => t[1](e)), t = L.length ? pick(L) : [V.ITEMS[e.k].n + 's', (q) => q.k === e.k]; d.loves = t[0]; d.taste = t[1]; d.greed = rnd(-0.04, 0.06);
-      const v = this.worth(d, e); if (Math.random() < 0.6) d.am = Math.max(d.am, Math.round((v * rnd(0.75, 1.4)) / 10) * 10); for (let i = 0; i < 6 && !this.fancy(d, [list(e)]); i++) d.items.push(this.find_()); if (!this.fancy(d, [list(e)])) d.am = Math.round((v * 1.2) / 10) * 10; d.fan = { who, e, till: this.t + 170, n: 0 }; d.till = this.t + rnd(220, 420); d.restT = 0; a.act = null; this.tellTo(who, a.name, 1);
+      const A = this.app, w = A.world, Y = V.life; if (!this.on || this.wanted[who] !== e || !this.person(who) || A.apes.players() + this.bots.length >= V.FULL) return; const q = list(e), here = new Set(this.all.map((d) => d.p)), L = []; for (const p of this.own) here.add(p);
+      for (const p of Y.free()) { if (here.has(p)) continue; const T = Y.guest(p, this.pro), t = V.TASTES[(T.taste * V.TASTES.length) | 0], d = { seed: T.name, err: T.err, taste: t[1], am: T.am, items: T.L }; if (this.fancy(d, [q])) L.push([(t[1](e) ? 2 : 0) + (T.rich ? 0.5 : 0) + Math.random(), T]); } if (!L.length) return; L.sort((a, b) => b[0] - a[0]);
+      const T = L[0][1], a = A.apes.bot([w.spawn[0] + rnd(-1.2, 1.2), 0, w.spawn[2] + rnd(0, 0.8)], T), d = this.make(a, T); d.greed = Math.min(d.greed, 0.06); d.fan = { who, e, till: this.t + 170, n: 0 }; d.till = this.t + rnd(220, 420); d.restT = 0; a.act = null; this.tellTo(who, a.name, 1);
     },
     // he hears of it wherever he stands
     tellTo(who, name, neu, what = '') { const N = this.app.net; if (who === 'me') this.wants(name, neu, what); else N.post(['D', 0, 7, who, [name, neu, what]]); },
@@ -5505,28 +5676,29 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
       const L = this.tables.filter((q) => { const t = B.tab(q.no); return q.plaza && !q.booth && !t.a && !t.b && !this.all.some((x) => x !== d && x.at && x.at.no === q.no); }).sort((p, q) => M.dist(p.mid, h.p) - M.dist(q.mid, h.p))[0]; if (!L) return { k: 'visit', h, t: 5, pace: 2.6 }; F.sat = 1; const s = M.dist(L.side[0].P(0, 0, 1), h.p) < M.dist(L.side[1].P(0, 0, 1), h.p) ? 1 : 0; return this.sit(d, { no: L.no, s, buy: false, fan: 1 });
     },
     greets(d, h) { const F = d.fan; if (!F || F.hi || h !== this.person(F.who)) return false; F.hi = 1; const v = this.worth(d, F.e) / (1 + Math.max(0.02, d.g || d.greed)); this.say(d.a, `I want your ${V.nameOf(F.e)}! I give about ${V.about(v)}`, 6.5, 0); d.a.chat('hi', 1); if (d.a.act) d.a.act.t = Math.min(d.a.act.t, 4.2); return true; },
-    find_() { return V.bagged(this.lot); },
   };
   for (const k in more) V.Dealers.prototype[k] = more[k];
 })(globalThis.V || (globalThis.V = {}));
 
 // ===== folk.js =====
-// What the bots own, and what they do about it. Every one of them has Ambers, a stash and, once he can afford it, a backpack of his own, and all of
-// it stays his from one day to the next. He picks up what lies about, breaks ore out of the rock, sells, saves, buys, throws eggs, sets traps, lights
+// What the bots of the facility do. Each of them is one of the people of life.js: he comes with his own Ambers, his stash and his backpack, and whatever
+// he gets here is his for good. Later you meet him in a plaza with it. He picks up what lies about, breaks ore out of the rock, sells, saves, buys, throws eggs, sets traps, lights
 // dynamite and carries eleven of a kind to the Mutation Machine, one step after the other, as a player would. Whoever runs the room runs them.
 // What a bot has can be taken by nobody. In his hand and on his back it is only drawn, there is nothing to take hold of; and whatever he has thrown,
 // dropped or broken out of the rock has his name on it (who: '#NAME'), so that every hand but his own stays empty (things.js, barred).
 (function (V) {
   'use strict';
   const M = V.m, rnd = (a, b) => a + Math.random() * (b - a), any = (a) => a[(Math.random() * a.length) | 0], I3 = (p) => p.map((v) => Math.round(v * 100));
-  const HOLDS = 20, BOXES = 14, TOP = 20, KEY = 'gora.folk', KINDS = Object.keys(V.ITEMS), SELL = ['egg', 'trap', 'dyn', 'pick', 'pack'], RUN = 4.7;
+  const HOLDS = 20, BOXES = 14, TOP = 20, KINDS = Object.keys(V.ITEMS), SELL = ['egg', 'trap', 'dyn', 'pick', 'pack'], RUN = 4.7;
   const CARRY = { pick: 1, egg: 4, dyn: 2, trap: 1 }, DIGGERS = 4, MIXERS = 2, TRAPS = 2, STAY = 50; // how much of what he uses stays with him; how many may be at it at once; how long what he has lost waits for him
   // the hidden way, from the end of the roof beam in the loading dock: x, y, z, and how he gets there: 0 on foot, 3 a drop, 4 a jump
   const BEAM = [96.6, 7.85, 12.1], WAY = [[97.4, 7.9, 12, 0], [98.5, 7.9, 11.8, 0], [98.5, 7.9, 4.2, 0], [100.9, 7.9, 4, 0], [104.0, 7.45, 4, 4], [104.6, 7.45, 3.8, 0], [107.05, 6.99, 3.4, 4], [109.55, 6.55, 2.8, 4], [110.1, 6.55, 2.7, 0], [114.1, 6.2, 2.5, 4], [114.4, 6.2, 3.1, 0], [114.3, 5.0, 6.1, 4], [113.8, 5.0, 6.8, 0], [113.0, 4.6, 8.4, 4], [113.0, 4.6, 9.8, 0], [113.0, 2.68, 10.7, 3], [112.6, 0, 12.6, 3]];
-  const plain = (e) => !e.d && !e.s, ar = (e) => (plain(e) ? e.k : [e.k, e.d || 0, e.s || 0]), un = (a) => { const [k, d, s] = Array.isArray(a) ? a : [a, 0, 0]; return Object.prototype.hasOwnProperty.call(V.ITEMS, k) ? { k, d: Math.max(0, Math.floor(+d) || 0), s: V.sizeOk(s) } : null; }, list = (L, n) => (Array.isArray(L) ? L.map(un).filter(Boolean).slice(0, n) : []);
+  const plain = (e) => !e.d && !e.s, mark = (e) => (e.d || 0) + '.' + (e.s || 0), nid = () => { const a = crypto.getRandomValues(new Uint32Array(2)); return 1 + (a[0] % 16777216) * 16777216 + (a[1] % 16777216); };
+  // something somebody has just got: a new thing in the world, found by him now. id: it lay there and had one already
+  const got = (k, name, id) => ({ id: id || nid(), k, d: 0, s: 0, b: V.clock(), f: name, h: null });
 
   class Folk {
-    constructor(app) { this.app = app; this.t = 0; this.R = this.load(); this.shy = new Map(); this.flies = []; this.pops = []; this.dirty = false; this.saveT = 12; this.sumT = 4; this.turn = 0; this.eggT = 20; this.trapT = 40; this.n = {}; }
+    constructor(app) { this.app = app; this.t = 0; this.R = new Map(); this.shy = new Map(); this.flies = []; this.pops = []; this.dirty = false; this.noteT = 4; this.turn = 0; this.eggT = 20; this.trapT = 40; this.n = {}; }
     // only in normal play, by whoever runs the room, and only as long as the books are in this browser: a server would not know of it
     get on() { const A = this.app, B = A.bank; return A.mode === 'free' && !!A.vr && !(A.net && A.net.guest) && B.kind === 'local' && B.ready && !(A.round && A.round.on); }
     get T() { return this.app.things; }
@@ -5534,15 +5706,29 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     log(k, n = 1) { this.n[k] = (this.n[k] || 0) + n; }
 
     // ---------- what everybody has
-    load() { const R = new Map(); try { const o = JSON.parse(localStorage.getItem(KEY)); for (const n in o.r) { const [a, l, h, p, i, s] = o.r[n]; if (R.size < 60 && n.length < 13) R.set(n, this.who(n, { a: Math.max(0, Math.min(1e7, Math.floor(+a) || 0)), l: M.clamp(l | 0, BOXES, TOP), h: h ? un(h) : null, p: p ? { d: Math.max(0, Math.floor(+p[0]) || 0), s: V.sizeOk(p[1]) } : null, i: list(i, HOLDS), s: list(s, TOP) })); } } catch (e) {} return R; }
-    save() { const o = {}; for (const [n, r] of this.R) o[n] = [r.a, r.l, r.h ? ar(r.h) : 0, r.p ? [r.p.d, r.p.s] : 0, r.i.map(ar), r.s.map(ar)]; try { localStorage.setItem(KEY, JSON.stringify({ v: 1, r: o })); } catch (e) {} }
-    // what somebody is like follows from his name: who digs, who throws eggs, who sets traps, who cannot leave the Mutation Machine alone
-    who(n, r) { const R = M.rng(V.seedOf(n + '!')); R(); r.dig = R(); r.egg = R(); r.trap = R(); r.mix = R(); r.wish = ''; r.want = 5 + Math.floor(R() * 8); return r; }
-    // somebody new has a little to start with: he has played before
-    fresh(n) { const q = Math.random, r = this.who(n, { a: 40 + Math.floor(q() * 300), l: BOXES, h: null, p: q() < 0.45 ? { d: 0, s: 0 } : null, i: [], s: [] }), few = (k) => { while (k-- > 0) r.s.push({ k: any(['screw', 'screw', 'nut', 'nut', 'valve', 'sheet', 'coal0', 'coal1', 'bron0']), d: 0, s: 0 }); }; few((q() * 4) | 0); if (r.p && q() < 0.3 + r.dig * 0.4) r.i.push({ k: 'pick', d: 0, s: 0 }); return r; }
-    of(a) { let r = this.R.get(a.name); if (!r) { r = this.fresh(a.name); this.R.set(a.name, r); this.dirty = true; } return r; }
-    // everything of theirs counts in Exist, as if they were three more players (bank.js)
-    counted() { const L = this.app.bank.link; if (!L.ledger) return; const C = [{}, {}, {}], add = (e) => { const c = C[V.ITEMS[e.k].ore ? 2 : V.ITEMS[e.k].price ? 1 : 0], k = V.sortOf(e); c[k] = (c[k] || 0) + 1; }; for (const r of this.R.values()) { r.i.forEach(add); r.s.forEach(add); if (r.h) add(r.h); if (r.p) add({ k: 'pack', d: r.p.d, s: r.p.s }); } ['b', 'c', 'e'].forEach((id, i) => L.ledger(id, (c) => { for (const k in c) delete c[k]; Object.assign(c, C[i]); })); }
+    // what somebody is like is known: who digs, who throws eggs, who sets traps, who cannot leave the Mutation Machine alone. His things: the good ones and what
+    // he is saving up lie in his stash, a tool and some eggs he carries. What finds no room stays at home and is none of our business here
+    fresh(n) {
+      const Y = V.life, w = Y.who(n) || Y.WHO[V.seedOf(n) % Y.WHO.length], r = { n, w: w.i, a: Y.am(w.i), l: BOXES, h: null, p: { d: 0, s: 0 }, i: [], s: [], was: new Map(), dig: w.dig, egg: w.egg, trap: w.trap, mix: w.mix, rich: w.rich, stock: w.rich ? 0 : w.want, wish: '', want: 5 + Math.floor(w.taste * 8), mixT: 0 }, cut = {}, L = Y.things(w.i).sort((a, b) => b.fine - a.fine || b.home - a.home || b.v - a.v);
+      for (const q of L) { const e = { id: q.id, k: q.k, d: q.d, s: q.s, b: q.b, f: q.f, h: Y.past(q) }; if (plain(e) && (CARRY[e.k] || 0) > (cut[e.k] || 0)) { cut[e.k] = (cut[e.k] || 0) + 1; r.i.push(e); } else if (r.s.length < TOP - 4) r.s.push(e); else continue; r.was.set(e.id, [mark(e), e]); } r.l = Math.max(BOXES, r.s.length); r.mixT = this.t + (Math.random() * 3600) / this.often; return r;
+    }
+    // how many times an hour somebody like that goes to the Mutation Machine (life.js: he saves up eleven for it)
+    get often() { return V.LIFERATE.save / 11; }
+    of(a) { let r = this.R.get(a.name); if (!r) { r = this.fresh(a.name); this.R.set(a.name, r); } return r; }
+    // whatever has changed with him since the last look is written down for good: everything he has, and what he has no more
+    note(r, last) {
+      const Y = V.life, now = new Map(), w = '#' + r.n, put = (e) => { if (!e.id) e.id = nid(); now.set(e.id, e); }; r.i.forEach(put); r.s.forEach(put); if (r.h) put(r.h); for (const t of this.T.list.values()) if (t.who === w && t.rec_ && !t.dead) put(t.rec_);
+      for (const [id, e] of now) { const q = r.was.get(id), m = mark(e); if (q && q[0] === m && !(last && (!plain(e) || V.ITEMS[e.k].rare) && Y.owner(id) !== r.w)) continue; Y.move(e, r.w); r.was.set(id, [m, e]); } for (const [id, q] of r.was) if (!now.has(id)) { Y.move(q[1], -1); r.was.delete(id); } Y.purse(r.w, r.a);
+    }
+    notes() { for (const r of this.R.values()) this.note(r); this.dirty = false; }
+    // he leaves this room and goes his way with all he has
+    bye(a) { const r = this.R.get(a.name); if (r) { this.note(r, true); this.R.delete(a.name); } }
+    // whoever is not here any more, because the room, the mode or whoever runs it has changed
+    sweep() { const A = this.app.apes; for (const n of [...this.R.keys()]) if (!this.on || !(A.live.some((a) => a.name === n && a.bot && !a.far) || A.wait.some((a) => a.name === n))) this.bye({ name: n }); }
+    // somewhere else somebody waits for him, in a plaza: then he goes there as soon as nobody sees it
+    called(a) { const w = V.life.who(a.name); return !!w && !V.life.out(w.i); }
+    // does he keep something rare? One who collects often does, all the others nearly always want the Ambers for it
+    keeps(r, e) { return !plain(e) || (!!V.ITEMS[e.k].rare && ((e.id || 0) % 997) / 997 < (r.rich ? 0.15 : 0.015)); }
     held(r) { return r.h ? r.i.concat([r.h]) : r.i; }
     has(r, k) { return (r.h && r.h.k === k && plain(r.h)) || r.i.some((e) => e.k === k && plain(e)); }
     drop_(r, e) { if (r.h === e) { r.h = null; return true; } const i = r.i.indexOf(e); if (i >= 0) r.i.splice(i, 1); return i >= 0; }
@@ -5576,7 +5762,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     fit(a, sure) { const r = this.of(a), g = a.gear, same = (t, e, k) => (!t && !e) || (!!t && !!e && t.type === (k || e.k) && t.d === (e.d || 0) && t.size === (e.s || 0)); if (g ? same(g.h, r.h) && same(g.p, r.p, 'pack') : !r.h && !r.p) return; if ((!sure && this.watched(a)) || this.lying(a).length) return; this.hold(a, r.h, 1); this.wear(a, r.p, 1); this.sent(a); }
     meet(a) { if (this.on && !a.far) this.fit(a, true); }
     // somebody else has run him so far: what he has with him he keeps
-    adopt(a) { const g = a.gear; if (!this.on || a.dead || !a.bot || !g) return; const r = this.of(a); if (g.h) { if (r.h) (r.p && r.i.length < HOLDS ? r.i : r.s).push(r.h); r.h = { k: g.h.type, d: g.h.d, s: g.h.size }; } if (g.p) r.p = { d: g.p.d, s: g.p.size }; this.dirty = true; }
+    adopt(a) { const g = a.gear; if (!this.on || a.dead || !a.bot || !g) return; const r = this.of(a); if (g.h) { if (r.h) (r.p && r.i.length < HOLDS ? r.i : r.s).push(r.h); const same = (e) => e.k === g.h.type && (e.d || 0) === g.h.d && (e.s || 0) === g.h.size, e = r.i.concat(r.s).find(same); if (e) for (const L of [r.i, r.s]) if (L.includes(e)) L.splice(L.indexOf(e), 1); r.h = e || Object.assign(got(g.h.type, a.name), { d: g.h.d, s: g.h.size }); } if (g.p) r.p = { d: g.p.d, s: g.p.size }; this.dirty = true; }
 
     // a flashlight for the caves and for the hidden way: most of them have one. Everybody works that out for himself, so nobody has to be told
     dark(a) { const A = this.app, W = A.world, z = W.zone(a.head || a.p); if (z === 'caves') return true; const s = W.styleAt(a.p[0], a.p[2]); return !!s && (s.name === 'shaft' || (a.gy > 7 && a.p[0] > 96.5 && a.p[2] < 14)); }
@@ -5588,7 +5774,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
 
     // ---------- his things that lie about
     lying(a) { const w = '#' + a.name, L = []; for (const t of this.T.list.values()) if (t.who === w && !t.dead && !(t.type === 'trap' && t.arm > 0) && !t.lit) L.push(t); return L; }
-    put(a, e, p, q, o = {}) { const t = this.T.add(e.k, p, q, Object.assign({ d: e.d || 0, s: e.s || 0, who: '#' + a.name }, o)); t.agent = a; t.till = this.t + (o.stay || STAY); return t; }
+    put(a, e, p, q, o = {}) { const t = this.T.add(e.k, p, q, Object.assign({ d: e.d || 0, s: e.s || 0, who: '#' + a.name }, o)); t.agent = a; t.rec_ = o.mine || null; t.till = this.t + (o.stay || STAY); return t; }
     // dead: what he had in his hand and on his back falls where he falls, but it stays his, and he comes back for it
     fell(a) {
       const g = a.gear; if (a.far) { a.gear = null; return; } if (!this.on || !g) { a.gear = null; return; } const seen = !a.body.skip && this.watched(a); a.gear = null; a.rail = null; this.sent(a); if (!seen) return; this.log('fell');
@@ -5606,10 +5792,10 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
       if (!full) { const L = this.loot(a, r); if (L) add(5.5, 'fetch', L[0], L[1]); }
       const W = this.wish(r); if (W) add(W === 'pack' ? 5 : 3, 'buy', W);
       if (r.p && !full && this.has(r, 'pick') && crew('dig') < DIGGERS) add((tool ? 6 : 1.2 + 3.2 * r.dig) * (A.world.zone(a.p) === 'caves' ? 2.2 : 1), 'dig', 4 + ((Math.random() * 7) | 0));
-      if (r.p && r.mix > 0.25 && crew('mix') < MIXERS) { const k = this.ripe(r); if (k) add(4 + 4 * r.mix, 'mix', k); }
+      if (r.p && r.mix > 0.62 && this.t > r.mixT && crew('mix') < MIXERS) { const k = this.ripe(r); if (k) add(4 + 4 * r.mix, 'mix', k); }
       if (this.t > this.eggT && this.has(r, 'egg')) { const q = this.target(a, r); if (q) add(1 + 3 * r.egg + (a.mad === q ? 8 : 0), 'lob', q); }
       if (this.t > this.trapT && this.has(r, 'trap')) { const p = this.gap(a); if (p) add(1.5 + 2 * r.trap, 'snare', p); }
-      if (this.has(r, 'dyn') && r.p && A.world.zone(a.p) === 'caves') { const p = this.seam(a); if (p) add(5, 'blast', p); }
+      if (this.t > (this.boomT || 0) && this.has(r, 'dyn') && r.p && A.world.zone(a.p) === 'caves') { const p = this.seam(a); if (p) add(5, 'blast', p); }
       if (!opt.length) return null; add(4.2, null); let sum = 0; for (const o of opt) sum += o[0]; let z = Math.random() * sum; for (const [k, name, x] of opt) if ((z -= k) <= 0) return name ? this.act(a, name, ...x) : null; return null;
     }
     act(a, n, ...x) { const act = { k: 'errand', n, t: 8, pace: rnd(2.3, 3.6), dt: 0.014 }; act.g = this['_' + n](a, act, ...x); a.errand = act; this.log(n); return act; }
@@ -5632,7 +5818,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     // of which sort he has enough to mutate one
     ripe(r) { const n = {}; for (const e of r.i.concat(r.s)) if (plain(e)) n[e.k] = (n[e.k] || 0) + 1; let b = '', bs = 0; for (const k in n) if (n[k] > V.needOf(k) && !CARRY[k]) { const s = V.ITEMS[k].worth * rnd(0.5, 1.5); if (s > bs) { bs = s; b = k; } } return b; }
     // the sort he is saving up: the one he has most of
-    saving(r) { const n = {}; let b = r.wish, bs = b ? 2.5 : 1.5; for (const e of r.i.concat(r.s)) if (plain(e) && !V.ITEMS[e.k].price) n[e.k] = (n[e.k] || 0) + 1; for (const k in n) if (n[k] > bs + (k === r.wish ? -1 : 0)) { bs = n[k]; b = k; } return (r.wish = b); }
+    saving(r) { if (r.mix <= 0.62) return (r.wish = ''); const n = {}; let b = r.wish, bs = b ? 2.5 : 1.5; for (const e of r.i.concat(r.s)) if (plain(e) && !V.ITEMS[e.k].price) n[e.k] = (n[e.k] || 0) + 1; for (const k in n) if (n[k] > bs + (k === r.wish ? -1 : 0)) { bs = n[k]; b = k; } return (r.wish = b); }
 
     // ---------- the steps everything is made of
     sign(a, g, p) { a.gest = g; a.gt = 0; a.aim = p || null; }
@@ -5674,19 +5860,19 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     // something lies there: over to it, reach down, take it
     *_fetch(a, act, t, id) {
       act.thing = t; const L = this.app.bank.link.loot, ok = () => !t.dead && !t.by && !t.worn && t.who === null; if (!(yield* this.walk(a, act, t.p, { id: id >= 0 ? id : undefined, near: 0.64, ok, t: 32 }))) { this.shy.set(t.id, this.t + 90); return; }
-      const p = t.p; this.sign(a, 8, p); yield* this.wait(act, 0.36, () => this.look(a, p)); if (!ok() || !L.has(t.id) || (this.of(a).h && !this.of(a).p)) { this.shy.set(t.id, this.t + 90); return; } L.delete(t.id); this.T.remove(t, 3); this.log('took'); yield* this.keep(a, act, { k: t.type, d: t.d, s: t.size });
+      const p = t.p; this.sign(a, 8, p); yield* this.wait(act, 0.36, () => this.look(a, p)); if (!ok() || !L.has(t.id) || (this.of(a).h && !this.of(a).p)) { this.shy.set(t.id, this.t + 90); return; } L.delete(t.id); this.T.remove(t, 3); this.log('took'); yield* this.keep(a, act, Object.assign(got(t.type, a.name, t.id), { d: t.d, s: t.size }));
     }
     *_stow(a, act) { yield* this.away(a, act); }
     // his own things that lie about: what he broke out of the rock, and what he lost when he died
     *_collect(a, act) { for (let n = 0; n < 12; n++) { const L = this.lying(a).sort((p, q) => Math.hypot(p.L.x - a.p[0], p.L.z - a.p[2]) - Math.hypot(q.L.x - a.p[0], q.L.z - a.p[2])), t = L.find((q) => !(q.no_ > this.t)); if (!t) return; const p = t.p, id = this.place(p); if (id === null || !(yield* this.walk(a, act, p, { id: id >= 0 ? id : undefined, near: 0.66, ok: () => !t.dead, t: 45 }))) { t.no_ = this.t + 20; if (id === null && !t.show_) t.till = Math.min(t.till, this.t + 6); continue; } if (!(yield* this.lift(a, act, t))) return; } }
     *lift(a, act, t) {
-      const r = this.of(a), p = t.p; if (!t.show_ && r.i.length >= HOLDS) return false; this.sign(a, 8, p); yield* this.wait(act, 0.27, () => this.look(a, p)); if (t.dead) return true; const e = { k: t.type, d: t.d, s: t.size }; this.T.remove(t, 3); this.dirty = true;
+      const r = this.of(a), p = t.p; if (!t.show_ && r.i.length >= HOLDS) return false; this.sign(a, 8, p); yield* this.wait(act, 0.27, () => this.look(a, p)); if (t.dead) return true; const e = t.rec_ || Object.assign(got(t.type, a.name, t.id), { d: t.d, s: t.size }); this.T.remove(t, 3); this.dirty = true;
       if (t.show_) { this.log('back'); if (e.k === 'pack') { this.sign(a, 14); yield* this.wait(act, 0.3); this.wear(a, r.p); this.app.at('fabric', this.back(a), 0.6, 0.9); } else if (r.h) { this.hold(a, r.h); this.app.at('pickup', p, 0.5, 1); } this.sign(a, 0); return true; }
       if (r.p) { r.i.push(e); this.fly(e, p, this.back(a), 0.24); this.app.at('stash', this.back(a), 0.45, rnd(0.97, 1.06)); this.log('ore'); if (V.ITEMS[e.k].rare) { yield* this.wait(act, 0.2); a.jump(); a.chat('crazy', 0.9); } } else if (!r.h) { r.h = e; this.hold(a, e); } yield* this.wait(act, 0.1); this.sign(a, 0); return true;
     }
     // to the machines with it: what is worth keeping into the stash, the rest into the recycler
     *_shop(a, act) {
-      const A = this.app, r = this.of(a), V5 = (e) => V.valueOf(e, 50), cut = {}; this.saving(r); r.want = 5 + ((Math.random() * 9) | 0); const keep = [], sell = []; for (const e of this.held(r)) { if (r.p && plain(e) && (CARRY[e.k] || 0) > (cut[e.k] || 0)) { cut[e.k] = (cut[e.k] || 0) + 1; continue; } (!plain(e) || V.ITEMS[e.k].rare || e.k === r.wish ? keep : sell).push(e); } keep.sort((p, q) => V5(q) - V5(p));
+      const A = this.app, r = this.of(a), V5 = (e) => V.valueOf(e, 50), cut = {}; this.saving(r); r.want = 5 + ((Math.random() * 9) | 0); const keep = [], sell = []; for (const e of this.held(r)) { if (r.p && plain(e) && (CARRY[e.k] || 0) > (cut[e.k] || 0)) { cut[e.k] = (cut[e.k] || 0) + 1; continue; } (this.keeps(r, e) || (e.k === r.wish && !V.ITEMS[e.k].rare) || (plain(e) && !V.ITEMS[e.k].rare && r.s.length + keep.length < r.stock) ? keep : sell).push(e); } keep.sort((p, q) => V5(q) - V5(p));
       if (keep.length) { const m = this.set(a, A.stash.L); if (yield* this.queue(a, act, m, 0.46, 1.02)) { const into = m.P(0.60, 0.74, 0.40), odd = [];
         yield* this.feed(a, act, keep, into, (e) => { if (r.s.length >= r.l) { const c = V.SLOTCOST(r.l + 1); if (r.l < TOP && r.a > c + 160) { r.a -= c; r.l++; this.log('box'); } else { const w = r.s.slice().sort((p, q) => V5(p) - V5(q))[0]; if (V5(w) >= V5(e)) { odd.push(e); return; } r.s.splice(r.s.indexOf(w), 1); this.drop_(r, e); r.s.push(e); r.i.push(w); odd.push(w); A.at('slot', m.mid, 0.5, 1); return; } } this.drop_(r, e); r.s.push(e); this.log('stashed'); A.at('slot', m.mid, 0.5, 1); }); sell.push(...odd); } act.using = false; }
       if (!sell.length) return; const m = this.set(a, A.shop.R); if (!(yield* this.queue(a, act, m, 0, 1.14))) return; let sum = 0;
@@ -5695,7 +5881,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     // at the depositor: press the button, take it out of the tray
     *_buy(a, act, k) {
       const A = this.app, r = this.of(a), S = A.shop, D = S.Dm, m = this.set(a, D.L), i = SELL.indexOf(k), P = V.ITEMS[k].price, key = D.keys[i]; if (r.h && r.h.k !== 'pick') return; if (!(yield* this.queue(a, act, m, key.c[0], 1.26))) return; if (r.h) yield* this.away(a, act);
-      for (let n = k === 'egg' ? 1 + ((Math.random() * 3) | 0) : 1; n > 0; n--) { if (r.a < P || r.h) break; const at = m.P(...key.c); this.sign(a, 12, at); yield* this.wait(act, 0.34, () => this.look(a, at)); r.a -= P; this.dirty = true; r.h = { k, d: 0, s: 0 }; this.log('bought'); A.at('key', m.mid, 0.7, 1.05); A.at('buy', m.mid, 0.55, 1); yield* this.wait(act, 0.30); m.flapV = -9; this.T.tell('$', D.L.indexOf(m), 1); A.at('duct', m.tray, 0.45, 1.15); const e = r.h; if (!e) return; const tray = M.add(m.tray, [0, 0.05, 0]); this.fly(e, m.P(0, 0.34, 0.36), tray, 0.2, 0.42); this.sign(a, 8, tray); yield* this.wait(act, 0.52, () => this.look(a, tray)); if (r.h !== e) return; yield* this.keep(a, act, e); } act.using = false;
+      for (let n = k === 'egg' ? 1 + ((Math.random() * 3) | 0) : 1; n > 0; n--) { if (r.a < P || r.h) break; const at = m.P(...key.c); this.sign(a, 12, at); yield* this.wait(act, 0.34, () => this.look(a, at)); r.a -= P; this.dirty = true; r.h = got(k, a.name); this.log('bought'); A.at('key', m.mid, 0.7, 1.05); A.at('buy', m.mid, 0.55, 1); yield* this.wait(act, 0.30); m.flapV = -9; this.T.tell('$', D.L.indexOf(m), 1); A.at('duct', m.tray, 0.45, 1.15); const e = r.h; if (!e) return; const tray = M.add(m.tray, [0, 0.05, 0]); this.fly(e, m.P(0, 0.34, 0.36), tray, 0.2, 0.42); this.sign(a, 8, tray); yield* this.wait(act, 0.52, () => this.look(a, tray)); if (r.h !== e) return; yield* this.keep(a, act, e); } act.using = false;
     }
 
     // ---------- in the caves. The ore nearest to him that nobody else is at
@@ -5712,12 +5898,12 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     // the same as a blow of yours (mine.js)
     blow(a, s, p) { const A = this.app, q = M.add(p, [rnd(-0.03, 0.03), rnd(-0.03, 0.03), rnd(-0.03, 0.03)]); s.jolt = 1; A.at('mine', q, rnd(0.6, 0.85), rnd(0.94, 1.08)); A.mine.chips(s, q, 4); this.T.tell('h', s.i, ...q.map((v) => Math.round(v * 1000))); A.mine.knock(s, { id: '#' + a.name, bot: a }); }
     // it broke open under his pickaxe, or his dynamite: what was in it is his
-    ore(a, s, kind, big) { const L = this.app.bank.link; if (!L.crack) return; L.crack(kind, big ? 1 : 0).forEach(([id, k], i) => { L.loot.delete(id); if (!V.ITEMS[k]) return; this.put(a, { k, d: 0, s: 0 }, M.addScaled(s.p, s.n, 0.12 + 0.03 * i), null, { id, v: M.add(M.scale(s.n, rnd(0.6, 1.1)), [rnd(-0.5, 0.5), rnd(0.5, 1.2), rnd(-0.5, 0.5)]) }); if (V.ITEMS[k].rare) this.app.at('orebreak', s.p, 0.8, 1.15); }); }
+    ore(a, s, kind, big) { const L = this.app.bank.link; if (!L.crack) return; L.crack(kind, big ? 1 : 0).forEach(([id, k], i) => { L.loot.delete(id); if (!V.ITEMS[k]) return; this.put(a, { k, d: 0, s: 0 }, M.addScaled(s.p, s.n, 0.12 + 0.03 * i), null, { id, mine: got(k, a.name, id), v: M.add(M.scale(s.n, rnd(0.6, 1.1)), [rnd(-0.5, 0.5), rnd(0.5, 1.2), rnd(-0.5, 0.5)]) }); if (V.ITEMS[k].rare) this.app.at('orebreak', s.p, 0.8, 1.15); }); }
     // a place with a lot of ore round it and nobody near, for a stick of dynamite
     alone(p, a, far) { const A = this.app; return !A.apes.humans().some((h) => Math.hypot(h.p[0] - p[0], h.p[2] - p[2]) < far + 4) && !A.apes.live.some((b) => b !== a && Math.hypot(b.p[0] - p[0], b.p[2] - p[2]) < far); }
     seam(a) { const S = this.app.mine.spots; let b = null, bn = 3; for (const s of S) { if (s.kind < 0 || !s.at_ || Math.hypot(s.p[0] - a.p[0], s.p[2] - a.p[2]) > 14) continue; let n = 0; for (const q of S) if (q.kind >= 0 && M.dist(q.p, s.p) < 2.6) n++; if (n > bn && this.alone(s.at_, a, 7)) { bn = n; b = s.at_; } } return b; }
     *_blast(a, act, p) {
-      if (!(yield* this.walk(a, act, p, { near: 0.6, t: 40 })) || !(yield* this.out(a, act, 'dyn'))) return; yield* this.wait(act, 0.4); if (!this.alone(p, a, 7)) { yield* this.away(a, act); return; } const A = this.app, r = this.of(a), f = [p[0] - Math.sin(a.yaw) * 0.3, A.world.floorY(p[0], p[2]) + 0.09, p[2] - Math.cos(a.yaw) * 0.3]; this.sign(a, 8, f); a.chat('wait', 0.8); yield* this.wait(act, 0.4, () => this.look(a, f)); if (!r.h || r.h.k !== 'dyn') return; r.h = null; this.dirty = true; this.hold(a, null); this.log('boom');
+      if (!(yield* this.walk(a, act, p, { near: 0.6, t: 40 })) || !(yield* this.out(a, act, 'dyn'))) return; yield* this.wait(act, 0.4); if (!this.alone(p, a, 7)) { yield* this.away(a, act); return; } const A = this.app, r = this.of(a), f = [p[0] - Math.sin(a.yaw) * 0.3, A.world.floorY(p[0], p[2]) + 0.09, p[2] - Math.cos(a.yaw) * 0.3]; this.sign(a, 8, f); a.chat('wait', 0.8); yield* this.wait(act, 0.4, () => this.look(a, f)); if (!r.h || r.h.k !== 'dyn') return; r.h = null; this.dirty = true; this.hold(a, null); this.log('boom'); this.boomT = this.t + rnd(80, 220);
       const t = this.put(a, { k: 'dyn', d: 0, s: 0 }, f, M.qmul(M.qyaw(a.yaw), M.qaxis([0, 0, 1], 1.5)), { ver: 1 }); A.harm.burn(t, 4); this.T.tell('l', t.id, 400); this.sign(a, 0); // from here on he runs for it like everybody who sees it (harm.js, fuse), and afterwards he finds what is his
     }
 
@@ -5727,13 +5913,13 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     hit(a, by) { if (!a || a.far || a.dead || !by || by === a) return; a.mad = by; a.madT = this.t + 25; this.eggT = Math.min(this.eggT, this.t + 1); if (a.act && a.act.k !== 'errand' && this.on && this.has(this.of(a), 'egg')) a.act.t = Math.min(a.act.t, 1.2); }
     *_lob(a, act, q) {
       const A = this.app, r = this.of(a), P = () => q.head; a.path = a.goal = null; if (!(yield* this.out(a, act, 'egg'))) return; const face = () => { this.look(a, P()); return Math.abs(M.angWrap(Math.atan2(-(P()[0] - a.p[0]), -(P()[2] - a.p[2])) - a.yaw)); }; let t = 0; while (face() > 0.65) { if ((t += act.dt) > 1.4) return; yield; } const on = () => !q.dead && P() && M.dist(P(), a.head) < 9 && A.world.sees(a.head, P()); if (!on()) return;
-      this.sign(a, 10); a.sw = 0; this.tell('k', a.id); yield* this.wait(act, 0.40, face); if (!on() || !r.h || r.h.k !== 'egg') return; const from = this.hand(a), to = M.add(P(), [rnd(-0.12, 0.12), rnd(-0.22, 0.06), rnd(-0.12, 0.12)]), d = M.sub(to, from), T = M.clamp(M.len(d) / 7.5, 0.3, 1.1), t2 = this.put(a, r.h, from, null, { v: [d[0] / T, d[1] / T + 4.9 * T, d[2] / T], stay: 20 }); t2.thrower = a; t2.flew = 0.05; r.h = null; this.dirty = true; this.hold(a, null); this.log('egg'); this.eggT = this.t + rnd(6, 16); if (q === a.mad) a.mad = null; A.at('whoosh', from, 0.3, 1.25); yield* this.wait(act, 0.7, face); if (Math.random() < 0.4) a.jump();
+      this.sign(a, 10); a.sw = 0; this.tell('k', a.id); yield* this.wait(act, 0.40, face); if (!on() || !r.h || r.h.k !== 'egg') return; const from = this.hand(a), to = M.add(P(), [rnd(-0.12, 0.12), rnd(-0.22, 0.06), rnd(-0.12, 0.12)]), d = M.sub(to, from), T = M.clamp(M.len(d) / 7.5, 0.3, 1.1), t2 = this.put(a, r.h, from, null, { v: [d[0] / T, d[1] / T + 4.9 * T, d[2] / T], stay: 20 }); t2.thrower = a; t2.flew = 0.05; r.h = null; this.dirty = true; this.hold(a, null); this.log('egg'); this.eggT = this.t + rnd(16, 45); if (q === a.mad) a.mad = null; A.at('whoosh', from, 0.3, 1.25); yield* this.wait(act, 0.7, face); if (Math.random() < 0.4) a.jump();
     }
     // a wide bit of corridor with nobody about, for a trap
     gap(a) { const A = this.app, W = A.world, H = A.apes.humans(), L = [...this.T.list.values()].filter((t) => t.type === 'trap' && t.free); if (L.filter((t) => t.agent).length >= TRAPS || W.hidden(a.head)) return null; for (let i = 0; i < 14; i++) { const x = a.p[0] + rnd(-9, 9), z = a.p[2] + rnd(-9, 9), c = W.at(x, z); if (!W.nav[c] || W.nav[c] < 2 || W.navA[c] < 2) continue; const p = [Math.floor(x) + 0.5, 0, Math.floor(z) + 0.5]; if (W.floorY(p[0], p[2]) > 0.05 || W.zone([p[0], 0.5, p[2]]) === 'vent' || H.some((h) => Math.hypot(h.p[0] - p[0], h.p[2] - p[2]) < 13) || L.some((t) => Math.hypot(t.L.x - p[0], t.L.z - p[2]) < 9) || !W.walkClear(a.p[0], a.p[2], p[0], p[2], W.navA)) continue; return p; } return null; }
     *_snare(a, act, p) {
-      if (!(yield* this.walk(a, act, p, { near: 0.6, t: 15 })) || !(yield* this.out(a, act, 'trap'))) return; const A = this.app, r = this.of(a), at = [a.p[0] - Math.sin(a.yaw) * 0.45, 0, a.p[2] - Math.cos(a.yaw) * 0.45], y = A.world.floorY(at[0], at[2]); if (!A.world.nav[A.world.at(at[0], at[2])]) return; at[1] = y + 0.03; this.sign(a, 8, at); yield* this.wait(act, 0.5, () => this.look(a, at)); if (!r.h || r.h.k !== 'trap') return; r.h = null; this.dirty = true; this.hold(a, null); this.log('trap'); this.trapT = this.t + rnd(25, 60);
-      this.put(a, { k: 'trap', d: 0, s: 0 }, [at[0], y + 0.045, at[2]], M.qyaw(a.yaw), { ver: 1, stay: 170 }); A.at('metal', at, 0.5, 1.3); yield* this.wait(act, 0.5); this.sign(a, 0);
+      if (!(yield* this.walk(a, act, p, { near: 0.6, t: 15 })) || !(yield* this.out(a, act, 'trap'))) return; const A = this.app, r = this.of(a), at = [a.p[0] - Math.sin(a.yaw) * 0.45, 0, a.p[2] - Math.cos(a.yaw) * 0.45], y = A.world.floorY(at[0], at[2]); if (!A.world.nav[A.world.at(at[0], at[2])]) return; at[1] = y + 0.03; this.sign(a, 8, at); yield* this.wait(act, 0.5, () => this.look(a, at)); if (!r.h || r.h.k !== 'trap') return; const e = r.h; r.h = null; this.dirty = true; this.hold(a, null); this.log('trap'); this.trapT = this.t + rnd(90, 240);
+      this.put(a, { k: 'trap', d: 0, s: 0 }, [at[0], y + 0.045, at[2]], M.qyaw(a.yaw), { ver: 1, stay: 170, mine: e }); A.at('metal', at, 0.5, 1.3); yield* this.wait(act, 0.5); this.sign(a, 0);
     }
 
     // ---------- to the Mutation Machine: over the roof beam of the loading dock, through the vent and over the shaft, like everybody who wants to get in there
@@ -5744,7 +5930,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
       const U = A.mutator, m = U.L[0], stand = m.P(0.42, 0, 1.52), slot = m.P(0, 0.80, 0.72); act.m = m; let t = 0; const taken = () => U.busy || !!A.bank.base || A.apes.humans().some((h) => M.dist(h.p, m.at) < 3.1) || A.apes.live.some((b) => b !== a && b.act && b.act.m === m && b.act.using); a.rail.L.push([111.6, 0, 16.2, 0]); while (a.rail.L.length || taken()) { if (!a.rail.L.length) this.look(a, m.mid); if ((t += act.dt) > 45) break; yield; }
       if (t <= 45) { act.using = true; a.rail.L.push([...stand, 0]); while (a.rail.L.length) yield; this.look(a, m.mid); const L = mine().slice(0, need), base = L[0], put = []; yield* this.feed(a, act, L, slot, (e) => { put.push(e); A.at('feed', m.mid, 0.7, 1); this.tell('m', 0); m.gulp = U.t; }, true);
         if (put.length === need) { const go = m.P(...U.go.c); this.sign(a, 12, go); yield* this.wait(act, 0.4, () => this.look(a, go)); A.at('key', go, 0.8, 0.9); for (const e of put) if (e !== base) this.drop_(r, e); const I = V.MIXCODE.indexOf(k); U.whirr(m, { k, d: base.d, s: base.s }); this.T.tell('%', 0, 1, I, base.d, base.s); this.sign(a, 0); this.dirty = true; yield* this.wait(act, RUN, () => this.look(a, m.mid));
-          const z = Math.random(), c = z < 0.45, fresh = c ? !base.d : !base.s; if (fresh) { if (c) base.d = 1 + Math.floor(Math.random() * 2147483646); else base.s = z < 0.80 ? 30 + Math.floor(Math.random() * 26) : 180 + Math.floor(Math.random() * 51); } U.done(m, base, fresh); this.T.tell('%', 0, 2, I, base.d, base.s, fresh ? 1 : 0); this.log('mixed'); yield* this.wait(act, 1.2, () => this.look(a, m.mid)); const tray = m.P(0, 0.62, 0.74); this.sign(a, 12, tray); yield* this.wait(act, 0.4, () => this.look(a, tray)); this.drop_(r, base); yield* this.keep(a, act, base); } act.using = false; }
+          const z = Math.random(), c = z < 0.45, fresh = c ? !base.d : !base.s; if (fresh) { if (c) base.d = 1 + Math.floor(Math.random() * 2147483646); else base.s = z < 0.80 ? 30 + Math.floor(Math.random() * 26) : 180 + Math.floor(Math.random() * 51); } r.mixT = this.t + (rnd(0.5, 1.5) * 3600) / this.often; U.done(m, base, fresh); this.T.tell('%', 0, 2, I, base.d, base.s, fresh ? 1 : 0); this.log('mixed'); yield* this.wait(act, 1.2, () => this.look(a, m.mid)); const tray = m.P(0, 0.62, 0.74); this.sign(a, 12, tray); yield* this.wait(act, 0.4, () => this.look(a, tray)); this.drop_(r, base); yield* this.keep(a, act, base); } act.using = false; }
       act.m = null; yield* this._leave(a, act);
     }
     // out by the door. It opens from in here only, and then it stands open for a while, for anybody
@@ -5760,12 +5946,12 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
 
     // ---------- every frame
     update(dt) {
-      this.t += dt; for (const f of this.flies) f.t += dt; if (this.flies.length) this.flies = this.flies.filter((f) => f.t < f.T + f.stay); for (const q of this.pops) q.t += dt; if (this.pops.length) this.pops = this.pops.filter((q) => q.t < 2.2 || ((q.tex && this.app.gfx.drop && this.app.gfx.drop(q.tex)), false)); if (!this.on) return;
+      this.t += dt; for (const f of this.flies) f.t += dt; if (this.flies.length) this.flies = this.flies.filter((f) => f.t < f.T + f.stay); for (const q of this.pops) q.t += dt; if (this.pops.length) this.pops = this.pops.filter((q) => q.t < 2.2 || ((q.tex && this.app.gfx.drop && this.app.gfx.drop(q.tex)), false)); if (this.R.size && (this.sweepT = (this.sweepT || 0) - dt) <= 0) { this.sweepT = 3; this.sweep(); } if (!this.on) return;
       const L = this.app.apes.live; if (L.length) { this.turn = (this.turn + 1) % L.length; const a = L[this.turn]; if (a.bot && !a.far && !(a.act && a.act.k === 'errand')) this.fit(a); }
-      if ((this.oldT = (this.oldT || 0) - dt) <= 0) { this.oldT = 1; for (const t of this.T.all) { if (!t.who || t.who[0] !== '#' || t.dead) continue; if (t.type === 'trap' && t.sprung && !t.used_) { t.used_ = 1; t.till = Math.min(t.till, this.t + 14); } if (t.lit || !(t.till < this.t || t.till === undefined)) continue; if (!t.sprung && !t.show_ && t.agent && V.ITEMS[t.type]) { const r = this.R.get(t.who.slice(1)); if (r && r.p && r.i.length < HOLDS) { r.i.push({ k: t.type, d: t.d, s: t.size }); this.dirty = true; } } this.T.remove(t, 0); } if (this.shy.size > 300) for (const [k, v] of this.shy) if (v < this.t) this.shy.delete(k); }
-      if (this.dirty) { this.saveT -= dt; this.sumT -= dt; if (this.sumT <= 0) { this.sumT = 7; this.counted(); if (this.saveT <= 0) { this.saveT = 14; this.save(); this.dirty = false; } } }
+      if ((this.oldT = (this.oldT || 0) - dt) <= 0) { this.oldT = 1; for (const t of this.T.all) { if (!t.who || t.who[0] !== '#' || t.dead) continue; if (t.type === 'trap' && t.sprung && !t.used_) { t.used_ = 1; t.till = Math.min(t.till, this.t + 14); } if (t.lit || !(t.till < this.t || t.till === undefined)) continue; if (!t.sprung && !t.show_ && t.agent && V.ITEMS[t.type]) { const r = this.R.get(t.who.slice(1)); if (r && r.p && r.i.length < HOLDS) { r.i.push(t.rec_ || Object.assign(got(t.type, r.n, t.id), { d: t.d, s: t.size })); this.dirty = true; } } this.T.remove(t, 0); } if (this.shy.size > 300) for (const [k, v] of this.shy) if (v < this.t) this.shy.delete(k); }
+      if (this.dirty && (this.noteT -= dt) <= 0) { this.noteT = 4; this.notes(); }
     }
-    clear() { this.flies = []; this.pops = []; if (this.dirty) { this.save(); this.dirty = false; } }
+    clear() { this.flies = []; this.pops = []; for (const n of [...this.R.keys()]) this.bye({ name: n }); }
 
     // ---------- said by whoever runs the room
     world() { if (this.app.net && this.app.net.guest) return; for (const a of this.app.apes.live) if (a.gear && !a.far) this.sent(a); }
@@ -6171,7 +6357,6 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   'use strict';
   const M = V.m, UP = [0, 1, 0], P = V.PART, rnd = (a, b) => a + Math.random() * (b - a), pick = (a) => a[(Math.random() * a.length) | 0];
   const KEEP = 300, MAXDEAD = 12, FULL = 20, ROUND = (app) => app.round && app.round.on; // seconds a body stays, bodies at once, apes in a room
-  const NAMES = ['MOSS', 'BISCUIT', 'TANGO', 'PICKLE', 'VINE', 'NUGGET', 'BRUNO', 'PEPPER', 'SOCKS', 'TURBO', 'WOBBLE', 'GUMBO', 'RASCAL', 'MANGO', 'COCONUT', 'FIG', 'TATER', 'BEANS', 'NOODLE', 'SPROUT', 'WAFFLE', 'DUSTY', 'CLOVER', 'ACORN', 'ROOK', 'TOAST', 'MUFFIN', 'ZIGGY', 'PEBBLE', 'KIWI', 'BANJO', 'OOK', 'CHIP', 'HAZEL', 'JUNO', 'TWIG', 'BRICK', 'OTTO', 'PIP', 'GROVE'];
   // colour codes: three digits, how much red, green and blue
   const COATS = [[3, 2, 1], [2, 1, 1], [5, 3, 2], [1, 1, 1], [7, 6, 5], [4, 3, 3], [6, 4, 1], [8, 8, 8], [7, 1, 1], [1, 3, 7], [8, 4, 1], [4, 1, 6], [8, 7, 1], [1, 5, 5], [7, 2, 4], [2, 5, 2], [0, 0, 0], [6, 6, 7], [3, 4, 1], [2, 2, 4]];
   const fur = (V.furOf = (c) => c.map((v) => 0.07 + (v / 9) * 0.86));
@@ -6438,7 +6623,9 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     apart() { let best = null, bs = -1; for (let i = 0; i < 14; i++) { const p = this.spot(null, null, true); if (!p) continue; let d = 30; for (const a of this.live) d = Math.min(d, Math.hypot(a.p[0] - p[0], a.p[2] - p[2])); if (d > bs) { bs = d; best = p; } } return best || this.spot('lobby'); }
     add(at, o) { const a = new Ape(this.app, at, o); this.live.push(a); return a; }
     // someone to fill an empty place
-    bot(at, who) { const used = new Set(this.live.concat(this.wait).map((a) => a.name)), free = NAMES.filter((n) => !used.has(n)), o = who || { name: pick(free.length ? free : NAMES), code: pick(COATS).map((v) => M.clamp(v + ((Math.random() * 3) | 0) - 1, 0, 9)), s: rnd(0.62, 0.74) }; const a = this.add(at, { name: o.name, code: o.code, s: o.s }); a.bot = true; this.app.tell('bot', a); if (this.app.folk) this.app.folk.meet(a); return a; }
+    // one of the people of life.js who is in the facility now and not in this room yet, best somebody who has just come: he stays longest
+    someone() { const Y = V.life, used = new Set(this.live.concat(this.wait).map((a) => a.name)), ok = (i) => !used.has(Y.WHO[i].name), L = Y.free().filter(ok), A = L.length ? L.slice(0, 45) : Y.WHO.map((w) => w.i).filter(ok), w = Y.WHO[pick(A)]; return { name: w.name, code: w.code.slice(), s: w.s }; }
+    bot(at, who) { const o = who || this.someone(); const a = this.add(at, { name: o.name, code: o.code, s: o.s }); a.bot = true; this.app.tell('bot', a); if (this.app.folk) this.app.folk.meet(a); return a; }
     // a body lying about from before: some pieces already missing
     corpse(at, tears = [], o = {}) { const a = this.add(at, o); a.body.alive = false; a.dead = true; a.state = 'dead'; this.live.pop(); this.dead.push(a); const b = a.body; b.onCrack = b.onRip = b.onPop = b.onOrgan = null; b.limp(0); b.sync(0); const c = b.L[P.CHEST]; c.kick(rnd(-1, 1), 0, rnd(-1, 1), rnd(-3, 3), rnd(-2, 2), rnd(-3, 3)); for (const t of tears) { b.rip(t); const l = b.side(t, 1); if (t !== 0) l.kick(rnd(-1.6, 1.6), 1, rnd(-1.6, 1.6)); } if (b.chain) { b.chain.s = b.chain.max; b.chain.done = true; b.side(0, 1).kick(rnd(-1.5, 1.5), 1.6, rnd(-1.5, 1.5)); } a.age = o.age || 0; a.hook(); return a; }
     begin() {
@@ -6456,7 +6643,8 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
         const o = this.dead.filter((a) => a.age <= KEEP - 2.2 && !app.ph.grips.some((g) => g.b.owner === a.body)).sort((x, y) => y.age - x.age)[0]; if (o) { o.age = KEEP - 2.2; if (mine) app.tell('fade', o); } } for (const a of old) a.gone(); if (old.length) this.dead = this.dead.filter((a) => a.age <= KEEP);
       if (!mine || this.next > 100 || ROUND(app)) return; if (app.mode === 'plaza') { this.waves(dt); return; } for (const w of this.wait) w.t -= dt; const want = this.want(), have = this.live.filter((a) => a.bot).length;
       if (have + this.wait.length > want) { if (this.wait.length) this.wait.pop(); else { const hs = this.humans(), o = this.live.filter((a) => a.bot && a.state === 'calm').map((a) => [Math.min(...hs.map((h) => M.dist(h.p, a.p)), 99), a]).sort((x, y) => y[0] - x[0])[0]; if (o) { app.tell('left', o[1]); this.drop(o[1]); } } }
-      else if (have + this.wait.length < want) { const p = have < want - 1 ? this.apart() : this.spot('lobby'); if (p) this.bot(p); } const w = this.wait.find((q) => q.t <= 0); if (w && have < want) { this.wait = this.wait.filter((q) => q !== w); const p = this.spot(Math.random() < 0.75 ? 'lobby' : 'safe room'); if (p) this.bot(p, w); }
+      else if (have + this.wait.length < want) { const p = have < want - 1 ? this.apart() : this.spot('lobby'); if (p) this.bot(p); } const w = this.wait.find((q) => q.t <= 0); if (w && app.folk.on && app.folk.called(w)) { app.folk.bye(w); this.wait = this.wait.filter((q) => q !== w); } else if (w && have < want) { this.wait = this.wait.filter((q) => q !== w); const p = this.spot(Math.random() < 0.75 ? 'lobby' : 'safe room'); if (p) this.bot(p, w); }
+      this.goT = (this.goT || 0) - dt; if (this.goT <= 0) { this.goT = 2.5; const F = app.folk, o = F.on && this.live.find((a) => a.bot && !a.far && a.state === 'calm' && F.called(a) && !F.watched(a) && !F.lying(a).length && !a.rail && !(a.act && a.act.using)); if (o) { F.bye(o); app.tell('left', o); this.drop(o); } }
       this.waves(dt);
     }
     // a raised hand gets a wave back
@@ -7289,6 +7477,24 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   V.Prowl = Prowl;
 })(globalThis.V || (globalThis.V = {}));
 
+// ===== drop.js =====
+// The day of Update 1: Friday, December 25, 3 PM in New York. Until then the big screen in the lobby counts down to it (watch.js). What is in it stays a secret
+(function (V) {
+  'use strict';
+  const HUE = '#ffb63c';
+  V.DROP = Date.UTC(2026, 11, 25, 20);
+  // how long still, in milliseconds. Zero and below: it is out. V.LATE: how far the clock of this headset is behind the website's (main.js, newer)
+  V.toDrop = () => V.DROP - Date.now() - (V.LATE || 0);
+  // the picture for this second, 960 x 540
+  V.dropScreen = (x, w, h, ms) => {
+    const U = V.UI, s = Math.max(0, Math.ceil(ms / 1000)), L = [[Math.floor(s / 86400), 'DAYS'], [Math.floor(s / 3600) % 24, 'HOURS'], [Math.floor(s / 60) % 60, 'MINUTES'], [s % 60, 'SECONDS']].slice(s < 60 ? 3 : s < 3600 ? 2 : s < 86400 ? 1 : 0), one = L.length === 1; U.pane(x, w, h, HUE, 0.22); x.globalAlpha = 0.07; U.icon(x, 'claw', w / 2, 300, 520, '#ffe9bf'); x.globalAlpha = 1;
+    if (ms <= 0) { U.title(x, 'UPDATE 1', w / 2, 232, 176, HUE, 'center', w - 90); U.title(x, 'IS OUT', w / 2, 352, 112, '#fff1cf', 'center', w - 90); U.text(x, 'Close the page and open it again to get it', w / 2, 448, 38, 'rgba(255,241,212,.92)', 'center', w - 90, 800); U.finish(x, w, h, HUE); return; }
+    U.title(x, 'UPDATE 1', w / 2, 140, 124, HUE, 'center', w - 90); const n = L.length, bw = one ? 420 : 206, gap = 14, x0 = (w - n * bw - (n - 1) * gap) / 2, y = 176, bh = 236;
+    L.forEach(([v, t], i) => { const a = x0 + i * (bw + gap), m = a + bw / 2; x.fillStyle = 'rgba(6,10,10,.62)'; U.rr(x, a, y, bw, bh, 18); x.fill(); x.lineWidth = 3; x.strokeStyle = U.rgba(HUE, 0.55); U.rr(x, a + 1.5, y + 1.5, bw - 3, bh - 3, 17); x.stroke(); U.title(x, one || i === 0 ? String(v) : String(v).padStart(2, '0'), m, y + 158, one ? 176 : 148, '#fff4da', 'center', bw - 22); U.text(x, v === 1 ? t.replace(/S$/, '') : t, m, y + 209, 29, 'rgba(255,226,170,.92)', 'center', bw - 20, 900); });
+    U.text(x, 'Friday, December 25, 3 PM EST', w / 2, 474, 40, 'rgba(255,241,212,.94)', 'center', w - 100, 800); U.finish(x, w, h, HUE);
+  };
+})(globalThis.V || (globalThis.V = {}));
+
 // ===== watch.js =====
 // The screen in the lobby. While a round is on it shows it: a camera under some ceiling out there that follows the monster, or somebody who hides,
 // and cuts to whoever is being caught. So whoever is out can see how it goes on.
@@ -7301,6 +7507,8 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
       const G = app.gfx, mk = (w, h) => { const c = V.canvas(w, h); return { c, x: c.getContext('2d'), tex: G.texture(c, { clamp: true }) }; }; this.over = mk(960, 540); this.idle = mk(960, 540); const n = V.canvas(240, 135), x = n.getContext('2d'), d = x.createImageData(240, 135); for (let i = 0; i < d.data.length; i += 4) { const v = 40 + Math.random() * 180 * (((i / 960) | 0) % 9 < 7 ? 1 : 0.5); d.data[i] = v * 0.9; d.data[i + 1] = v; d.data[i + 2] = v * 0.95; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); this.snow = G.texture(n, { clamp: true }); this.rest();
     }
     // nothing on: a dark screen that says what it is for
+    // the countdown to Update 1 (drop.js), one picture a second, and only while somebody can see it
+    count() { const ms = V.toDrop(), s = Math.max(0, Math.ceil(ms / 1000)); if (s === this.sec) return; this.sec = s; V.dropScreen(this.idle.x, 960, 540, ms); this.app.gfx.update(this.idle.tex, this.idle.c); }
     rest() { const { x } = this.idle, w = 960, h = 540; U.pane(x, w, h, '#7fc4b4', 0.13); x.globalAlpha = 0.10; U.icon(x, 'claw', w / 2, 236, 400, '#d8f4ea'); x.globalAlpha = 1; U.title(x, 'GORA', w / 2, 262, 130, 'rgba(200,232,220,.80)', 'center'); U.text(x, 'The next round is shown here', w / 2, 344, 38, 'rgba(200,232,220,.66)', 'center', w - 80); U.finish(x, w, h, '#7fc4b4'); this.app.gfx.update(this.idle.tex, this.idle.c); }
     lines(x, w, h) { x.fillStyle = 'rgba(0,0,0,.20)'; for (let y = 0; y < h; y += 4) x.fillRect(0, y, w, 1.6); const g = x.createRadialGradient(w / 2, h / 2, h * 0.4, w / 2, h / 2, w * 0.62); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }
     // is anybody looking? Only then is there a picture to be made
@@ -7339,7 +7547,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     toll(name) { this.last.push(String(name)); if (this.last.length > 6) this.last.shift(); this.sig = ''; }
     begin() { this.last = []; this.who = null; this.has = false; }
     quads(at) {
-      const c = this.c, A = this.app; if (A.world.region(at[0], at[2]) || A.world.zone(at) !== 'lobby' || M.dist(at, c.at) > 24) return []; const q = (tex, z, col) => ({ tex, pos: [c.at[0], c.at[1], c.at[2] - 0.045 - z], right: [-1, 0, 0], up: [0, 1, 0], w: c.w, h: c.h, wall: 1, col }); if (!A.round.live) return [q(this.idle.tex, 0)]; if (!this.on || !this.who || !this.has) { const k = 0.55 + 0.2 * Math.random(); return [q(this.snow, 0, [k, k, k, 1])]; }
+      const c = this.c, A = this.app; if (A.world.region(at[0], at[2]) || A.world.zone(at) !== 'lobby' || M.dist(at, c.at) > 24) return []; const q = (tex, z, col) => ({ tex, pos: [c.at[0], c.at[1], c.at[2] - 0.045 - z], right: [-1, 0, 0], up: [0, 1, 0], w: c.w, h: c.h, wall: 1, col }); if (!A.round.live) { this.count(); return [q(this.idle.tex, 0)]; } if (!this.on || !this.who || !this.has) { const k = 0.55 + 0.2 * Math.random(); return [q(this.snow, 0, [k, k, k, 1])]; }
       this.label(); const o = [q(this.tex, 0, [1.3, 1.3, 1.3, 1])], e = this.t - this.cut; if (e < 0.28) o.push(q(this.snow, 0.002, [0.8, 0.8, 0.8, 1 - e / 0.32])); o.push(q(this.over.tex, 0.004)); return o;
     }
   }
@@ -8310,7 +8518,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     app.world = new V.World(); app.world.climb = new V.Climb(app.world); app.loco = new V.Loco(app.world); app.loco.yawL = 0; bar(0.35);
     { const all = Object.fromEntries(await pics); await app.gfx.surfaces((n) => { const p = sheet(n), k = n.split('_'); if (+k[1] < (k[0] === 'relief' ? 10 : 5)) sheet(k[0] + '_' + (+k[1] + 1)).catch(() => {}); sheets[n] = null; return p; }, (f) => bar(0.2 + f * 0.25)); app.gfx.wraps(await sheet('things')); app.gfx.setWorld(app.world, all); bar(0.45); await new Promise((r) => setTimeout(r)); app.gore = app.gfx.gore = new V.Gore(app.gfx, all, ape.pics); app.ph = new V.Phys(app.world, app); app.carry = new V.Carry(app); app.hold = new V.Hands(app); app.pull = new V.Pull(app); app.noises = []; app.net = app.friends = new V.Crowd(app); app.talk = new V.Talk(app); app.tell = (...a) => app.net.tell(...a); app.mind = new V.Mind(app); app.apes = new V.Apes(app); app.attack = null; app.bank = new V.Bank(app); app.things = new V.Things(app); app.harm = new V.Harm(app); app.mine = new V.Mine(app); app.shop = new V.Shop(app); app.folk = new V.Folk(app); V.cheese = !!app.me_.cheese; app.looks = new V.Looks(app); app.plushes = new V.Plushes(app); app.stash = new V.Stash(app); app.mutator = new V.Mutator(app); app.trader = new V.Market(app); app.fair = new V.Fair(app); app.dealers = new V.Dealers(app); app.searcher = new V.Finder(app); app.crier = new V.Crier(app); app.lens = new V.Lens(app); app.wayout = new V.Wayout(app); app.gate = new V.Gate(app); app.door = new V.LabDoor(app); app.cam = new V.Watch(app); app.newBody(); } bar(0.55); await new Promise((r) => setTimeout(r));
     app.monsters = []; for (const n of ['Stalker', 'Crawler', 'Hollow', 'Echo']) { const c = await creature(V.SPECS[n].rig); app.monsters.push(new V.Monster(n, c.tpl, c.meshes, app.world, app.steps)); bar(0.52 + app.monsters.length * 0.08); await new Promise((r) => setTimeout(r)); }
-    await Promise.race([types, new Promise((r) => setTimeout(r, 4000))]);
+    await Promise.race([types, new Promise((r) => setTimeout(r, 4000))]); while (!V.life.go(30)) await new Promise((r) => setTimeout(r)); /* what the bots have done since you were here last */
     for (let i = 0; i < 4; i++) { const t = app.monsters[i].twin(); t.sound = app.steps; app.monsters.push(t); } app.round = new V.Rounds(app); for (const m of app.monsters.slice(4)) app.round.park(m); app.board = new V.Board(app, await picture('maps.jpg').catch(() => null)); app.panel = new V.Panel(app.gfx, app); app.hud = new V.Hud(app.gfx); app.computer = new V.Computer(app); writing();
     await sounds;
     applySettings(); bar(1); app.ready = true; setTimeout(() => app.fetch('plaza_data.js'), 6000); app.talk.granted().then((g) => { if (g === 'granted' && app.talk.wanted()) app.talk.set(true); }); document.body.classList.add('ready');
@@ -8412,7 +8620,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     const click = [edge(0, 0), edge(1, 0)], bee = edge(1, 5), why = edge(0, 5), aye = edge(1, 4), beast = app.round.beast; if (beast) { const P = app.round.power; if (P && (P.key === 'A' ? aye : why)) app.round.use(); } else if ((bee || why) && app.me.posed && !app.attack) { if (!app.harm.lightUp() && !app.things.flap() && bee) flash(); } // B: dynamite or a backpack in your hand first, otherwise the flashlight
 
     // ---- your real height
-    if (app.finder.feed(headL[1], dt)) { const first = !vr.told; L.realEye = app.finder.eye; app.panel.dirty = true; if (first) { vr.told = true; app.hud.say('Click the left stick for settings', 5000); } }
+    if (app.finder.feed(headL[1], dt)) { const first = !vr.told; L.realEye = app.finder.eye; app.panel.dirty = true; if (first) { vr.told = true; app.hud.say('Click the left stick for settings', 5000); const w = V.life.away(); if (w) setTimeout(() => { if (app.vr === vr) app.hud.say(w, 8000); }, 6500); } }
     if (!L.ready) { L.realEye = M.clamp(headL[1], 0.95, 1.95); L.yawL = M.yawOf(headQL); L.spawn(headL); }
     if (vr.recentre || vr.back) { if (vr.recentre) { const h = L.headW.slice(), n = L.toWorld(headL); M.add(L.rigPos, M.sub(h, n), L.rigPos); } L.jumped(headL); vr.recentre = vr.back = false; }
 
@@ -8497,7 +8705,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   function world(dt, headW, headQ, handQ, press, free) {
     const L = app.loco, ph = app.ph; let me = app.me; app.net.update(dt); app.round.update(dt); app.mind.step(dt); app.apes.update(dt); if (app.vr) hunt(dt); for (const a of app.others) a.update(dt); app.others = app.others.filter((a) => !a.done);
     press = app.plushes.claim(press, free && me.posed && !app.attack); { const Z = app.round.beast; app.hold.update(dt, L.handW, handQ, press, Z ? Z.open : free && me.posed, Z); } app.pull.update(dt, L.handW, handQ, press, free && me.posed && !app.attack); me = app.me; if (me.posed && !me.away) { me.kins(); me.follow(dt); } for (const a of app.apes.live) if (a.body.posed && !a.body.skip) { a.body.kins(); a.body.follow(dt); }
-    for (const f of app.net.list.values()) if (f.on && f.body.posed && !f.body.skip && !f.body.away) { f.body.kins(); f.body.follow(dt); } ph.step(dt); for (const b of ph.bodies) if ((!b.asleep || b.posed || b.fade > 0) && !b.skip && !b.away) b.sync(dt); app.things.update(dt); app.harm.update(dt); app.mine.update(dt); app.folk.update(dt); for (const o of ph.bodies) { const h = o.org[0]; if (h.st === 2 && o.beat > 0) { o.beat -= dt / 9; for (const q of o.inner) if (q.heart) q.s = 0.13 * Math.max(0, o.beat) * Math.pow(0.5 + 0.5 * Math.sin(app.gfx.time * 11), 4); } }
+    for (const f of app.net.list.values()) if (f.on && f.body.posed && !f.body.skip && !f.body.away) { f.body.kins(); f.body.follow(dt); } ph.step(dt); for (const b of ph.bodies) if ((!b.asleep || b.posed || b.fade > 0) && !b.skip && !b.away) b.sync(dt); app.things.update(dt); app.harm.update(dt); app.mine.update(dt); app.folk.update(dt); V.life.update(dt); for (const o of ph.bodies) { const h = o.org[0]; if (h.st === 2 && o.beat > 0) { o.beat -= dt / 9; for (const q of o.inner) if (q.heart) q.s = 0.13 * Math.max(0, o.beat) * Math.pow(0.5 + 0.5 * Math.sin(app.gfx.time * 11), 4); } }
     if (app.vr) hide(headW); ph.draw(app.gore, headW); app.gore.begin(ph.bodies); shadows([headW[0], headW[1] - 0.45, headW[2], 0.5, ...L.handW[0], 0.17, ...L.handW[1], 0.17], headW);
   }
 
@@ -8556,10 +8764,10 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   // the website may have a newer GORA than the one that is open here. In front of the game the new one is loaded by itself, inside the game you are told
   const here = ((document.querySelector('script[src^="game.js?v="]') || {}).src || '').split('?v=')[1]; let askT = 0;
   const newer = async () => {
-    if (!here || app.newer || Date.now() - askT < 60000) return; askT = Date.now(); let m = null; try { m = (await (await fetch('index.html', { cache: 'no-store' })).text()).match(/game\.js\?v=([0-9a-f]+)/); } catch (e) {} if (!m || m[1] === here) return; app.newer = true; let was = null; try { was = sessionStorage.getItem('gora.newer'); sessionStorage.setItem('gora.newer', m[1]); } catch (e) {}
+    if (!here || app.newer || Date.now() - askT < 60000) return; askT = Date.now(); let m = null; try { const r = await fetch('index.html?t=' + Date.now(), { cache: 'no-store' }), d = Date.parse(r.headers.get('date')) + (+r.headers.get('age') || 0) * 1000; if (d && Math.abs(d - Date.now()) > 5000) V.LATE = d - Date.now(); m = (await r.text()).match(/game\.js\?v=([0-9a-f]+)/); } catch (e) {} if (!m || m[1] === here) return; app.newer = true; let was = null; try { was = sessionStorage.getItem('gora.newer'); sessionStorage.setItem('gora.newer', m[1]); } catch (e) {}
     if (app.vr) app.hud.say('There is a new GORA. Close the page and open it again to get it', 9000); else if (was !== m[1]) location.replace(location.pathname + '?v=' + m[1]); else note('There is a new GORA. Close this page and open it again.');
   };
-  setInterval(() => { if (app.ready) newer(); }, 240000); document.addEventListener('visibilitychange', () => { if (!document.hidden && app.ready) newer(); });
+  setInterval(() => { if (app.ready) newer(); }, 240000); setTimeout(newer, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden && app.ready) newer(); });
 
   const other = (e) => e.target && e.target.closest && e.target.closest('#mic, claude-share'); addEventListener('pointerup', (e) => { if (other(e)) return; if (app.ready && !$('go').hidden) enter(false); }); addEventListener('keydown', (e) => { if (other(e)) return; if (app.ready && !$('go').hidden && (e.key === 'Enter' || e.key === ' ')) enter(false); });
   load().catch((e) => { console.error(e); note('Could not load: ' + e.message); });
