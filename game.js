@@ -7817,7 +7817,9 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     }
     // a monster played by nobody uses what it can do when it makes sense
     power(m, dt, quarry) {
-      const P = V.POWERS[m.name], R = this.app.round, t = this.app.mind.t; if (!P) return; m.pow = Math.max(0, m.pow - dt); m.powT = Math.max(0, m.powT - dt); m.hush = P.hush && m.pow > 0; m.rushK = P.rush && m.pow > 0 ? P.rush : 1; if (m.powT > 0 || m.pow > 0 || m.busy || m.meal) return; const on = () => { m.pow = P.dur; m.powT = P.dur + P.cool; R.powered(m); };
+      const P = V.POWERS[m.name], R = this.app.round, t = this.app.mind.t; if (!P) return;
+      if (P.clamp) { m.hush = false; m.rushK = 1; if (P.see && (m.seeT = (m.seeT === undefined ? P.see[1] : m.seeT) - dt) <= 0) { m.seeT = P.see[1]; if (m.state === 'roam' && !m.busy && !m.meal) { const all = R.targets().map((q) => [Math.random(), q]).sort((a, b) => a[0] - b[0]).slice(0, P.see[0]).map((q) => q[1]); m.hints = all.map((p) => { const c = this.w.climb.idAt(p[0], p[1] - 0.66, p[2]); return { p: c >= 0 ? this.at(c) : [p[0], 0, p[2]], t: t + 14 }; }); m.target = null; m.wait = 0; } } return; }
+      m.pow = Math.max(0, m.pow - dt); m.powT = Math.max(0, m.powT - dt); m.hush = P.hush && m.pow > 0; m.rushK = P.rush && m.pow > 0 ? P.rush : 1; if (m.powT > 0 || m.pow > 0 || m.busy || m.meal) return; const on = () => { m.pow = P.dur; m.powT = P.dur + P.cool; R.powered(m); };
       if (P.rush) { if (m.state === 'chase' && quarry && m.near > 2.5 && m.near < 14 && m.lost < 0.4) on(); return; }
       if (m.state !== 'roam' || m.hints.length || this.quiet(m) < 5) return; on(); const all = R.targets().filter((q) => !P.range || Math.hypot(q[0] - m.p[0], q[2] - m.p[2]) < P.range).sort((a, b) => Math.hypot(a[0] - m.p[0], a[2] - m.p[2]) - Math.hypot(b[0] - m.p[0], b[2] - m.p[2])).slice(0, 3); m.hints = all.map((p) => { const c = this.w.climb.idAt(p[0], p[1] - 0.66, p[2]); return { p: c >= 0 ? this.at(c) : [p[0], 0, p[2]], t: t + 14 }; }); m.target = null; m.wait = 0;
     }
@@ -7948,7 +7950,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     Crawler: { price: 1500, key: 'A', name: 'Rush', rush: 1.2, dur: 4, cool: 20, text: ['Press A: 20% faster for 4 s', '20 s cooldown'] },
     Hollow: { price: 4000, key: 'A', name: 'Hush', hush: 1, range: 30, dur: 6, cool: 30, text: ['Press A: silent steps, shows', 'everyone within 30 m for 6 s', '30 s cooldown'] },
     Echo: { price: 10000, key: 'Y', name: 'Listen', dur: 5, cool: 38, ears: 20, text: ['Press Y: shows everyone for 5 s', '38 s cooldown. Loud ones show', 'by themselves for 1 s'] },
-    Shear: { price: 25000, key: 'A', name: 'Clamp', clamp: 1, range: 80, down: 0.8, dur: 0.6, cool: 25, text: ['Press A: its jaws snap. Everyone', 'within 80 m falls down for 0.8 s', '25 s cooldown'] },
+    Shear: { price: 25000, key: 'A', name: 'Clamp', clamp: 1, range: 80, down: 2, dur: 0.6, cool: 25, see: [2, 40, 2], text: ['Press A: all within 80 m fall', 'down for 2 s. 25 s cooldown', 'Sees 2 people every 40 s for 2 s'] }, // see: how many it is shown, every so many seconds, for how long
   };
   const BEASTS = (V.BEASTS = ['Stalker', 'Crawler', 'Hollow', 'Echo', 'Shear']), SAFE = 0, OUT = 1, INF = 2, MON = 3, SNAP = 0.2;
 
@@ -7975,7 +7977,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     begin() { const A = this.app; this.clear(); for (const m of A.monsters) this.park(m); for (const g of V.GATES) A.world.shut(g, !g.den); this.fill(true); }
     stop() { const A = this.app; if (this.beast) this.beast.off(); this.clear(); A.gfx.dim = 1; for (const g of V.GATES) A.world.shut(g, false); for (const m of A.monsters) { m.out = false; m.hush = false; m.rushK = 1; } }
     // out of the way: far from everything, seen and heard by nobody
-    park(m) { if (m.out) return; m.reset(); m.out = true; m.hush = false; m.rushK = 1; m.pow = m.powT = 0; m.clampT = -1; m.clamped = undefined; m.woke = 0; m.jawSet = null; m.far = null; m.snap = []; m.title = null; m.p = [-60, 0, -60]; m.near = 99; m.shut = true; m.h = [0, 1].map((k) => { const q = m.ideal(k); return { p: q, a: q, b: q, s: 1 }; }); }
+    park(m) { if (m.out) return; m.reset(); m.out = true; m.hush = false; m.rushK = 1; m.pow = m.powT = 0; m.clampT = -1; m.clamped = m.seeT = undefined; m.woke = 0; m.jawSet = null; m.far = null; m.snap = []; m.title = null; m.p = [-60, 0, -60]; m.near = 99; m.shut = true; m.h = [0, 1].map((k) => { const q = m.ideal(k); return { p: q, a: q, b: q, s: 1 }; }); }
     // the right number of bots about in the lobby
     fill(all) {
       const A = this.app.apes; if (!this.host) return; const want = A.want(), B = this.bots(); if (B.length > want) { const a = B.find((q) => q.state === 'calm') || B[0]; this.app.tell('left', a); A.drop(a); return; }
@@ -8106,6 +8108,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
       const alive = this.count(SAFE); if (this.live) for (const l of this.L) if ((l[3] === OUT || l[3] === INF) && !this.told.has(l[0])) { this.told.add(l[0]); if (A.cam) A.cam.toll(l[1]); if (this.where === 'lobby' && l[0] !== this.me && this.role !== 'mon') A.play('kill', 0.22, 0.8); } if (this.ph === 'hunt') { const v = V.VOICE5[this.M[0] ? this.M[0][2] : 'Stalker']; if (this.alive_ !== undefined && alive < this.alive_) this.tolled(alive); if (this.L.length > 7 && alive <= 5 && alive > 1 && !this.said5) { this.said5 = true; A.play(v + '5', 1); } if (alive === 1 && this.L.length > 2 && !this.said1) { this.said1 = this.said5 = true; A.play(v + '1', 1); } } this.alive_ = alive;
       if (b) { const m = b.m, P = this.power; m.pow = Math.max(0, (m.pow || 0) - dt); m.powT = Math.max(0, (m.powT || 0) - dt); m.hush = !!(P && P.hush && m.pow > 0); m.rushK = P && P.rush && m.pow > 0 ? P.rush : 1; A.loco.boost = m.rushK; const all = this.living(), show = P && !P.rush && !P.clamp && m.pow > 0; for (const q of all) { const d = M.dist(q.head, A.loco.headW); if (show && (!P.range || d < P.range)) this.lit.set(q.id, t + 0.3); }
         // Echo hears whoever is loud: a scream, a shout, something hit hard
+        if (P && P.see && this.ph === 'hunt') { m.seeT = (m.seeT === undefined ? P.see[1] : m.seeT) - dt; if (m.seeT <= 0) { m.seeT = P.see[1]; const L = shuffle(all.slice()).slice(0, P.see[0]); for (const q of L) this.lit.set(q.id, t + P.see[2]); if (L.length) { A.play('reveal', 0.6, 1.1); A.buzz(0.4, 120); } } }
         if (P && P.ears && this.ph === 'hunt') { m.earT = Math.max(0, (m.earT || 0) - dt); if (!m.earT) { let l = null, bs = 0.55; for (const q of all) { const k = q.who instanceof V.Friend ? Math.max(q.who.loud || 0, q.who.hit || 0) : q.who ? (q.who.screamT > A.mind.t ? 0.9 : 0) : 0; if (k > bs) { bs = k; l = q; } } if (l) { this.lit.set(l.id, t + 1); m.earT = P.ears; A.play('reveal', 0.4, 1.4); } } }
         G.ghosts = all.filter((q) => (this.lit.get(q.id) || 0) > t && q.body).map((q) => { q.body.lit = t + 0.3; return { b: q.body, k: Math.min(1, ((this.lit.get(q.id) || 0) - t) / 0.3) }; }); } else { G.ghosts = null; A.loco.boost = 1; }
     }
