@@ -1,4 +1,4 @@
-(globalThis.V || (globalThis.V = {})).HASH = {"Chase_Music.mp3":"ccdd09b7e8","Facility_Music.mp3":"c8f29b8b01","Hello.mp3":"0c0a9a8b9d","Hey.mp3":"eac104e312","I_dont_want_to.mp3":"7a436337db","Im_coming.mp3":"0cdf5f880d","Im_fine.mp3":"23183ea6fa","Last_Survivor_1.mp3":"64eb57d421","Last_Survivor_2.mp3":"862869e0cb","Last_Survivor_3.mp3":"4b24859d3e","Lobby_Music.mp3":"d7454001df","No.mp3":"87925ff8c2","Thats_crazy.mp3":"961984c81b","Wait_for_me_guys.mp3":"c3a544fdc7","What.mp3":"e7cf0f3b02","What_is_that.mp3":"ebdb851a77","Where_are_you.mp3":"1f4bde8585","Yeah.mp3":"2d01c11e2b","airpro.jpg":"6f766d1643","ape_data.js":"2ab288cda7","blood.jpg":"e1cde49712","cave_data.js":"0be6a82e64","climb_data.js":"7636354f1a","crawler_data.js":"eb0ebdc82f","did_you_hear_that.mp3":"bd03ea2f35","dont_touch_that_thing.mp3":"10347354e2","echo_data.js":"5afd6517f4","follow_me.mp3":"8cf16d87ff","font_screen.woff":"be52fcef81","font_text.woff":"34f1396440","font_title.woff":"483b053c9a","gore.jpg":"c11aa284b5","gore_data.js":"52a5b5de50","gorebump.jpg":"3265c506b6","gorefar.jpg":"eaa8837366","gorefarbump.jpg":"e03537ec8c","goretile.jpg":"cc2ae04784","grain.webp":"8500cea86c","hollow_data.js":"9a1964bd60","i_dont_like_it_here.mp3":"7b51f32d86","lets_go.mp3":"74398617b5","light.jpg":"b7c1aa2366","light_data.js":"6ef9e33d0d","lightdir.jpg":"9658005cbe","lm_facility.jpg":"bb18114b33","lm_forest.jpg":"57a6ffc593","lm_halls.jpg":"c2d063bf72","lm_hospital.jpg":"c203b8771f","lm_mansion.jpg":"001aae2066","lm_plaza.jpg":"ca22d013c3","lm_plazapro.jpg":"af78909fe6","lm_sewers.jpg":"dd7f76ea41","looks_data.js":"6239c6a1a9","machines_data.js":"3b951f6445","maps.jpg":"f5575ed809","nudge_data.js":"04f57ce80e","oh.mp3":"a6541a77ef","over_here.mp3":"21aa281213","plaza_data.js":"6474a9b075","relief_1.webp":"37d8ca3e86","relief_10.webp":"36ebf5a730","relief_2.webp":"7582858524","relief_3.webp":"8d2613d78d","relief_4.webp":"46b0aa5329","relief_5.webp":"4137cf11de","relief_6.webp":"429f74a231","relief_7.webp":"b4a876c06f","relief_8.webp":"f82eeab13c","relief_9.webp":"61e6c61f5e","sounds.bin":"729c39254a","space.jpg":"c6199f5b19","stalker_data.js":"6b34459a6f","surface_1.webp":"be65981158","surface_2.webp":"b849465bae","surface_3.webp":"e8c9a2f8c3","surface_4.webp":"d6f5e4478f","surface_5.webp":"a7570e00ba","things.webp":"c8b667bb61","things_data.js":"0b67f4e361","wait_what.mp3":"e1a71c5f9c","what_was_that.mp3":"bc8fdc32b3"};
+(globalThis.V || (globalThis.V = {})).HASH = {"Chase_Music.mp3":"ccdd09b7e8","Facility_Music.mp3":"c8f29b8b01","Hello.mp3":"0c0a9a8b9d","Hey.mp3":"eac104e312","I_dont_want_to.mp3":"7a436337db","Im_coming.mp3":"0cdf5f880d","Im_fine.mp3":"23183ea6fa","Last_Survivor_1.mp3":"64eb57d421","Last_Survivor_2.mp3":"862869e0cb","Last_Survivor_3.mp3":"4b24859d3e","Lobby_Music.mp3":"d7454001df","No.mp3":"87925ff8c2","Thats_crazy.mp3":"961984c81b","Wait_for_me_guys.mp3":"c3a544fdc7","What.mp3":"e7cf0f3b02","What_is_that.mp3":"ebdb851a77","Where_are_you.mp3":"1f4bde8585","Yeah.mp3":"2d01c11e2b","airpro.jpg":"6f766d1643","ape_data.js":"2ab288cda7","blood.jpg":"e1cde49712","cave_data.js":"0be6a82e64","climb_data.js":"61aae1262d","crawler_data.js":"eb0ebdc82f","did_you_hear_that.mp3":"bd03ea2f35","dont_touch_that_thing.mp3":"10347354e2","echo_data.js":"5afd6517f4","follow_me.mp3":"8cf16d87ff","font_screen.woff":"be52fcef81","font_text.woff":"34f1396440","font_title.woff":"483b053c9a","gore.jpg":"c11aa284b5","gore_data.js":"52a5b5de50","gorebump.jpg":"3265c506b6","gorefar.jpg":"eaa8837366","gorefarbump.jpg":"e03537ec8c","goretile.jpg":"cc2ae04784","grain.webp":"8500cea86c","hollow_data.js":"9a1964bd60","i_dont_like_it_here.mp3":"7b51f32d86","lets_go.mp3":"74398617b5","light.jpg":"a2a92a110c","light_data.js":"6d412b0256","lightdir.jpg":"ee60a89398","lm_facility.jpg":"360a47ebc9","lm_forest.jpg":"57a6ffc593","lm_halls.jpg":"c2d063bf72","lm_hospital.jpg":"c203b8771f","lm_mansion.jpg":"001aae2066","lm_plaza.jpg":"ca22d013c3","lm_plazapro.jpg":"af78909fe6","lm_sewers.jpg":"dd7f76ea41","looks_data.js":"6239c6a1a9","machines_data.js":"3b951f6445","maps.jpg":"f5575ed809","nudge_data.js":"9c7aa2d8bd","oh.mp3":"a6541a77ef","over_here.mp3":"21aa281213","plaza_data.js":"6474a9b075","relief_1.webp":"37d8ca3e86","relief_10.webp":"36ebf5a730","relief_2.webp":"7582858524","relief_3.webp":"8d2613d78d","relief_4.webp":"46b0aa5329","relief_5.webp":"4137cf11de","relief_6.webp":"429f74a231","relief_7.webp":"b4a876c06f","relief_8.webp":"f82eeab13c","relief_9.webp":"61e6c61f5e","sounds.bin":"729c39254a","space.jpg":"c6199f5b19","stalker_data.js":"6b34459a6f","surface_1.webp":"be65981158","surface_2.webp":"b849465bae","surface_3.webp":"e8c9a2f8c3","surface_4.webp":"d6f5e4478f","surface_5.webp":"a7570e00ba","things.webp":"c8b667bb61","things_data.js":"0b67f4e361","wait_what.mp3":"e1a71c5f9c","what_was_that.mp3":"bc8fdc32b3"};
 (globalThis.V || (globalThis.V = {})).PACK = {"Grass.mp3":[0,12816],"Grass_Hit_Sound.mp3":[12816,13165],"Wood_Hit.mp3":[25981,5693],"wood_hit_sound_2.mp3":[31674,15673],"ConcreteStone_Hit.mp3":[47347,16272],"poolrooms_hit_sound.mp3":[63619,14419],"Metal_Hit.mp3":[78038,9895],"Level_2_hit_sound.mp3":[87933,17554],"glass_hit_sound_2.mp3":[105487,4362],"glass_hit_sound.mp3":[109849,18808],"plastic_hit_sound.mp3":[128657,10658],"Fabric_Hit_Sound.mp3":[139315,6396],"Monster_Step.mp3":[145711,23786],"Angler_Step.mp3":[169497,15856],"Mimic_Footstep.mp3":[185353,5642],"MutAmb1.mp3":[190995,80426],"MutAmb2.mp3":[271421,73825],"MutAmb3.mp3":[345246,115222],"Mimic_Untransform.mp3":[460468,80875],"Monster_Kill.mp3":[541343,57641],"Punch.mp3":[598984,32043],"Throw.mp3":[631027,20511],"Wall_Break.mp3":[651538,58472],"Monster_Rip-off_Limb.mp3":[710010,84390],"BloodWound.mp3":[794400,50994],"Limb_comes_off.mp3":[845394,20861],"Slice.mp3":[866255,22660],"liquid_hit_ground.mp3":[888915,7068],"keyboard_key_tap.mp3":[895983,15046],"Grab.mp3":[911029,34066],"Bone_Crack.mp3":[945095,12816],"vote.mp3":[957911,5396],"roundstart.mp3":[963307,74817],"Round_End.mp3":[1038124,16454],"Win_Round.mp3":[1054578,56636],"Angler_use_ability.mp3":[1111214,52753],"splash.mp3":[1163967,15046],"cv5_left.mp3":[1179013,91080],"cv1_left.mp3":[1270093,80108],"sv5_left.mp3":[1350201,107798],"sv1_left.mp3":[1457999,94214],"uv5_left.mp3":[1552213,49806],"uv1_left.mp3":[1602019,109888],"lv5_left.mp3":[1711907,46356],"lv1_left.mp3":[1758263,36743],"Beartrap_snap.mp3":[1795006,21942],"flashlight_click.mp3":[1816948,11284],"pickaxe_hitting_plain_rock.mp3":[1828232,12538],"put_something_in_stashtake_outclick.mp3":[1840770,6269],"put_something_in_mutation_machine.mp3":[1847039,14419],"Mutate.mp3":[1861458,21942],"orebreak.mp3":[1883400,58472],"Shredder_Saw_Loop.mp3":[1941872,60985],"Open_Door.mp3":[2002857,155480],"death_sound.mp3":[2158337,127268],"hitmine_ore.mp3":[2285605,31346],"buy_item.mp3":[2316951,38243],"sell.mp3":[2355194,26331],"recycle.mp3":[2381525,42004],"grab_item.mp3":[2423529,29466],"Puttake_out_item_in_back.mp3":[2452995,15046],"egg_crack.mp3":[2468041,18181],"Dynamite_hiss.mp3":[2486222,100937],"boom.mp3":[2587159,82129]};
 // ===== math.js =====
 // small vector / quaternion / matrix helpers (no libraries).
@@ -7,7 +7,7 @@
   'use strict';
   const M = (V.m = {});
   // which version this is. Only the same ones meet in a room. V.HASH: what is in each file, so nobody gets an old one from his browser's memory after an update
-  V.BUILD = 25; V.url = (f) => (V.HASH && V.HASH[f] ? f + '?v=' + V.HASH[f] : f);
+  V.BUILD = 26; V.url = (f) => (V.HASH && V.HASH[f] ? f + '?v=' + V.HASH[f] : f);
 
   M.v = (x = 0, y = 0, z = 0) => [x, y, z];
   M.copy = (a, o = [0, 0, 0]) => ((o[0] = a[0]), (o[1] = a[1]), (o[2] = a[2]), o);
@@ -172,7 +172,7 @@
   // ---------- one look for everything that is written: enamel plates, dark glass, and small pictures drawn on a square of 24
   const gear = () => { let d = ''; for (let i = 0; i < 32; i++) { const a = (i / 32) * 6.2832 - 0.098, r = (i & 3) < 2 ? 11 : 8.2; d += (i ? 'L' : 'M') + (12 + Math.cos(a) * r).toFixed(2) + ' ' + (12 + Math.sin(a) * r).toFixed(2); } return d + 'z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'; };
   const PIC = {
-    cheese: ['M2 12.500L16.500 3.500Q22 6.500 22 12.500z M15 7.600a1.500 1.200 0 1 0 0 2.400 1.500 1.200 0 0 0 0-2.400z', 'M2 14h20v7H2z M7 15.800a1.600 1.600 0 1 0 0 3.200 1.600 1.600 0 0 0 0-3.200z M15 15.200a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400z'],
+    id: ['M3.500 4.500h17A2.500 2.500 0 0 1 23 7v10a2.500 2.500 0 0 1-2.500 2.500h-17A2.500 2.500 0 0 1 1 17V7a2.500 2.500 0 0 1 2.500-2.500z M7.500 7.700a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400z M3.700 16.700h7.600q0-3.500-3.800-3.500t-3.800 3.500z M13.500 8.400v2h6.500v-2z M13.500 13v2h4.800v-2z'], cheese: ['M2 12.500L16.500 3.500Q22 6.500 22 12.500z M15 7.600a1.500 1.200 0 1 0 0 2.400 1.500 1.200 0 0 0 0-2.400z', 'M2 14h20v7H2z M7 15.800a1.600 1.600 0 1 0 0 3.200 1.600 1.600 0 0 0 0-3.200z M15 15.200a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400z'],
     crown: ['M1.600 6.400a1.700 1.700 0 1 1 2.500 1.500L8 12l3-7.300a1.800 1.800 0 1 1 2 0L16 12l3.900-4.100a1.700 1.700 0 1 1 2.500-1.500L20.200 18H3.800z', 'M3.800 19.400h16.400V22H3.800z'], flask: ['M9 2h6v2h-1v5l6 10q1 3-2 3H6q-3 0-2-3l6-10V4H9z M8.2 15h7.6l2 4H6.2z'], box: ['M2 7l10-5 10 5v10l-10 5L2 17z M4 8.8v7.1l7 3.5v-7.1z M13 12.3v7.1l7-3.5V8.8z M12 4.2L5.4 7.5 12 10.8l6.6-3.3z'], fork: ['M5 2h1.4v6H8V2h1.4v6H11V2h1.2v7q0 2.4-2.2 3v10H7.4V12Q5 11.4 5 9z', 'M16 2q4 1 4 8v3h-2v9h-2.4V2z'], bolt: ['M13.5 1L4 14h6l-1.5 9L20 9.500h-7z'],
     leaf: ['M3 21Q2 6 21 3q0 17-14 16l-2.400 3z M6 17q4-7 11-10-6 5-9 11z'], truck: ['M1 5h13v11H1z', 'M15 8.500h4.200l3.800 4V16h-8z', 'M5.500 14.200a3.200 3.200 0 1 1 0 6.400 3.200 3.200 0 0 1 0-6.400z', 'M18 14.200a3.200 3.200 0 1 1 0 6.400 3.200 3.200 0 0 1 0-6.400z'], valve: ['M12 1.500a10.500 10.500 0 1 1 0 21 10.500 10.500 0 0 1 0-21z M12 4.500a7.500 7.500 0 1 0 0 15 7.500 7.500 0 0 0 0-15z', 'M10.900 4h2.200v16h-2.200z', 'M4 10.900h16v2.200H4z', 'M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z'],
     blocks: ['M8 2h8v8H8z', 'M3 12h8v9H3z', 'M13 12h8v9h-8z'], hall: ['M2 8l10-6 10 6v2H2z', 'M4 11h3v8H4z', 'M10.500 11h3v8h-3z', 'M17 11h3v8h-3z', 'M2 20h20v2H2z'], shield: ['M12 1l9 3v7q0 8-9 12Q3 19 3 11V4z M7 11.500l3.600 4 6.600-8-1.800-1.400-5 6.200-1.800-2z'], house: ['M12 2L1 12h3v10h6v-7h4v7h6V12h3z'], door: ['M3 2h11v20H3z M11 11h1.600v3H11z', 'M16 7l6.500 5-6.500 5z'],
@@ -422,7 +422,7 @@
   const CELL = 2, CAP = 1.0, W = 160, D = 200, TOP = 12, FW = 116, FD = 96; // the facility fills one corner, the other maps lie round it
   V.MAP = { W, D, TOP, FW, FD };
   // the computer in the lobby: where it stands, and where every key is on its board (metres from the top left corner)
-  { const U = 0.05, keys = [], row = (r, x, l, w = 1) => { for (const t of l) { keys.push({ t, x: x * U, z: r * U, w: w * U, d: U }); x += w; } }; row(0, 0, ['NAME', 'ROOM', 'MIC', 'COLOR', 'CHEESE'], 2.4); keys.forEach((k) => (k.big = 1)); row(1, 0, [...'1234567890']); row(1, 10, ['DEL'], 2); row(2, 0, [...'QWERTYUIOP']); keys.push({ t: 'ENTER', x: 10 * U, z: 2 * U, w: 2 * U, d: 2 * U }); row(3, 0.5, [...'ASDFGHJKL']); row(4, 1, [...'ZXCVBNM-']); row(4, 9, ['SPACE'], 3); V.COMPUTER = { at: [55.7, 0, 81.7], yaw: 0.96, tilt: 0.20, board: [0, 0.545, 0.125], w: 12 * U, d: 5 * U, keys, screen: [0, 0.765, -0.074], sw: 0.384, sh: 0.288 }; }
+  { const U = 0.05, keys = [], row = (r, x, l, w = 1) => { for (const t of l) { keys.push({ t, x: x * U, z: r * U, w: w * U, d: U }); x += w; } }; row(0, 0, ['NAME', 'ROOM', 'MIC', 'COLOR', 'CHEESE', 'USER ID'], 2); keys.forEach((k) => (k.big = 1)); row(1, 0, [...'1234567890']); row(1, 10, ['DEL'], 2); row(2, 0, [...'QWERTYUIOP']); keys.push({ t: 'ENTER', x: 10 * U, z: 2 * U, w: 2 * U, d: 2 * U }); row(3, 0.5, [...'ASDFGHJKL']); row(4, 1, [...'ZXCVBNM-']); row(4, 9, ['SPACE'], 3); V.COMPUTER = { at: [55.7, 0, 81.7], yaw: 0.96, tilt: 0.20, board: [0, 0.545, 0.125], w: 12 * U, d: 5 * U, keys, screen: [0, 0.765, -0.074], sw: 0.384, sh: 0.288 }; }
 
   // how deep a machine is let into the floor, so that everybody gets to its topmost button (test/reach.py)
   V.SUNK = { stash: -0.32, finder: -0.50, crier: -0.43, wayout: -0.50 };
@@ -2261,7 +2261,7 @@
       this.root = b('Root'); this.chest = b('Chest'); this.neck = b('Neck'); this.head = b('Head');
       this.eye = M.sub(M.lerp(rp[b('Eye.L')], rp[b('Eye.R')], 0.5), rp[this.head]);
       this.eyeHeight = 0.98; // from the eyes down to the bottom of the torso, in rig units
-      this.toChest = rp[this.chest][1] - rp[this.root][1];
+      this.toHead = M.sub(rp[this.head], rp[this.root]);
       this.sides = ['L', 'R'].map((S, k) => {
         const ua = b('UpperArm.' + S), fa = b('Forearm.' + S), hd = b('Hand.' + S), sg = k ? -1 : 1;
         const hinge = M.norm(M.cross(M.sub(rp[fa], rp[ua]), M.sub(rp[hd], rp[fa])));
@@ -2283,8 +2283,8 @@
     pose(p) {
       this.scale = p.scale; const J = this.tpl.joints, s = p.scale, lr = this.lr, wp = this.wp, wq = this.wq, dt = p.dt || 1 / 72;
       if (p.root) { // monsters: the body leads and the head follows
-        const qb = M.qmul(p.root.q, FLIP), qn = M.qmul(qb, J[this.neck].r); this.ws.fill(s); this.st.fill(1); for (let j = 0; j < this.n; j++) M.qcopy(J[j].r, lr[j]);
-        M.qcopy(qb, lr[this.root]); lr[this.head] = M.qmul(M.qconj(qn), M.qmul(p.headQ, FLIP)); this.curl(p); this.fk(p.root.pos); this.armsTo(p, qb, s, dt); this.fk(p.root.pos); this.write(p); return;
+        const qb = M.qmul(p.root.q, FLIP); this.ws.fill(s); this.st.fill(1); for (let j = 0; j < this.n; j++) M.qcopy(J[j].r, lr[j]);
+        this.hold(qb, M.qmul(p.headQ, FLIP)); this.curl(p); this.fk(p.root.pos); this.armsTo(p, qb, s, dt); this.fk(p.root.pos); this.write(p); return;
       }
       const qh = M.qmul(p.headQ, FLIP), yaw = M.yawOf(p.headQ);
       if (this.bodyYaw === null) this.bodyYaw = yaw; if (p.yaw !== undefined) this.bodyYaw = p.yaw;
@@ -2293,13 +2293,14 @@
       const [hd, tr] = p.trunk || [0.19, 0.79], bow = p.eyes > 0 ? Math.acos(M.clamp((p.eyes / s + 0.05 - hd) / tr, 0.12, 1)) : 0; this.bow = (this.bow || 0) + (bow - (this.bow || 0)) * Math.min(1, dt * 8); const lean = Math.max(lean0, this.bow);
       const qb = M.qmul(M.qmul(M.qyaw(this.bodyYaw), FLIP), M.qaxis([1, 0, 0], lean));
       const headPos = M.sub(p.head, M.qrot(qh, M.scale(this.eye, s)));
-      const qn = M.qmul(qb, J[this.neck].r), neckPos = M.sub(headPos, M.qrot(qn, M.scale(J[this.head].t, s)));
-      const chestPos = M.sub(neckPos, M.qrot(qb, M.scale(J[this.neck].t, s))), rootPos = M.sub(chestPos, M.qrot(qb, [0, this.toChest * s, 0]));
+      const rootPos = M.sub(headPos, M.qrot(qb, M.scale(this.toHead, s)));
       this.ws.fill(s);
       for (let j = 0; j < this.n; j++) M.qcopy(J[j].r, lr[j]);
-      M.qcopy(qb, lr[this.root]); lr[this.head] = M.qmul(M.qconj(qn), qh);
+      this.hold(qb, qh);
       this.curl(p); this.fk(rootPos); this.armsTo(p, qb, s, dt); this.fk(rootPos); this.write(p);
     }
+    // the trunk turned by b and the head by h, each from the way the rig was made. In it the bones themselves may point anywhere
+    hold(b, h) { const q = this.rest.rq, lr = this.lr; lr[this.root] = M.qmul(b, q[this.root]); lr[this.head] = M.qmul(M.qconj(M.qmul(b, q[this.neck])), M.qmul(h, q[this.head])); }
     curl(p) { this.curlNow = p.fingers.map((f) => f.slice()); for (const sd of this.sides) sd.fingers.forEach((ch, i) => { const v = p.fingers[sd.k][i]; for (const c of ch) M.qslerp(c.a, c.b, M.clamp(v, 0, 1), this.lr[c.j]); }); }
     armsTo(p, qb, s, dt) {
       const J = this.tpl.joints, { lr, wp, wq } = this;
@@ -5972,6 +5973,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   'use strict';
   const day = (y, m, d) => Date.UTC(y, m - 1, d, 12);
   V.NEWS = [
+    { v: 26, at: day(2026, 12, 24), t: 'User IDs', see: ['lobby'], l: ['Your own User ID on the computer in the lobby', 'It shows everybody else\'s in your room, too', 'The Crawler looks at you now, not at the ceiling'] },
     { v: 25, at: day(2026, 12, 24), t: 'Real friends', see: ['lobby', 'hall'], l: ['Bots run a lot faster: catching one is real work now', 'They have friends and explore the facility together', 'Hold your hand up next to one: high five', 'They copy you: jump, duck, dance, nod', 'Something rare in a hand brings a crowd', 'This screen shows what is new'] },
     { v: 24, at: day(2026, 12, 24), t: 'A real economy', see: ['shop'], l: ['Everything a bot has was really found, dug up, bought, mutated or traded', 'What you trade to a bot stays with that bot', 'Inspector: who found a thing, and every trade it went through', 'The bots carry on while nobody is here'] },
     { v: 23, at: day(2026, 12, 24), t: 'Luck for the Pro Plaza', see: [], l: ['The Search Machine in the Pro Plaza has 2.5x better luck', 'More rare items and more mutations turn up there'] },
@@ -8323,6 +8325,44 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   V.Links = { MQTT, BROKERS, ICE, Lock, Relay, Room, rid, now, b64, un64, inClaude: () => !!(globalThis.claude && globalThis.claude.use) };
 })(globalThis.V || (globalThis.V = {}));
 
+// ===== ident.js =====
+// Who is who. Every player has a User ID, and it stays the same whatever he calls himself. It is worked out from a key that only his own browser has and that
+// it does not give away: whoever shows up in a room under some ID has to sign something with the key it belongs to before anybody believes it. So nobody can
+// put on somebody else's. You find yours on the computer in the lobby and in front of the game
+(function (V) {
+  'use strict';
+  const ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', EC = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' }, KEY = 'gora.id', text = (s) => new TextEncoder().encode(s), now = () => performance.now();
+  // twelve letters and digits out of the public half of the key. No 0, O, 1 and I: people read them out to each other
+  const idOf = async (raw) => { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', raw)); let s = '', v = 0, n = 0; for (let i = 0; s.length < 12;) { if (n < 5) { v = (v << 8) | h[i++]; n += 8; } n -= 5; s += ABC[(v >> n) & 31]; v &= (1 << n) - 1; } return s.replace(/(.{4})(?=.)/g, '$1-'); };
+  // the store of this browser. put: only if there is nothing yet, so that two tabs that open at once end up with the same key
+  const store = (f) => new Promise((ok, no) => { let r; try { r = indexedDB.open('gora-id', 1); } catch (e) { return no(e); } r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onerror = () => no(r.error); r.onblocked = () => no(new Error('blocked')); r.onsuccess = () => { const db = r.result; let o; try { const t = db.transaction('k', 'readwrite'), s = t.objectStore('k'); t.oncomplete = () => { db.close(); ok(o); }; t.onerror = t.onabort = () => { db.close(); no(t.error); }; const g = s.get('key'); g.onsuccess = () => { o = g.result; if (!o && f) { s.put(f, 'key'); o = f; } }; } catch (e) { db.close(); no(e); } }; });
+  const fine = (k) => !!(k && k.privateKey && k.publicKey);
+  class Ident {
+    constructor(app) { this.app = app; this.id = ''; this.pub = ''; this.key = null; this.asked = new Map(); this.ready = this.open().catch((e) => { console.warn('user id', e); }); }
+    async open() {
+      const S = globalThis.crypto && crypto.subtle; if (!S) return; let k = null;
+      try { k = await store(); if (!fine(k)) k = await store(await S.generateKey(EC, false, ['sign', 'verify'])); if (!fine(k)) throw new Error('store'); }
+      catch (e) { // no such store here: then as text beside the other settings
+        let j = null; try { j = JSON.parse(localStorage.getItem(KEY)); } catch (x) {} const load = async (q) => ({ privateKey: await S.importKey('jwk', q, EC, false, ['sign']), publicKey: await S.importKey('jwk', { kty: q.kty, crv: q.crv, x: q.x, y: q.y }, EC, true, ['verify']) });
+        try { k = await load(j); } catch (x) { const n = await S.generateKey(EC, true, ['sign', 'verify']), q = await S.exportKey('jwk', n.privateKey); try { localStorage.setItem(KEY, JSON.stringify(q)); } catch (y) {} k = await load(q); }
+      }
+      const raw = new Uint8Array(await S.exportKey('raw', k.publicKey)); this.key = k; this.pub = V.Links.b64(raw); this.id = await idOf(raw); if (this.app.computer) this.app.computer.dirty = true;
+    }
+    // ---------- the others
+    say(asker, signer, n) { return text(['gora user id', this.app.net.code, asker, signer, n].join('|')); }
+    // he shows a key (crowd.js, card_). Whether it is his is asked when somebody wants to know
+    show(f, pub) { pub = typeof pub === 'string' && pub.length < 120 ? pub : ''; if (f.pub === pub) return; f.pub = pub; f.uid = ''; f.uk = null; f.uN = 0; f.uT = 0; if (!pub || !this.key) return; let raw; try { raw = V.Links.un64(pub); } catch (e) { return; } if (raw.length !== 65) return; crypto.subtle.importKey('raw', raw, EC, false, ['verify']).then(async (k) => { const id = await idOf(raw); if (f.pub === pub) { f.uk = k; f.uClaim = id; } }).catch(() => {}); }
+    // his User ID as soon as he has proved it, and '' until then
+    of(f) { if (f.uid) return f.uid; const N = this.app.net, t = now(); if (f.uk && N.link && f.uN < 8 && t > f.uT) { f.uN++; f.uT = t + 1500 * f.uN; f.uAsk = V.Links.rid(16); N.post(['U', 1, f.id, f.uAsk]); } return ''; }
+    heard(f, k, to, n, sig) {
+      const N = this.app.net; if (to !== N.id || typeof n !== 'string' || n.length > 40) return;
+      if (k === 1) { const a = this.asked.get(f.id) || [0, 0], t = now(); if (t - a[0] > 60000) { a[0] = t; a[1] = 0; } if (!this.key || ++a[1] > 12) return; this.asked.set(f.id, a); if (this.asked.size > 80) this.asked.delete(this.asked.keys().next().value); crypto.subtle.sign(SIG, this.key.privateKey, this.say(f.id, N.id, n)).then((s) => { if (N.link) N.post(['U', 2, f.id, n, V.Links.b64(new Uint8Array(s))]); }).catch(() => {}); return; }
+      if (k === 2 && n === f.uAsk && f.uk && typeof sig === 'string' && sig.length < 120) { let s; try { s = V.Links.un64(sig); } catch (e) { return; } const pub = f.pub; crypto.subtle.verify(SIG, f.uk, s, this.say(N.id, f.id, n)).then((ok) => { if (ok && f.pub === pub) { f.uid = f.uClaim; N.changed(); } }).catch(() => {}); }
+    }
+  }
+  V.Ident = Ident; V.userId = idOf;
+})(globalThis.V || (globalThis.V = {}));
+
 // ===== crowd.js =====
 // Everyone else in the room: real players, and the bots, monsters and bodies they all share.
 // The player who has been here longest runs the bots and the monsters. Whoever takes hold of a body runs that body, so it
@@ -8385,7 +8425,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     leave(quiet) { const l = this.link, was = this.guest; this.link = null; this.host_ = null; if (l) l.stop(); for (const f of this.list.values()) f.gone(); this.list.clear(); this.code = ''; this.mode = 'solo'; if (l && this.app.bank) this.app.bank.room(null); if (l) { this.take(null); if (was) { this.app.apes.begin(); if (this.app.round) this.app.round.visit(); } } if (!quiet) this.changed(); }
     lost() { this.leave(); this.mode = 'failed'; this.changed(); }
     changed() { this.app.computer && (this.app.computer.dirty = true); }
-    card(id, c) { if (id !== undefined) return this.card_(id, c); const S = this.app.me_; return { n: S.name, c: S.code.join(''), a: Math.round((now() - this.born) / 100) / 10, s: this.stamp, h: this.host_ || '', v: 4, m: S.chance || 5, b: S.beast || 'Stalker', p: this.app.bank ? this.app.bank.link.pid || '' : '', l: this.app.looks ? this.app.looks.code() : '', k: this.app.bank && this.app.bank.kind === 'server' ? this.app.bank.code_ || '' : '' }; }
+    card(id, c) { if (id !== undefined) return this.card_(id, c); const S = this.app.me_; return { n: S.name, c: S.code.join(''), a: Math.round((now() - this.born) / 100) / 10, s: this.stamp, h: this.host_ || '', v: 4, m: S.chance || 5, b: S.beast || 'Stalker', p: this.app.bank ? this.app.bank.link.pid || '' : '', l: this.app.looks ? this.app.looks.code() : '', k: this.app.bank && this.app.bank.kind === 'server' ? this.app.bank.code_ || '' : '', u: this.app.ident ? this.app.ident.pub : '' }; }
     // heard by whoever has typed the same code, in whatever version and mode: if you cannot meet, both of you are told why
     beacon() { return { b: V.BUILD, m: this.app.mode, n: this.app.me_.name || '' }; }
     // said in some Trading Plaza to all of them
@@ -8399,7 +8439,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     // ---------- called by the link
     up(id) { if (this.list.has(id)) return; const f = new Friend(this, id); this.list.set(id, f); f.fresh = true; this.changed(); }
     down(id) { const f = this.list.get(id); if (!f) return; this.list.delete(id); f.gone(); if (f.known) this.app.hud.say((f.name || 'Someone') + ' left', 2200); this.elect(); this.take(id); this.changed(); }
-    card_(id, c) { const f = this.list.get(id); if (!f || !c) return; f.age = +c.a || 0; f.since = now() - f.age * 1000; f.stamp = +c.s || Date.now() - f.age * 1000; f.hostSays = String(c.h || ''); f.pid = String(c.p || '').slice(0, 20); f.lookS = String(c.l || '').slice(0, 120); f.bcode = String(c.k || '').replace(/[^A-Z0-9]/g, '').slice(0, 6); f.chance = M.clamp(c.m | 0, 5, 100); f.beast = V.BEASTS.includes(c.b) ? c.b : 'Stalker'; const n = V.cleanName(c.n), code = String(c.c || '').replace(/[^0-9]/g, '').padEnd(3, '5').slice(0, 3).split('').map(Number); if (n !== f.name || code.join() !== f.code.join()) { f.name = n; f.code = code; f.tag = null; if (f.body) f.body.fur = V.furOf(code); this.changed(); } if (!f.known) { f.known = true; if (this.app.hud) this.app.hud.say((n || 'Someone') + ' joined', 2200); this.hello(f); } this.elect(); }
+    card_(id, c) { const f = this.list.get(id); if (!f || !c) return; f.age = +c.a || 0; f.since = now() - f.age * 1000; f.stamp = +c.s || Date.now() - f.age * 1000; f.hostSays = String(c.h || ''); f.pid = String(c.p || '').slice(0, 20); f.lookS = String(c.l || '').slice(0, 120); if (this.app.ident) this.app.ident.show(f, c.u); f.bcode = String(c.k || '').replace(/[^A-Z0-9]/g, '').slice(0, 6); f.chance = M.clamp(c.m | 0, 5, 100); f.beast = V.BEASTS.includes(c.b) ? c.b : 'Stalker'; const n = V.cleanName(c.n), code = String(c.c || '').replace(/[^0-9]/g, '').padEnd(3, '5').slice(0, 3).split('').map(Number); if (n !== f.name || code.join() !== f.code.join()) { f.name = n; f.code = code; f.tag = null; if (f.body) f.body.fur = V.furOf(code); this.changed(); } if (!f.known) { f.known = true; if (this.app.hud) this.app.hud.say((n || 'Someone') + ' joined', 2200); this.hello(f); } this.elect(); }
     // tell a newcomer what has already happened to you
     hello(f) { if (this.app.things) this.app.things.hello(); const b = this.app.me; if (b && b.open) this.post(['s', [...b.st].join(''), b.org.map((o) => o.st).join('')]); }
     // whoever has been here longest runs the shared things. Everyone compares the same numbers, so everyone comes to the same
@@ -8457,6 +8497,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
         case 'T': if (A.things) A.things.heard(f, [a, b, c, d, ...r]); break; // things, ore, machines, flashlights
         case 'D': if (A.dealers) A.dealers.heard(f, a, b, c, d); break; // what a trader says, or that somebody calls one
         case 'M': if (A.mates) A.mates.heard(f, a, b, c, d); break; // what the bots do together
+        case 'U': if (A.ident) A.ident.heard(f, a, b, c, d); break; // who somebody is (ident.js)
         case 'F': if (A.fair) A.fair.heard(a); break; // from a plaza to a plaza, where there is no way to the others
         case 'E': if (f.id === this.host_) this.entity(f, a, [b, c, d, ...r]); break;
         default:
@@ -8585,11 +8626,11 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
 })(globalThis.V || (globalThis.V = {}));
 
 // ===== computer.js =====
-// The computer in the lobby. Press its keys with your fingers: NAME, ROOM, MIC, COLOR and CHEESE along the top, then type.
+// The computer in the lobby. Press its keys with your fingers: NAME, ROOM, MIC, COLOR, CHEESE and USER ID along the top, then type.
 (function (V) {
   'use strict';
   const M = V.m, U = V.UI, W = 768, H = 576, SC = 1.5, GRN = '#7dff9a', DIM = '#56b877', HOT = '#efffee', AMB = '#ffcf6b', RED = '#ff7a63', HUE = '#4dff8a';
-  const PAGES = ['NAME', 'ROOM', 'MIC', 'COLOR', 'CHEESE'], PICS = ['user', 'people2', 'mic', 'drop', 'cheese'], CHZ = '#ffd23f';
+  const PAGES = ['NAME', 'ROOM', 'MIC', 'COLOR', 'CHEESE', 'USER ID'], PICS = ['user', 'people2', 'mic', 'drop', 'cheese', 'id'], IDS = 8, CHZ = '#ffd23f';
   class Computer {
     constructor(app) {
       this.app = app; const C = (this.C = V.COMPUTER), q = (this.q = M.qyaw(C.yaw)), P = (p) => M.add(C.at, M.qrot(q, p)), tip = (this.tip = M.qmul(q, M.qaxis([1, 0, 0], C.tilt))); this.o = P(C.board); this.iq = M.qconj(tip); this.at = P([0, 0.7, 0.2]);
@@ -8603,15 +8644,16 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
       this.t += dt; const L = this.app.loco.headW, near = M.dist(L, this.at) < 2.2; if (near) for (let i = 0; i < 2; i++) { let hit = null; for (const p of tips[i] || []) { const d = M.qrot(this.iq, M.sub(p, this.o)), x = d[0] + this.C.w / 2, z = d[2] + this.C.d / 2, y = d[1] - 0.014; if (x < -0.01 || x > this.C.w + 0.01 || z < -0.01 || z > this.C.d + 0.01 || y < -0.09) continue; const k = this.C.keys.find((k) => x >= k.x && x < k.x + k.w && z >= k.z && z < k.z + k.d); if (k && y < (this.down[i] ? 0.022 : 0.006)) { hit = k; if (k === this.down[i]) break; } } if (hit && !this.down[i] && this.t - (this.upT || 0) > 0.05) { this.press(hit.t, i, hit); this.down[i] = hit; } else if (!hit && this.down[i]) { this.down[i] = null; this.upT = this.t; } }
       const want = this.down[0] || this.down[1]; if (want !== this.lit) { this.lit = want; this.keys(); this.app.gfx.update(this.tK, this.kb); } if (this.msg && this.t > this.msgT) { this.msg = ''; this.dirty = true; }
       // redrawn only when something on it has changed; the cursor blinks while somebody stands at it
-      this.next -= dt; if (this.next <= 0 || this.dirty) { this.next = near && this.page === 'MIC' ? 0.12 : 0.45; const far = M.dist(L, this.at) > 9, N = this.app.net, sig = far ? this.sig : [this.page, this.app.bank.ambers, N && N.mode, N && N.code, N && N.list.size, near ? Math.floor(this.t * 2.2) % 2 : 0, near && this.page === 'MIC' ? this.t : 0, N && N.on ? this.friends().map((f) => f.name + (f.muted ? 1 : 0)).join() : '', !far && this.page === 'ROOM' && N && N.on ? this.lines().map((q) => q.join()).join() + this.servers() : ''].join('|'); if (this.dirty || sig !== this.sig) { this.sig = sig; this.dirty = false; this.draw(); this.app.gfx.update(this.tS, this.scr); } }
+      this.next -= dt; if (this.next <= 0 || this.dirty) { this.next = near && this.page === 'MIC' ? 0.12 : 0.45; const far = M.dist(L, this.at) > 9, N = this.app.net, sig = far ? this.sig : [this.page, this.app.bank.ambers, N && N.mode, N && N.code, N && N.list.size, near ? Math.floor(this.t * 2.2) % 2 : 0, near && this.page === 'MIC' ? this.t : 0, N && N.on ? this.friends().map((f) => f.name + (f.muted ? 1 : 0)).join() : '', !far && this.page === 'ROOM' && N && N.on ? this.lines().map((q) => q.join()).join() + this.servers() : '', !far && this.page === 'USER ID' ? this.ids().join() : ''].join('|'); if (this.dirty || sig !== this.sig) { this.sig = sig; this.dirty = false; this.draw(); this.app.gfx.update(this.tS, this.scr); } }
     }
     press(k, hand, key) {
       const A = this.app, me = this.me, N = A.net; A.pulse(hand, 0.5, 25); A.at('key', M.add(this.o, M.qrot(this.tip, [key.x + key.w / 2 - this.C.w / 2, 0.02, key.z + key.d / 2 - this.C.d / 2])), 0.9, 0.94 + Math.random() * 0.12); this.dirty = true;
-      if (PAGES.includes(k)) { this.page = k; this.buf = ''; this.code = null; this.msg = ''; return; } const ch = k === 'SPACE' ? ' ' : k;
+      if (PAGES.includes(k)) { this.page = k; this.pg = 0; this.buf = ''; this.code = null; this.msg = ''; return; } const ch = k === 'SPACE' ? ' ' : k;
       if (this.page === 'NAME') { if (k === 'DEL') this.buf = this.buf.slice(0, -1); else if (k === 'ENTER') { const n = V.cleanName(this.buf); if (!n) return this.say('TYPE A NAME FIRST', RED); me.name = n; A.saveMe(); this.buf = ''; this.say('HELLO, ' + n, HOT); } else if (this.buf.length < 12) this.buf += ch; }
       else if (this.page === 'ROOM') { if (k === 'DEL') this.buf = this.buf.slice(0, -1); else if (k === 'ENTER') { const r = this.buf.replace(/[^A-Z0-9]/g, ''); if (r) { this.buf = ''; me.room = r; A.saveMe(); if (N.on && N.code.toUpperCase() === r) return this.say('YOU ARE ALREADY IN IT'); this.say('JOINING ' + r + '...', HOT); N.join(r); } else if (N.on) { me.room = ''; A.saveMe(); N.leave(); this.say('YOU LEFT THE ROOM'); } else this.say('TYPE A CODE FIRST', RED); } else if (this.buf.length < 12 && ch !== ' ' && ch !== '-') this.buf += ch; }
       else if (this.page === 'MIC') { if (k === 'ENTER' || k === 'SPACE') { const on = !A.talk.on; A.talk.set(on).then((ok) => { this.say(ok === 'on' ? 'MICROPHONE ON' : ok === 'off' ? 'MICROPHONE OFF' : ok === 'none' ? 'NO MICROPHONE FOUND' : 'ALLOW THE MIC ON THE PAGE FIRST', ok === 'on' || ok === 'off' ? HOT : RED); }); } else if (/^[0-9]$/.test(k)) { const f = this.friends()[(+k + 9) % 10]; if (f) { f.muted = !f.muted; this.say((f.muted ? 'MUTED ' : 'UNMUTED ') + (f.name || 'APE')); } } }
       else if (this.page === 'CHEESE') { if (k === 'ENTER' || k === 'SPACE') { me.cheese = !me.cheese; V.cheese = me.cheese; A.saveMe(); this.say(me.cheese ? 'CHEESE MODE ON' : 'CHEESE MODE OFF', me.cheese ? CHZ : HOT); } else this.say('PRESS ENTER', AMB); }
+      else if (this.page === 'USER ID') { const n = Math.ceil(this.friends().length / IDS); if (k === 'ENTER' && n > 1) this.pg = (this.pg + 1) % n; else this.say('NOTHING TO TYPE HERE'); }
       else if (this.page === 'COLOR') { if (/^[0-9]$/.test(k)) { this.code = (this.code && this.code.length < 3 ? this.code : []).concat(+k); if (this.code.length === 3) { me.code = this.code; this.code = null; A.saveMe(); A.paint(); this.say('COLOR SAVED', HOT); } } else if (k === 'DEL') this.code = this.code && this.code.length > 1 ? this.code.slice(0, -1) : null; else if (k !== 'ENTER') this.say('NUMBERS ONLY: 0 TO 9', RED); }
     }
     // everybody in the room and how he is reached: name, words, colour. And those with the same code who cannot get in here
@@ -8619,13 +8661,15 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
       const N = this.app.net, t = performance.now(), W = { direct: ['DIRECT', GRN], relay: ['RELAY', AMB], room: ['HERE', GRN], none: ['NO SIGNAL', RED] }; return [[this.me.name || 'YOU', 'YOU', HOT], ...this.friends().map((f) => { const h = N.link && N.link.how ? N.link.how(f.id) : { way: 'none' }, w = t - f.seen > 3500 ? W.none : W[h.way] || W.none; return [f.name || 'APE', w[0] + (h.ms !== null && h.ms !== undefined && w !== W.none ? ' ' + Math.min(9999, h.ms < 100 ? h.ms : Math.round(h.ms / 10) * 10) + ' MS' : ''), w[1]]; }), ...N.others.map((q) => [q.n, q.b < V.BUILD ? 'OLD VERSION' : q.b > V.BUILD ? 'NEWER VERSION' : q.m === 'btm' ? 'IN BE THE MONSTER' : q.m === 'plaza' ? 'IN THE PLAZA' : 'IN NORMAL MODE', RED])];
     }
     servers() { const N = this.app.net, i = N && N.link && N.link.info ? N.link.info() : null; return i && i.of ? `SERVERS ${i.relays}/${i.of}` : ''; }
+    // the page of User IDs that is open: name, his User ID (nothing until he has proved it)
+    ids() { const I = this.app.ident, L = this.app.net ? this.friends() : [], n = Math.ceil(L.length / IDS); if (!(this.pg < n)) this.pg = 0; return L.slice(this.pg * IDS, (this.pg + 1) * IDS).map((f) => [f.name || 'APE', I.of(f)]); }
     friends() { return [...this.app.net.list.values()].filter((f) => f.known).sort((a, b) => a.since - b.since); }
     draw() {
       const x = this.scr.getContext('2d'), A = this.app, me = this.me, N = A.net, F = N ? this.friends() : [], blink = Math.floor(this.t * 2.2) % 2; x.setTransform(SC, 0, 0, SC, 0, 0); U.pane(x, W, H, HUE, 0.15);
       const T = (t, px, py, s, c = GRN, al = 'left', w) => { x.font = U.MONO(s); x.textAlign = al; x.textBaseline = 'alphabetic'; x.fillStyle = c; x.fillText(t, px, py, w); }, box = (a, b, w, h, k = 0.07, e = 0.28, hue = HUE) => U.card(x, a, b, w, h, 12, hue, k, e);
       // a line to type in, with a blinking block at the end; a key drawn as a key; what it does beside it
       const field = (b, h, s) => { box(30, b, 708, h, 0.05, 0.75); T(this.buf, 52, b + h / 2 + s * 0.34, s, HOT, 'left', 620); if (blink) { x.fillStyle = GRN; x.fillRect(56 + Math.min(620, x.measureText(this.buf).width), b + h / 2 - s * 0.40, s * 0.46, s * 0.80); } }, key = (k, a, b, t, c = '#a9e6bd') => { x.font = U.MONO(24); const w = x.measureText(k).width + 26; U.rr(x, a, b - 27, w, 38, 8); x.fillStyle = U.rgba(HUE, 0.20); x.fill(); x.lineWidth = 2; x.strokeStyle = U.rgba(HUE, 0.7); x.stroke(); T(k, a + w / 2, b, 24, HOT, 'center'); T(t, a + w + 16, b, 27, c, 'left', W - 46 - a - w); };
-      PAGES.forEach((p, i) => { const on = p === this.page, a = 30 + i * 143.2; U.rr(x, a, 22, 135, 56, 12); x.fillStyle = on ? GRN : U.rgba(HUE, 0.10); x.fill(); const c = on ? '#04210e' : '#8fdca8'; U.icon(x, PICS[i], a + 22, 50, 25, c); T(p, a + 84, 59, 26, c, 'center', 84); });
+      { x.font = U.MONO(24); const tw = PAGES.map((p) => x.measureText(p).width), sp = (708 - 5 * (PAGES.length - 1) - tw.reduce((q, v) => q + v, 0)) / PAGES.length; let a = 30; PAGES.forEach((p, i) => { const on = p === this.page, w = tw[i] + sp; U.rr(x, a, 22, w, 56, 12); x.fillStyle = on ? GRN : U.rgba(HUE, 0.10); x.fill(); const c = on ? '#04210e' : '#8fdca8'; U.icon(x, PICS[i], a + 21, 50, 23, c); T(p, a + w - 9, 59, 24, c, 'right', w - 44); a += w + 5; }); }
       const status = !N || N.mode === 'solo' ? 'NOT IN A ROOM' : N.mode === 'joining' ? 'CONNECTING...' : N.mode === 'failed' ? 'NO CONNECTION' : N.mode === 'full' ? 'THAT ROOM IS FULL' : 'ROOM ' + N.code.toUpperCase(), bad = N && (N.mode === 'failed' || N.mode === 'full'), n = 1 + F.length;
       if (this.page === 'NAME') { box(30, 98, 708, 132); U.icon(x, 'user', 88, 164, 76, GRN); T('YOUR NAME', 146, 136, 26, DIM); T(me.name || 'NO NAME YET', 146, 198, 62, HOT, 'left', 560); U.purse(x, A.bank.ambers, 724, 130, 25); T('TYPE A NEW ONE', 32, 282, 28, DIM); field(298, 92, 60); key('ENTER', 32, 440, 'SAVES IT'); }
       else if (this.page === 'ROOM') {
@@ -8634,13 +8678,17 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
       else if (this.page === 'MIC') {
         const K = A.talk, on = K && K.on, c = on ? GRN : RED, l = K ? K.level : 0; box(30, 94, 708, 134, 0.07, 0.28, on ? HUE : RED); U.icon(x, 'mic', 84, 146, 72, c); T('MICROPHONE', 136, 132, 26, DIM); T(on ? 'ON' : 'OFF', 136, 184, 54, on ? HOT : RED); key('ENTER', 430, 156, on ? 'TURNS IT OFF' : 'TURNS IT ON'); for (let i = 0; i < 40; i++) { x.fillStyle = i / 40 < l ? (i > 33 ? RED : i > 26 ? AMB : GRN) : U.rgba(HUE, 0.13); x.fillRect(46 + i * 16.95, 200, 12.5, 14); }
         T(F.length ? 'PRESS A NUMBER TO MUTE SOMEONE' : 'OTHERS HEAR YOU WHEN YOU ARE CLOSE', 32, 266, 27, '#a9e6bd', 'left', 704); F.slice(0, 10).forEach((f, i) => { const a = 30 + (i & 1) * 359, b = 280 + (i >> 1) * 38; box(a, b, 349, 33, f.muted ? 0.03 : 0.08, 0); T(String((i + 1) % 10), a + 22, b + 25, 26, HOT, 'center'); T(f.name || 'APE', a + 46, b + 25, 26, f.muted ? '#6d8f7a' : GRN, 'left', 210); if (f.muted) T('MUTED', a + 338, b + 24, 22, RED, 'right'); }); }
+      else if (this.page === 'USER ID') {
+        const I = A.ident, L = this.ids(), pages = Math.ceil(F.length / IDS); box(30, 98, 708, 132); U.icon(x, 'id', 90, 164, 86, GRN); T('YOUR USER ID', 152, 136, 26, DIM); T(I.id || 'NOT ON THIS PAGE', 152, 202, 64, HOT, 'left', 566); T('IT STAYS THE SAME WHEN YOU CHANGE YOUR NAME,', 32, 268, 26, '#a9e6bd', 'left', 704); T('AND NOBODY ELSE CAN USE IT', 32, 300, 26, '#a9e6bd', 'left', 704);
+        if (F.length) { T('IN THIS ROOM', 32, 348, 26, DIM); if (pages > 1) key('ENTER', 500, 348, 'MORE ' + (this.pg + 1) + '/' + pages); L.forEach(([q, u], i) => { const a = 30 + (i & 1) * 359, b = 364 + (i >> 1) * 38; box(a, b, 349, 33, 0.08, 0); T(q, a + 12, b + 25, 24, GRN, 'left', 142); T(u || 'CHECKING', a + 338, b + 24, 21, u ? HOT : DIM, 'right', 184); }); }
+        else { T('TO COPY IT, TAP IT ON THE PAGE WHERE YOU PRESS ENTER VR', 32, 368, 26, DIM, 'left', 704); T("IN A ROOM YOU SEE EVERYBODY ELSE'S HERE, TOO", 32, 402, 26, DIM, 'left', 704); } }
       else if (this.page === 'CHEESE') {
         const on = !!me.cheese; box(30, 98, 708, 156, on ? 0.12 : 0.07, on ? 0.6 : 0.28, on ? CHZ : HUE); U.icon(x, 'cheese', 114, 178, 124, on ? CHZ : '#6fae86'); T('CHEESE MODE', 204, 142, 30, DIM); T(on ? 'ON' : 'OFF', 204, 226, 88, on ? '#ffe98f' : HOT); key('ENTER', 420, 212, on ? 'TURNS IT OFF' : 'TURNS IT ON');
         ['BLOOD AND GORE TURN INTO CHEESE,', '5 TIMES AS MANY STRINGS,', 'AND THEY STRETCH 5 TIMES AS FAR'].forEach((t, i) => T(t, 32, 304 + i * 38, 31, '#a9e6bd', 'left', 704)); T('ONLY YOU SEE IT. EVERY PLAYER HAS THEIR OWN SWITCH', 32, 426, 25, DIM, 'left', 704); }
       else {
         const c = this.code || me.code, show = [0, 1, 2].map((i) => (this.code ? (c[i] === undefined ? '' : c[i]) : me.code[i])); T('YOUR COLOR', 32, 126, 28, DIM); [['RED', RED], ['GREEN', GRN], ['BLUE', '#7db4ff']].forEach(([t, k], i) => { const a = 30 + i * 146, now = i === (this.code ? this.code.length : -1); U.card(x, a, 142, 134, 158, 14, k, now ? 0.20 : 0.08, now ? 1 : 0.45, now ? 4 : 2); if (show[i] !== '') T(String(show[i]), a + 67, 246, 108, HOT, 'center'); else if (blink) { x.fillStyle = k; x.fillRect(a + 42, 180, 50, 66); } T(t, a + 67, 284, 26, k, 'center'); });
         this.face(x, 604, 206, V.furOf(show.map((v) => (v === '' ? 0 : +v)))); T('TYPE THREE NUMBERS, 0 TO 9', 32, 358, 29, '#a9e6bd'); [['900', 'RED', '#ff6a55'], ['090', 'GREEN', '#6df08c'], ['999', 'WHITE', '#ffffff']].forEach(([k, t, q], i) => { const a = 32 + i * 236; x.fillStyle = q; x.beginPath(); x.arc(a + 12, 404, 11, 0, 7); x.fill(); T(k + ' ' + t, a + 34, 414, 28, '#a9e6bd'); }); }
-      if (this.msg) { box(30, 462, 708, 56, 0.16, 0.6, this.msgC === HOT ? HUE : this.msgC); T(this.msg, W / 2, 501, 33, this.msgC, 'center', 680); } x.fillStyle = U.rgba(HUE, 0.25); x.fillRect(30, 532, 708, 1.5); T(status === 'NOT IN A ROOM' ? 'GORA' : status, 32, 558, 22, DIM); if (this.page === 'ROOM' && N && N.on) T([this.servers(), 'VERSION ' + V.BUILD].filter(Boolean).join('   '), 736, 558, 22, DIM, 'right'); if (this.page === 'NAME' && A.bank.code) T('PLAYER CODE ' + A.bank.code, 736, 558, 22, DIM, 'right'); U.finish(x, W, H, HUE); x.setTransform(1, 0, 0, 1, 0, 0);
+      if (this.msg) { box(30, 462, 708, 56, 0.16, 0.6, this.msgC === HOT ? HUE : this.msgC); T(this.msg, W / 2, 501, 33, this.msgC, 'center', 680); } x.fillStyle = U.rgba(HUE, 0.25); x.fillRect(30, 532, 708, 1.5); T(status === 'NOT IN A ROOM' ? 'GORA' : status, 32, 558, 22, DIM); if (this.page === 'ROOM' && N && N.on) T([this.servers(), 'VERSION ' + V.BUILD].filter(Boolean).join('   '), 736, 558, 22, DIM, 'right'); if (this.page === 'NAME' && A.ident.id) T('USER ID ' + A.ident.id, 736, 558, 22, DIM, 'right'); U.finish(x, W, H, HUE); x.setTransform(1, 0, 0, 1, 0, 0);
     }
     // you, in the colour that you are typing
     face(x, a, b, f) {
@@ -8804,6 +8852,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   app.me_ = { name: '', code: null, room: '' }; try { Object.assign(app.me_, JSON.parse(localStorage.getItem('gora.me') || '{}')); } catch (e) {}
   app.me_.name = V.cleanName(app.me_.name) || 'APE ' + (100 + ((Math.random() * 900) | 0)); if (!Array.isArray(app.me_.code) || app.me_.code.length !== 3) app.me_.code = [[4, 2, 1], [2, 4, 1], [1, 3, 6], [6, 3, 1], [5, 1, 1], [3, 1, 4], [6, 5, 3], [2, 2, 2]][(Math.random() * 8) | 0]; app.me_.code = app.me_.code.map((v) => M.clamp(Math.round(+v || 0), 0, 9));
   app.mode = app.me_.mode === 'btm' ? 'btm' : 'free'; // free roam, or Be the Monster (rounds.js)
+  app.ident = new V.Ident(app);
   app.saveMe = () => { try { localStorage.setItem('gora.me', JSON.stringify(app.me_)); } catch (e) {} if (app.computer) app.computer.dirty = true; }; app.paint = () => { if (app.me) app.me.fur = V.furOf(app.me_.code); };
   const applySettings = () => { app.loco.offset = S.height; app.loco.armScale = S.arm; app.rig.setTilt(S.tilt); app.snd.settings(); app.panel.dirty = true; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   app.set = (k, v, lo, hi) => { S[k] = typeof v === 'number' ? M.clamp(Math.round(v * 100) / 100, lo, hi) : v; applySettings(); };
@@ -8840,7 +8889,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     requestAnimationFrame(preview);
     let ok = false; try { ok = !!navigator.xr && (await navigator.xr.isSessionSupported('immersive-vr')); } catch (e) {}
     if (ok) {
-      $('go').hidden = $('mic').hidden = false; note(''); app.micChanged();
+      $('go').hidden = $('mic').hidden = false; note(''); app.micChanged(); app.ident.ready.then(() => { if (!app.ident.id) return; $('uid').querySelector('b').textContent = app.ident.id; $('uid').hidden = false; });
       if (app.granted || !(await enter(true))) if (navigator.xr.offerSession) navigator.xr.offerSession('immersive-vr', OPTS).then(start).catch(() => {});
     } else note(navigator.xr ? 'No headset found. Open this page in your headset\u2019s browser.' : 'Open this page in your headset\u2019s browser to play.');
   }
@@ -9087,6 +9136,8 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   setInterval(app.drop, 1000);
   setInterval(() => { if (app.ready) newer(); }, 240000); setTimeout(newer, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden && app.ready) newer(); });
 
-  const other = (e) => e.target && e.target.closest && e.target.closest('#mic, claude-share'); addEventListener('pointerup', (e) => { if (other(e)) return; if (app.ready && !$('go').hidden) enter(false); }); addEventListener('keydown', (e) => { if (other(e)) return; if (app.ready && !$('go').hidden && (e.key === 'Enter' || e.key === ' ')) enter(false); });
+  // a tap on your User ID copies it
+  $('uid').addEventListener('click', async () => { const id = app.ident.id, s = $('uid').querySelector('span'); let ok = false; try { await navigator.clipboard.writeText(id); ok = true; } catch (e) { const t = document.createElement('textarea'); t.value = id; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try { ok = document.execCommand('copy'); } catch (x) {} t.remove(); } s.textContent = ok ? 'Copied' : 'Write it down'; clearTimeout(app.uidT); app.uidT = setTimeout(() => { s.textContent = 'Copy'; }, 2500); });
+  const other = (e) => e.target && e.target.closest && e.target.closest('#mic, #uid, claude-share'); addEventListener('pointerup', (e) => { if (other(e)) return; if (app.ready && !$('go').hidden) enter(false); }); addEventListener('keydown', (e) => { if (other(e)) return; if (app.ready && !$('go').hidden && (e.key === 'Enter' || e.key === ' ')) enter(false); });
   load().catch((e) => { console.error(e); note('Could not load: ' + e.message); });
 })(globalThis.V || (globalThis.V = {}));
