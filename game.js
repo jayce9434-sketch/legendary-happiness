@@ -7,7 +7,7 @@
   'use strict';
   const M = (V.m = {});
   // which version this is. Only the same ones meet in a room. V.HASH: what is in each file, so nobody gets an old one from his browser's memory after an update
-  V.BUILD = 21; V.url = (f) => (V.HASH && V.HASH[f] ? f + '?v=' + V.HASH[f] : f);
+  V.BUILD = 22; V.url = (f) => (V.HASH && V.HASH[f] ? f + '?v=' + V.HASH[f] : f);
 
   M.v = (x = 0, y = 0, z = 0) => [x, y, z];
   M.copy = (a, o = [0, 0, 0]) => ((o[0] = a[0]), (o[1] = a[1]), (o[2] = a[2]), o);
@@ -2827,9 +2827,14 @@ void main(){ vec3 z = normalize(uCam - aPos), t = normalize(aNrm), x = cross(t, 
 void main(){ ${clip ? CUT : ''} float s = clamp(vUV.y, -1.0, 1.0), k = floor(vUV.w + 0.5); float th = 1.0; if (k < 0.5) { float x = vUV.x, w = sqrt(max(1.0 - x * x, 0.0)) * (x < 0.0 ? 1.0 - 0.72 * smoothstep(0.0, -1.0, x) : 1.0); if (abs(s) > w) discard; th = w; s /= max(w, 0.001); }
   vec3 n = vX * s + vZ * sqrt(max(1.0 - s * s, 0.0)); if (k < 0.5) { n = normalize(n * sqrt(max(1.0 - vUV.x * vUV.x, 0.0)) + vT * vUV.x); th *= sqrt(max(1.0 - s * s, 0.0)); } vec3 e = uCam - vW; float dist = length(e); vec3 v = e / dist, a = vCol.rgb;
   if (k > 4.5) { float g = atan(dot(n, vRef), dot(n, cross(vT, vRef))) * 0.15915; a *= texture(uSkin, vec3(vUV.x, g, k)).rgb; }
-  if (uCheese > 0.5) { float q = sqrt(max(1.0 - s * s, 0.0)), l = k < 0.5 ? 0.62 + 0.34 * (1.0 - th) : k > 4.5 ? 0.25 + 0.75 * dot(a, vec3(0.5, 0.35, 0.15)) : 0.60 + 0.28 * (1.0 - q); vec3 h = cheese(l); o = vec4(tone(raw(h * (0.55 + 0.45 * q), n, vW, 0.42, v, dist) + air(vW - v * 0.4) * h * 0.12 * (1.0 - q)), 1.0); return; }
+  if (uCheese > 0.5) { float q = sqrt(max(1.0 - s * s, 0.0)), l = k < 0.5 ? 0.62 + 0.34 * (1.0 - th) : k > 4.5 ? 0.25 + 0.75 * dot(a, vec3(0.5, 0.35, 0.15)) : 0.60 + 0.28 * (1.0 - q) + (k > 1.5 && k < 2.5 ? vCol.r * 0.26 - 0.12 : 0.0); vec3 h = cheese(l); o = vec4(tone(raw(h * (0.55 + 0.45 * q), n, vW, 0.42, v, dist) + air(vW - v * 0.4) * h * 0.12 * (1.0 - q)), 1.0); return; }
   if (k < 0.5) { a = mix(vec3(0.62, 0.030, 0.022), vec3(0.085, 0.0016, 0.0020), smoothstep(0.05, 0.85, th)); vec3 lt = air(vW - v * 0.4); vec3 c = raw(a, n, vW, 1.0, v, dist) + lt * vec3(0.30, 0.010, 0.008) * pow(1.0 - th, 2.0); o = vec4(tone(c), 1.0); return; }
   a *= a * (0.42 + 0.58 * sqrt(max(1.0 - s * s, 0.0))); o = vec4(tone(raw(a * (k > 5.5 && k < 6.5 ? 0.78 : 0.6), n, vW, vCol.a * 0.9, v, dist)), 1.0); }`];
+    // the thin strings of Cheese Mode (cheese.js): one strip for each, bent through its four points. They are never thinner than you can see
+    const thread = (clip) => [HEAD + `in vec3 aPos; in vec4 aUV, aCol, aJ, aWt; uniform mat4 uVP; uniform vec3 uCam; out vec3 vW, vX, vZ, vT; out vec4 vCol, vUV; flat out vec3 vRef;
+void main(){ float u = aPos.x, v = 1.0 - u, s = abs(aJ.w), hang = step(aJ.w, 0.0); vec3 a = aUV.xyz, d = aWt.xyz, b = (-5.0 * a + 18.0 * aCol.xyz - 9.0 * aJ.xyz + 2.0 * d) / 6.0, c = (2.0 * a - 9.0 * aCol.xyz + 18.0 * aJ.xyz - 5.0 * d) / 6.0; vec3 p = v * v * v * a + 3.0 * v * v * u * b + 3.0 * v * u * u * c + u * u * u * d, t = v * v * (b - a) + 2.0 * v * u * (c - b) + u * u * (d - c); float l = length(t); t = l > 1e-6 ? t / l : vec3(0.0, -1.0, 0.0);
+  float e0 = v * v, e1 = u * u; e0 *= e0; e0 *= e0; e1 *= e1; e1 *= e1; float w = aCol.w * (1.0 + 0.28 * sin(u * 15.0 + s * 60.0)) + (aUV.w - aCol.w) * e0 + (aWt.w - aCol.w) * e1; vec3 z = uCam - p; float far = length(z); z /= far; w = max(w, far * 0.00042) * mix(1.0, sqrt(clamp((1.0 - u) * 7.0, 0.0, 1.0)), hang);
+  vec3 x = cross(t, z); l = length(x); x = l > 0.05 ? x / l : normalize(cross(vec3(0.3, 1.0, 0.2), z)); vX = x; vZ = normalize(cross(x, t)); vT = t; vUV = vec4(0.0, aPos.y, w, 2.0); vCol = vec4(fract(s * 7.3)); vRef = vec3(0.0, 0.0, 1.0); vW = p + x * aPos.y * w; gl_Position = uVP * vec4(vW, 1.0); }`, strand(clip)[1]];
     const mark = [HEAD + `in vec2 aUV; in vec3 aPos, aNrm, aCol; in vec4 aJ; uniform mat4 uVP; out vec3 vW, vA, vB; out vec2 vUV; flat out vec4 vD;
 void main(){ vec2 q = aUV * 2.0 - 1.0; vW = aPos + aNrm * q.x + aCol * q.y; vA = normalize(aNrm); vB = normalize(aCol); vec2 c = vec2(mod(aJ.x + 0.01, 4.0), floor(aJ.x * 0.25 + 0.01)); vUV = (floor(c) + aUV * 0.985 + 0.0075) * 0.25; vD = aJ; gl_Position = uVP * vec4(vW, 1.0); }`,
     HEAD + LIGHT + WET + `uniform sampler2D uBlood, uNoise; in vec3 vW, vA, vB; in vec2 vUV; flat in vec4 vD; out vec4 o;
@@ -2839,7 +2844,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   if (vD.w > 0.5) { vec2 m = vUV * 4.0 - floor(vUV * 4.0) - 0.5; float yk = smoothstep(0.155, 0.13, length(m + (t.gb - 0.5) * 0.05)); vec3 e2 = mix(vec3(0.60, 0.58, 0.47), vec3(0.84, 0.33, 0.012) * (0.85 + 0.3 * g), yk); vec2 dm = yk > 0.0 ? m * 5.0 : b; vec3 en = normalize(N + vA * dm.x * 0.8 + vB * dm.y * 0.8 + (vA * b.x + vB * b.y) * (1.0 - yk)); GK = 0.7; o = vec4(tone(raw(e2, en, vW, 0.75 * vD.z + 0.1, v, dist)), a * mix(0.58, 0.98, yk)); return; }
   GK = 0.12; float k = exp(-h * 3.4), rim = smoothstep(0.30, 0.06, h); vec3 fresh = mix(vec3(0.040, 0.0008, 0.0010), vec3(0.185, 0.0045, 0.0038), k), old = mix(vec3(0.021, 0.0058, 0.0040), vec3(0.074, 0.0205, 0.0115), k) * (1.0 - 0.45 * rim); vec3 c = uCheese > 0.5 ? cheese(mix(0.16, 0.40, vD.z) + 0.44 * k + 0.16 * (g - 0.5)) * (1.0 - 0.25 * rim * (1.0 - vD.z)) : mix(old, fresh, vD.z) * (0.85 + 0.3 * g);
   o = vec4(tone(raw(c, n, vW, mix(0.08, 0.60, vD.z) * smoothstep(0.04, 0.45, h), v, dist)), a * mix(0.97, 0.74, k * smoothstep(0.35, 0.0, h))); }`];
-    return { ape: ape(false), apeM: ape(true), fur: fur(false), furM: fur(true), inside: inside(false), insideM: inside(true), strand: strand(false), strandM: strand(true), mark, ghost };
+    return { ape: ape(false), apeM: ape(true), fur: fur(false), furM: fur(true), inside: inside(false), insideM: inside(true), strand: strand(false), strandM: strand(true), thread: thread(false), threadM: thread(true), mark, ghost };
   }
 
   // parts with hair on them: every one of your own that you can see, the big ones on others
@@ -2860,6 +2865,8 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
       this.sv = new Float32Array(VERTS * 12); this.sb = new Uint8Array(this.sv.buffer); this.sn = new Int8Array(this.sv.buffer); this.svb = gl.createBuffer(); this.svao = gl.createVertexArray(); gl.bindVertexArray(this.svao); gl.bindBuffer(gl.ARRAY_BUFFER, this.svb); gl.bufferData(gl.ARRAY_BUFFER, this.sv.byteLength, gl.DYNAMIC_DRAW);
       for (const [n, c, t, nz, o] of [['aPos', 3, gl.FLOAT, false, 0], ['aNrm', 3, gl.FLOAT, false, 12], ['aUV', 4, gl.FLOAT, false, 24], ['aCol', 4, gl.UNSIGNED_BYTE, true, 40], ['aWt', 4, gl.BYTE, true, 44]]) { gl.enableVertexAttribArray(LOC[n]); gl.vertexAttribPointer(LOC[n], c, t, nz, 48, o); }
       this.sib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.sib); this.si = new Uint16Array(VERTS * 3); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, this.si.byteLength, gl.DYNAMIC_DRAW); gl.bindVertexArray(null); this.sc = this.ic = 0;
+      // the thin strings of Cheese Mode: one strip, drawn once for each of them
+      { const E = 12, q = []; for (let i = 0; i <= E; i++) q.push(i / E, -1, 0, i / E, 1, 0); this.tl = q.length / 3; this.tv = new Float32Array(V.WEB * 16); this.tn = 0; this.tvao = gl.createVertexArray(); gl.bindVertexArray(this.tvao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(q), gl.STATIC_DRAW); gl.enableVertexAttribArray(LOC.aPos); gl.vertexAttribPointer(LOC.aPos, 3, gl.FLOAT, false, 0, 0); this.tvb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.tvb); gl.bufferData(gl.ARRAY_BUFFER, this.tv.byteLength, gl.DYNAMIC_DRAW); ['aUV', 'aCol', 'aJ', 'aWt'].forEach((n, i) => { gl.enableVertexAttribArray(LOC[n]); gl.vertexAttribPointer(LOC[n], 4, gl.FLOAT, false, 64, i * 16); gl.vertexAttribDivisor(LOC[n], 1); }); gl.bindVertexArray(null); }
       // stains
       this.mk = new Float32Array(MARKS * 13); this.mvb = gl.createBuffer(); this.mvao = gl.createVertexArray(); gl.bindVertexArray(this.mvao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.mvb); gl.bufferData(gl.ARRAY_BUFFER, this.mk.byteLength, gl.DYNAMIC_DRAW); for (const [n, c, o] of [['aPos', 3, 0], ['aNrm', 3, 12], ['aCol', 3, 24], ['aJ', 4, 36]]) { gl.enableVertexAttribArray(LOC[n]); gl.vertexAttribPointer(LOC[n], c, gl.FLOAT, false, 52, o); gl.vertexAttribDivisor(LOC[n], 1); } gl.bindVertexArray(null); this.mn = 0; this.mDirty = false;
@@ -2890,6 +2897,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     free(b) { if (b.ubo) { this.gl.deleteBuffer(b.ubo); b.ubo = null; } if (b.soakT) { this.gl.deleteTexture(b.soakT); b.soakT = null; } if (b.yolkT) { this.gl.deleteTexture(b.yolkT); b.yolkT = null; } }
     // ribbons: rope(points Float32Array, n, radius(i), layer, colour [r,g,b,shine] 0..255, u per metre, offset)
     clear() { this.sc = this.ic = 0; }
+    web(w, cam) { const n = (this.tn = w.fill(this.tv, cam)), gl = this.gl; if (n) { gl.bindBuffer(gl.ARRAY_BUFFER, this.tvb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.tv, 0, n * 16); } }
     node(x, y, z, tx, ty, tz, u, side, r, lay, c, ref) { const k = this.sc++, a = this.sv, o = k * 12, b = k * 48; a[o] = x; a[o + 1] = y; a[o + 2] = z; a[o + 3] = tx; a[o + 4] = ty; a[o + 5] = tz; a[o + 6] = u; a[o + 7] = side; a[o + 8] = r; a[o + 9] = lay; const q = this.sb; q[b + 40] = c[0]; q[b + 41] = c[1]; q[b + 42] = c[2]; q[b + 43] = c[3]; const n = this.sn; n[b + 44] = ref[0] * 127; n[b + 45] = ref[1] * 127; n[b + 46] = ref[2] * 127; }
     rope(P, n, rad, lay, c, us, u0 = 0) {
       if (this.sc + n * 2 > VERTS) return; let u = u0, rx = 0, ry = 0, rz = 1; const base = this.sc;
@@ -2907,7 +2915,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     // ---------- drawing
     sees(vp, c, r) { const x = vp[0] * c[0] + vp[4] * c[1] + vp[8] * c[2] + vp[12], y = vp[1] * c[0] + vp[5] * c[1] + vp[9] * c[2] + vp[13], w = vp[3] * c[0] + vp[7] * c[1] + vp[11] * c[2] + vp[15]; return w > -r && Math.abs(x) < w + r * 3 && Math.abs(y) < w + r * 3; }
     solid(vp, cam, clip) {
-      const G = this.G, gl = this.gl, mir = !!clip, sfx = clip ? 'M' : ''; const list = []; for (const b of this.bodies) { b.d = 99; if (b.shut || (b.own && !mir && b.gone)) continue; let seen = false; for (const s of b.spots) { const d = M.dist(s.p, cam); if (d < b.d) b.d = d; if (!seen && d < 42 && this.sees(vp, s.p, s.r)) seen = true; } if (seen) list.push(b); } if (!list.length && !this.sc) return; list.sort((a, b) => a.d - b.d);
+      const G = this.G, gl = this.gl, mir = !!clip, sfx = clip ? 'M' : ''; const list = []; for (const b of this.bodies) { b.d = 99; if (b.shut || (b.own && !mir && b.gone)) continue; let seen = false; for (const s of b.spots) { const d = M.dist(s.p, cam); if (d < b.d) b.d = d; if (!seen && d < 42 && this.sees(vp, s.p, s.r)) seen = true; } if (seen) list.push(b); } if (!list.length && !this.sc && !this.tn) return; list.sort((a, b) => a.d - b.d);
       const T = (u, unit, loc, target, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(target, t); gl.uniform1i(u[loc], unit); };
       if (list.length) {
         // hair on whoever is close: shells for the nearest few, more of them the nearer they are
@@ -2926,6 +2934,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
           for (const q of b.inner) { if ((b.own && !mir && q.p >= 0 && b.hides(q.p)) || (!q.i && this.in[0].pieces[q.n].r < tiny)) continue; const r = S.pieces[q.n]; gl.uniform3f(v.uWho, q.m, q.x || 1, q.k || 0); gl.uniform1f(v.uBend, q.n === 'tong' ? b.loll : 0); const t = q.trim !== undefined ? q.trim : q.s < 0 ? 1 : q.n === 'chC' ? 2 : 0; if (t !== trim) gl.uniform4f(v.uLook, b.splat, b.wet, b.fade, (trim = t)); gl.uniform4f(v.uPulse, q.c ? q.c[0] : 0, q.c ? q.c[1] : 0, q.c ? q.c[2] : 0, q.s || 0); if (q.i) gl.drawElementsInstanced(gl.TRIANGLES, r[2], gl.UNSIGNED_SHORT, r[1] * 2, q.i); else gl.drawElements(gl.TRIANGLES, r[2], gl.UNSIGNED_SHORT, r[1] * 2); } }
       }
       if (this.sc) { const u = G.use('strand' + sfx, vp, cam, clip); T(u, 5, 'uSkin', gl.TEXTURE_2D_ARRAY, this.skin); gl.bindVertexArray(this.svao); gl.drawElements(gl.TRIANGLES, this.ic, gl.UNSIGNED_SHORT, 0); }
+      if (this.tn) { const u = G.use('thread' + sfx, vp, cam, clip); T(u, 5, 'uSkin', gl.TEXTURE_2D_ARRAY, this.skin); gl.bindVertexArray(this.tvao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, this.tl, this.tn); }
       gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0);
     }
     // L: [{b: body, k: how strongly}]
@@ -2934,6 +2943,87 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
       gl.enable(gl.BLEND); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -4); gl.bindVertexArray(this.mvao); gl.drawArraysInstanced(gl.TRIANGLE_FAN, 0, 4, this.mn); gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null); }
   }
   V.Gore = Gore; V.MARKS = MARKS;
+})(globalThis.V || (globalThis.V = {}));
+
+// ===== cheese.js =====
+// Cheese Mode: whatever tears hangs on by five times as many strings. The ordinary strings (phys.js) stay; for each of them come four thinner ones, and those are
+// cheap: two ends that sit on the pieces and two loose points between them, drawn on the graphics card as one strip each. They sag, tangle, stretch as far as the
+// ordinary ones, snap one after the other and curl back.
+(function (V) {
+  'use strict';
+  const M = V.m, N = 1200, G = 9.8, rnd = (a, b) => a + Math.random() * (b - a), FAR2 = 100;
+  // what is known about a thread: how long it is, how long it wants to be, where it snaps, how much it sags, how thick, how thick its ends, how long it stays, the floor, how long it has been still, a number of its own
+  const LEN = 0, GOAL = 1, MAX = 2, SAG = 3, R = 4, RA = 5, RB = 6, LIFE = 7, FLOOR = 8, STILL = 9, SEED = 10, AGE = 11, D = 12;
+  // kinds: 0 none, 1 from piece to piece, 2 hanging from one end, 3 from a piece to the middle of another thread
+  class Web {
+    constructor(ph) { this.ph = ph; this.X = new Float32Array(N * 12); this.O = new Float32Array(N * 12); this.S = new Float32Array(N * D); this.K = new Uint8Array(N); this.off = new Uint8Array(N); this.A = new Array(N).fill(null); this.B = new Array(N).fill(null); this.la = new Float32Array(N * 3); this.lb = new Float32Array(N * 3); this.T = new Int16Array(N); this.gen = new Uint16Array(N); this.tg = new Uint16Array(N); this.top = 0; this.n = 0; this.tick = 0; this.next = 0; }
+    clear() { for (let i = 0; i < this.top; i++) this.free(i); this.top = 0; this.n = 0; }
+    free(i) { if (!this.K[i]) return; this.K[i] = 0; this.A[i] = this.B[i] = null; this.gen[i]++; this.n--; }
+    // a place for one more. When there is none left, the oldest one that only hangs there makes room
+    slot() {
+      for (let k = 0; k < N; k++) { const i = (this.next + k) % N; if (!this.K[i]) { this.next = i + 1; this.top = Math.max(this.top, i + 1); this.n++; this.off[i] = 0; return i; } if (k > 60 && this.n >= N) break; }
+      let o = -1, a = -1; for (let i = 0; i < N; i++) if (this.K[i] === 2 && this.S[i * D + AGE] > a) { a = this.S[i * D + AGE]; o = i; } if (o < 0) return -1; this.free(o); this.K[o] = 0; this.n++; this.off[o] = 0; return o;
+    }
+    at(l, a, i, o, k) { const m = l.mat, x = a[i], y = a[i + 1], z = a[i + 2]; o[k] = m[0] * x + m[1] * y + m[2] * z + m[3]; o[k + 1] = m[4] * x + m[5] * y + m[6] * z + m[7]; o[k + 2] = m[8] * x + m[9] * y + m[10] * z + m[11]; }
+    // a: a piece, la: a spot on it. b, lb: the other end. to: or the thread it runs into
+    add(a, la, b, lb, max, r, to) {
+      const i = this.slot(); if (i < 0) return -1; const { X, O, S } = this, x = i * 12, d = i * D; this.K[i] = to >= 0 ? 3 : 1; this.A[i] = a; this.B[i] = b; for (let c = 0; c < 3; c++) { this.la[i * 3 + c] = la[c]; this.lb[i * 3 + c] = lb ? lb[c] : 0; } this.T[i] = to >= 0 ? to * 2 + (Math.random() < 0.5 ? 0 : 1) : -1; if (to >= 0) this.tg[i] = this.gen[to];
+      this.at(a, this.la, i * 3, X, x); if (to >= 0) { const q = to * 12 + 3 + (this.T[i] & 1) * 3; X[x + 9] = X[q]; X[x + 10] = X[q + 1]; X[x + 11] = X[q + 2]; } else this.at(b, this.lb, i * 3, X, x + 9);
+      for (let c = 0; c < 3; c++) { X[x + 3 + c] = X[x + c] + (X[x + 9 + c] - X[x + c]) / 3; X[x + 6 + c] = X[x + c] + ((X[x + 9 + c] - X[x + c]) * 2) / 3; } for (let c = 0; c < 12; c++) O[x + c] = X[x + c];
+      S[d + LEN] = S[d + GOAL] = Math.max(0.012, Math.hypot(X[x + 9] - X[x], X[x + 10] - X[x + 1], X[x + 11] - X[x + 2]) * 1.1); S[d + MAX] = max; const w = Math.random(); S[d + SAG] = w < 0.45 ? rnd(1.002, 1.012) : w < 0.85 ? rnd(1.012, 1.07) : rnd(1.07, 1.26); S[d + R] = r; S[d + RA] = r * rnd(1.5, 3.4); S[d + RB] = r * rnd(1.5, 3.4); S[d + LIFE] = 1e9; S[d + FLOOR] = this.ph.floorAt(X[x], X[x + 1], X[x + 2]); S[d + STILL] = S[d + AGE] = 0; S[d + SEED] = rnd(0.02, 0.98); return i;
+    }
+    // the strings of one wound. spot(): a place on the torn face, on the ape at rest; dir: the way the outer piece leaves; n: how many; far(): how far one stretches
+    tie(a, b, spot, dir, n, far, r) {
+      const made = [], put = (l, k) => [l[0] + dir[0] * k, l[1] + dir[1] * k, l[2] + dir[2] * k], thick = () => { const w = Math.random(); return r * (w < 0.62 ? rnd(0.35, 0.8) : w < 0.92 ? rnd(0.8, 1.4) : rnd(1.6, 2.6)); }; let l = spot(), left = 0;
+      for (let i = 0; i < n; i++) {
+        // they leave the flesh in bunches, most of them run straight across, some to a spot of their own, some half way into another string
+        if (left-- <= 0) { l = spot(); left = (Math.random() * 5) | 0; } const j = () => rnd(-0.011, 0.011), p = [l[0] + j(), l[1] + j(), l[2] + j()], w = Math.random();
+        if (made.length > 5 && w < 0.24) { const to = made[(Math.random() * made.length) | 0], s = Math.random() < 0.5, i2 = s ? this.add(a, put(spot(), -0.012), null, null, far() * 0.8, thick() * 0.8, to) : this.add(b, put(spot(), 0.012), null, null, far() * 0.8, thick() * 0.8, to); if (i2 < 0) return; continue; }
+        let q = p; if (w < 0.52) q = spot(); const k = Math.random() < 0.2 ? rnd(0.012, 0.05) : 0.012, i1 = this.add(a, put(p, -0.012), b, put(q, k), far(), thick()); if (i1 < 0) return; made.push(i1);
+      }
+    }
+    // a piece has become another one (body.js): the strings go with it
+    swap(a, b) { for (let i = 0; i < this.top; i++) if (this.K[i]) { if (this.A[i] === a) this.A[i] = b; if (this.B[i] === a) this.B[i] = b; } }
+    forget(B) { for (let i = 0; i < this.top; i++) if (this.K[i] && (this.A[i].owner === B || (this.B[i] && this.B[i].owner === B))) this.free(i); }
+    // a spot on the curve through the four points
+    on(i, t, o) { const X = this.X, x = i * 12, a = ((1 - 3 * t) * (2 - 3 * t) * (1 - t)) / 2, b = (9 * t * (2 - 3 * t) * (1 - t)) / 2, c = (9 * t * (3 * t - 1) * (1 - t)) / 2, d = (t * (3 * t - 1) * (3 * t - 2)) / 2; for (let k = 0; k < 3; k++) o[k] = X[x + k] * a + X[x + 3 + k] * b + X[x + 6 + k] * c + X[x + 9 + k] * d; return o; }
+    // it gives way somewhere: both halves spring back and curl up on their ends
+    snap(i) {
+      const { X, O, S, K } = this, x = i * 12, d = i * D, f = rnd(0.2, 0.8), L = S[d + LEN], P = [0, 0, 0], half = (rev) => [0, 1, 2, 3].map((k) => { const t = rev ? 1 - (1 - f) * (k / 3) : f * (k / 3); return this.on(i, t, [0, 0, 0]); }), a = half(false), b = K[i] === 1 ? half(true) : null, B = this.B[i], lb = [this.lb[i * 3], this.lb[i * 3 + 1], this.lb[i * 3 + 2]], ra = S[d + RA], rb = S[d + RB], r = S[d + R]; void P;
+      const hang = (j, l, la, pts, len, r0, rEnd) => { const y = j * 12, e = j * D; K[j] = 2; this.A[j] = l; this.B[j] = null; for (let c = 0; c < 3; c++) this.la[j * 3 + c] = la[c]; const v = rnd(0.004, 0.022), n = Math.max(0.01, M.dist(pts[0], pts[3])); for (let k = 0; k < 4; k++) for (let c = 0; c < 3; c++) { X[y + k * 3 + c] = pts[k][c]; O[y + k * 3 + c] = pts[k][c] - ((pts[0][c] - pts[k][c]) / n) * v * (k / 3) - rnd(-0.0015, 0.0015); }
+        S[e + LEN] = Math.max(0.012, len); S[e + GOAL] = M.clamp(len * rnd(0.12, 0.42), 0.012, rnd(0.10, 0.30)); S[e + R] = r0 * 0.85; S[e + RA] = rEnd; S[e + RB] = r0; S[e + LIFE] = Math.random() < 0.42 ? rnd(0.3, 1.6) : Math.random() < 0.6 ? rnd(12, 50) : 1e9; S[e + STILL] = S[e + AGE] = 0; S[e + SEED] = rnd(0.02, 0.98); S[e + FLOOR] = this.ph.floorAt(pts[0][0], pts[0][1], pts[0][2]); this.off[j] = 0; };
+      const A = this.A[i], la = [this.la[i * 3], this.la[i * 3 + 1], this.la[i * 3 + 2]]; this.gen[i]++; hang(i, A, la, a, L * f, r, ra); if (b) { const j = this.slot(); if (j >= 0) hang(j, B, lb, b, L * (1 - f), r, rb); }
+    }
+    step(dt) {
+      if (!this.n) return; if (!V.cheese) { this.clear(); return; } const { X, O, S, K, la, lb } = this, ph = this.ph, L0 = ph.app.loco, cam = L0 && L0.headW, g = -G * 0.92 * dt * dt; let top = 0; this.tick++; const NT = this.top;
+      for (let i = 0; i < NT; i++) {
+        const k = K[i]; if (!k) continue; top = i + 1; const x = i * 12, d = i * D, a = this.A[i]; if (a.owner && a.owner.gone) { this.free(i); continue; } const b = this.B[i], idle = S[d + STILL] > 1.1 && a.asleep && (!b || b.asleep); S[d + AGE] += dt; if (idle && (i + this.tick) % 30 && S[d + LIFE] > 100) continue;
+        const m = a.mat, lx = la[i * 3], ly = la[i * 3 + 1], lz = la[i * 3 + 2], ax = m[0] * lx + m[1] * ly + m[2] * lz + m[3], ay = m[4] * lx + m[5] * ly + m[6] * lz + m[7], az = m[8] * lx + m[9] * ly + m[10] * lz + m[11];
+        if (cam) { const u = ax - cam[0], v = ay - cam[1], w = az - cam[2]; if (u * u + v * v + w * w > FAR2) { this.off[i] = 1; continue; } }
+        let bx = 0, by = 0, bz = 0; if (k === 1) { const q = b.mat, ux = lb[i * 3], uy = lb[i * 3 + 1], uz = lb[i * 3 + 2]; bx = q[0] * ux + q[1] * uy + q[2] * uz + q[3]; by = q[4] * ux + q[5] * uy + q[6] * uz + q[7]; bz = q[8] * ux + q[9] * uy + q[10] * uz + q[11]; }
+        else if (k === 3) { const T = this.T[i], j = T >> 1; if (!K[j] || this.gen[j] !== this.tg[i]) { this.snap(i); continue; } const q = j * 12 + 3 + (T & 1) * 3; bx = X[q]; by = X[q + 1]; bz = X[q + 2]; }
+        let len = S[d + LEN]; const nf = k === 2 ? 4 : 3;
+        // seen again after a while, or carried off in one leap: it starts from where its ends are
+        const jx = X[x] - ax, jy = X[x + 1] - ay, jz = X[x + 2] - az; if (this.off[i] || jx * jx + jy * jy + jz * jz > 0.6) { this.off[i] = 0; for (let q = 1; q < 4; q++) { const p = x + q * 3, t = q / 3; if (k === 2) { X[p] = ax; X[p + 1] = ay - len * t; X[p + 2] = az; } else { X[p] = ax + (bx - ax) * t; X[p + 1] = ay + (by - ay) * t; X[p + 2] = az + (bz - az) * t; } O[p] = X[p]; O[p + 1] = X[p + 1]; O[p + 2] = X[p + 2]; } }
+        X[x] = ax; X[x + 1] = ay; X[x + 2] = az; let mv = 0;
+        for (let q = 1; q < nf; q++) { const p = x + q * 3; let vx = (X[p] - O[p]) * 0.972, vy = (X[p + 1] - O[p + 1]) * 0.972, vz = (X[p + 2] - O[p + 2]) * 0.972; const s = vx * vx + vy * vy + vz * vz; if (s > 0.04) { const f = 0.2 / Math.sqrt(s); vx *= f; vy *= f; vz *= f; } if (s > mv) mv = s; O[p] = X[p]; O[p + 1] = X[p + 1]; O[p + 2] = X[p + 2]; X[p] += vx; X[p + 1] += vy + g; X[p + 2] += vz; }
+        if (k === 2) { const life = (S[d + LIFE] -= dt); if (life <= 0) { this.free(i); continue; } len += (S[d + GOAL] - len) * Math.min(1, dt * 7); if (S[d + AGE] > 1.5) S[d + GOAL] = Math.min(0.34, S[d + GOAL] * (1 + dt * 0.02)); S[d + LEN] = len; }
+        else { X[x + 9] = bx; X[x + 10] = by; X[x + 11] = bz; const ux = bx - ax, uy = by - ay, uz = bz - az, D0 = Math.sqrt(ux * ux + uy * uy + uz * uz); if (D0 > S[d + MAX]) { this.snap(i); continue; } const w = D0 * S[d + SAG]; if (w > len) len = w; else len -= (len - Math.max(w, S[d + GOAL])) * dt * 0.10; S[d + LEN] = len; } // stretched is stretched: when the pieces come together again it hangs in loops
+        const sg = len / 3; for (let it = 0; it < 3; it++) for (let q = 0; q < 3; q++) { const p = x + q * 3, e = p + 3; let ux = X[e] - X[p], uy = X[e + 1] - X[p + 1], uz = X[e + 2] - X[p + 2]; const l2 = ux * ux + uy * uy + uz * uz; if (l2 <= sg * sg) continue; const l = Math.sqrt(l2), wa = q === 0 ? 0 : 1, wb = q === 2 && k !== 2 ? 0 : 1, f = (l - sg) / l / (wa + wb); ux *= f; uy *= f; uz *= f; if (wa) { X[p] += ux; X[p + 1] += uy; X[p + 2] += uz; } if (wb) { X[e] -= ux; X[e + 1] -= uy; X[e + 2] -= uz; } }
+        if ((i + this.tick) % 40 === 0) S[d + FLOOR] = ph.floorAt(X[x + 6], X[x + 7], X[x + 8]); const fl = S[d + FLOOR] + S[d + R]; for (let q = 1; q < nf; q++) { const p = x + q * 3; if (X[p + 1] < fl) { X[p + 1] = fl; O[p] += (X[p] - O[p]) * 0.4; O[p + 1] = fl; O[p + 2] += (X[p + 2] - O[p + 2]) * 0.4; } }
+        S[d + STILL] = mv < 1.2e-6 ? S[d + STILL] + dt : 0;
+      }
+      this.top = this.top > NT ? this.top : top; // (halves of snapped ones may have been put behind the last)
+    }
+    // sixteen numbers for each one that can be seen: four points, three thicknesses and its own number (below zero: it ends in the air)
+    fill(o, cam) {
+      const { X, S, K, off } = this; let n = 0; if (!this.n || !V.cheese) return 0; for (let i = 0; i < this.top; i++) {
+        const k = K[i]; if (!k || off[i]) continue; const x = i * 12, d = i * D, p = n * 16, r = S[d + R], L = S[d + LEN], u = X[x] - cam[0], v = X[x + 1] - cam[1], w = X[x + 2] - cam[2]; if (u * u + v * v + w * w > FAR2) continue; const life = S[d + LIFE], fade = k === 2 && life < 0.4 ? life / 0.4 : 1, thin = Math.min(1, Math.max(0.24, Math.sqrt(0.075 / Math.max(L, 0.01)))), mid = r * thin * fade;
+        o[p] = X[x]; o[p + 1] = X[x + 1]; o[p + 2] = X[x + 2]; o[p + 3] = Math.max(mid, S[d + RA] * fade * (0.45 + 0.55 * thin)); o[p + 4] = X[x + 3]; o[p + 5] = X[x + 4]; o[p + 6] = X[x + 5]; o[p + 7] = mid; o[p + 8] = X[x + 6]; o[p + 9] = X[x + 7]; o[p + 10] = X[x + 8]; o[p + 11] = k === 2 ? -S[d + SEED] : S[d + SEED]; o[p + 12] = X[x + 9]; o[p + 13] = X[x + 10]; o[p + 14] = X[x + 11]; o[p + 15] = k === 1 ? Math.max(mid, S[d + RB] * (0.45 + 0.55 * thin)) : k === 3 ? mid * 1.5 : mid * 1.7; n++; }
+      return n;
+    }
+  }
+  V.Web = Web; V.WEB = N;
 })(globalThis.V || (globalThis.V = {}));
 
 // ===== phys.js =====
@@ -2981,7 +3071,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
 
   // ---------- joints between lumps. o: {at (on the unposed ape), axis, mid, swing, twist, hinge, lo, hi}
   class Joint {
-    constructor(a, b, o, id) { this.a = a; this.b = b; this.id = id; Object.assign(this, { gap: 0, slack: 0, f: 0, stiff: 0, drive: null }, o); const s = a.s; this.ra = [(o.at[0] - a.com[0]) * s, (o.at[1] - a.com[1]) * s, (o.at[2] - a.com[2]) * s]; this.rb = [(o.at[0] - b.com[0]) * s, (o.at[1] - b.com[1]) * s, (o.at[2] - b.com[2]) * s]; this.sum = 0; }
+    constructor(a, b, o, id) { this.a = a; this.b = b; this.id = id; Object.assign(this, { gap: 0, slack: 0, f: 0, stiff: 0, drive: null }, o); const s = a.s; this.ra = [(o.at[0] - a.com[0]) * s, (o.at[1] - a.com[1]) * s, (o.at[2] - a.com[2]) * s]; this.rb = [(o.at[0] - b.com[0]) * s, (o.at[1] - b.com[1]) * s, (o.at[2] - b.com[2]) * s]; this.sum = 0; this.rest = this.hinge ? M.qaxis(this.hinge, M.clamp(0, Math.min(this.lo + 0.10, this.hi), this.hi)) : [0, 0, 0, 1]; }
     solve(h) {
       const { a, b } = this, A = rot(a, this.ra[0], this.ra[1], this.ra[2], [0, 0, 0]), B = rot(b, this.rb[0], this.rb[1], this.rb[2], [0, 0, 0]); let dx = b.x + B[0] - a.x - A[0], dy = b.y + B[1] - a.y - A[1], dz = b.z + B[2] - a.z - A[2];
       const room = this.gap + this.slack; if (room > 0) { const l = Math.sqrt(dx * dx + dy * dy + dz * dz); if (l <= room) dx = dy = dz = 0; else { const k = 1 - room / l; dx *= k; dy *= k; dz *= k; } }
@@ -3053,7 +3143,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   const LITTLE = 560, pick = (l) => l[(Math.random() * l.length) | 0];
   class Phys {
     constructor(world, app) {
-      this.w = world; this.app = app; this.bodies = []; this.strands = []; this.grips = []; this.leaks = []; this.hands = [null, null]; this.dn = 0;
+      this.w = world; this.app = app; this.bodies = []; this.strands = []; this.grips = []; this.leaks = []; this.web = new V.Web(this); this.hands = [null, null]; this.dn = 0;
       this.D = { x: new Float32Array(DROPS * 3), v: new Float32Array(DROPS * 3), r: new Float32Array(DROPS), l: new Float32Array(DROPS), s: new Float32Array(DROPS), b: new Array(DROPS).fill(null), i: 0 }; this.src = null; this.marks = []; this.mi = 0; this.pools = [];
     }
     floorAt(x, y, z) { const W = this.w, f = W.heightAt(x, z); if (f <= y + 0.02) { let d = 0; for (let k = 0; k < 8 && d < 1.4; k++) { const s = W.dist(x, y - d, z); if (s < 0.01) return Math.max(f, y - d - s); d += Math.max(s, 0.02); } } return f; }
@@ -3134,33 +3224,37 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     }
     // arms against the trunk and head, so nothing passes through anything
     apart(a, b, h) { if (a.kin && b.kin) return; const fx = a.x - b.x, fy = a.y - b.y, fz = a.z - b.z, fr = (a.far + b.far) * 0.95; if (fx * fx + fy * fy + fz * fz > fr * fr) return; for (const s of a.balls) { const p = rot(a, s[0], s[1], s[2], [0, 0, 0]); for (const t of b.balls) { const q = rot(b, t[0], t[1], t[2], [0, 0, 0]), dx = a.x + p[0] - b.x - q[0], dy = a.y + p[1] - b.y - q[1], dz = a.z + p[2] - b.z - q[2], R = (s[3] + t[3]) * 0.86, d2 = dx * dx + dy * dy + dz * dz; if (d2 >= R * R || d2 < 1e-9) continue; const d = Math.sqrt(d2), u = rot({ qx: a.ax, qy: a.ay, qz: a.az, qw: a.aw }, s[0], s[1], s[2], T), v = rot({ qx: b.ax, qy: b.ay, qz: b.az, qw: b.aw }, t[0], t[1], t[2], U), out = d - Math.hypot(a.px + u[0] - b.px - v[0], a.py + u[1] - b.py - v[1], a.pz + u[2] - b.pz - v[2]), e = Math.min(R - d, 0.02, 0.8 * h - out) / d; if (e > 0) close(a, b, p, q, dx * e, dy * e, dz * e, 0); } } }
-    shove(b, h) { for (const g of this.hands) { if (!g || g.busy === b) continue; for (const s of b.balls) { const r = rot(b, s[0], s[1], s[2], [0, 0, 0]), dx = b.x + r[0] - g.p[0], dy = b.y + r[1] - g.p[1], dz = b.z + r[2] - g.p[2], R = s[3] + 0.045, d2 = dx * dx + dy * dy + dz * dz; if (d2 < R * R && d2 > 1e-8) { const d = Math.sqrt(d2); if (g.soft) { g.felt = Math.max(g.felt || 0, R - d); continue; } const o = rot({ qx: b.ax, qy: b.ay, qz: b.az, qw: b.aw }, s[0], s[1], s[2], T), v = g.v || Z3, out = ((b.x + r[0] - b.px - o[0] - v[0] * h) * dx + (b.y + r[1] - b.py - o[1] - v[1] * h) * dy + (b.z + r[2] - b.pz - o[2] - v[2] * h) * dz) / d, e = Math.min(R - d, 0.025, 0.5 * h - out) / d; if (e > 0) close(b, null, r, r, dx * e, dy * e, dz * e, 0); g.felt = Math.max(g.felt || 0, R - d); } } } }
+    shove(b, h) { for (const g of this.hands) { if (!g || g.busy === b || (g.lax && g.lax === b.owner)) continue; for (const s of b.balls) { const r = rot(b, s[0], s[1], s[2], [0, 0, 0]), dx = b.x + r[0] - g.p[0], dy = b.y + r[1] - g.p[1], dz = b.z + r[2] - g.p[2], R = s[3] + 0.045, d2 = dx * dx + dy * dy + dz * dz; if (d2 < R * R && d2 > 1e-8) { const d = Math.sqrt(d2); if (g.soft || (b.m < 2.5 && g.sp < 2.6)) { g.felt = Math.max(g.felt || 0, R - d); continue; } /* reaching for a limb does not push it away, only a real slap does */ const o = rot({ qx: b.ax, qy: b.ay, qz: b.az, qw: b.aw }, s[0], s[1], s[2], T), v = g.v || Z3, out = ((b.x + r[0] - b.px - o[0] - v[0] * h) * dx + (b.y + r[1] - b.py - o[1] - v[1] * h) * dy + (b.z + r[2] - b.pz - o[2] - v[2] * h) * dz) / d, e = Math.min(R - d, 0.025, 0.5 * h - out) / d; if (e > 0) close(b, null, r, r, dx * e, dy * e, dz * e, 0); g.felt = Math.max(g.felt || 0, R - d); } } } }
 
     step(dt) {
       for (const g of this.grips) if (!g.live) g.was = g.was || g.to.slice(); const awake = [];
       const others = []; for (const B of this.bodies) { if (B.gone) continue; if (B.far) { if (this.app.net) this.app.net.puppet(B, dt); B.asleep = !!B.still && !B.posed; if (!B.asleep) others.push(B); continue; } let near = false; for (const g of this.hands) if (g && B.asleep && B.near(g.p, 0.1)) for (const b of B.lumps) if (Math.hypot(b.x - g.p[0], b.y - g.p[1], b.z - g.p[2]) < b.R * 1.4 + 0.08) near = true; if (near) B.wake(); if (!B.asleep && B.lumps.some((b) => !b.kin)) awake.push(B); }
+      if (this.app.carry) this.app.carry.step(dt); // loose pieces in somebody's hand go where the hand goes
+      // a limb held on a body: whatever is further out than the hand stays stiff, and the joints of that body do not let it swing
+      const OUT = []; for (const B of awake) B.grasp = 1; for (const g of this.grips) { if (g.gut || g.palm || g.b.kin || !(g.hand >= 0 || g.peer) || !g.b.owner) continue; const B = g.b.owner; B.grasp = 7; if (g.b.r === undefined) continue; let l = g.b; for (let n = 0; n < 3; n++) { const j = B.joints.find((q) => q.a === l && q.id > 3 && q.id < 8 && !B.st[q.id]); if (!j) break; OUT.push(j); l = j.b; } }
       let busy = 0; for (const B of awake) for (const b of B.lumps) { b.touch = false; if (!b.kin) { this.contacts(b, dt); busy++; } }
       const SUB = (this.sub = busy > 40 ? 6 : 8), h = dt / SUB; // a heap of falling bodies: fewer, longer steps
       for (let i = 0; i < SUB; i++) {
         const t = (i + 1) / SUB;
         for (const B of awake) { for (const b of B.lumps) { b.px = b.x; b.py = b.y; b.pz = b.z; b.ax = b.qx; b.ay = b.qy; b.az = b.qz; b.aw = b.qw; if (b.kin) continue; b.vy -= G * h; b.x += b.vx * h; b.y += b.vy * h; b.z += b.vz * h; b.turn(b.wx * h, b.wy * h, b.wz * h); }
           if (B.muscle > 0) B.flex(h); for (const j of B.joints) j.solve(h); if (B.chain) B.chain.solve(h); }
+        for (const j of OUT) j.pullTo(j.rest, 0.30, 150 * h * h);
         for (const g of this.grips) if (!g.b.kin) g.solve(h, t);
         for (const B of awake) { if (i % 2 === 0) for (const [a, b] of B.pairs) if (!a.off && !b.off) this.apart(a, b, h); const ih = 1 / h; for (const b of B.lumps) { if (b.kin) continue; if (this.hands[0] || this.hands[1]) this.shove(b, h); this.collide(b, h);
           b.vx = (b.x - b.px) * ih; b.vy = (b.y - b.py) * ih; b.vz = (b.z - b.pz) * ih; const x = b.qw * -b.ax + b.qx * b.aw + b.qy * -b.az - b.qz * -b.ay, y = b.qw * -b.ay + b.qy * b.aw + b.qz * -b.ax - b.qx * -b.az, z = b.qw * -b.az + b.qz * b.aw + b.qx * -b.ay - b.qy * -b.ax, w = b.qw * b.aw + b.qx * b.ax + b.qy * b.ay + b.qz * b.az, s = (w < 0 ? -2 : 2) * ih; b.wx = x * s; b.wy = y * s; b.wz = z * s;
           const v = Math.hypot(b.vx, b.vy, b.vz), cap = B.fast || 14; if (v > cap) { const k = cap / v; b.vx *= k; b.vy *= k; b.vz *= k; } const dv = b.touch ? 0.9985 - 0.03 * B.rest : 0.9995; b.vx *= dv; b.vz *= dv; const dw = 1 - (b.touch ? 5 + 34 * B.rest : 1.4) * h; b.wx *= dw; b.wy *= dw; b.wz *= dw; }
-          for (const j of B.joints) j.damp(j.stiff * h); }
+          for (const j of B.joints) j.damp(j.stiff * h * B.grasp); }
       }
       for (const g of this.grips) { M.copy(g.to, g.was); if (!g.b.kin) g.force(); }
       for (const B of awake) B.settle(dt, this); for (const B of others) B.settleFar(dt, this); if (this.app.thud) { for (const B of awake) this.landed(B, dt); for (const B of others) this.landed(B, dt); }
       for (const s of this.strands) { if (s.still > 1.2 && (!s.a || s.a.b.asleep) && (!s.b || s.b.b.asleep) && s.life > 100) continue; s.step(dt, this); } this.strands = this.strands.filter((s) => !s.dead); if (this.strands.length > 180) { let k = this.strands.length - 170; this.strands = this.strands.filter((s) => k <= 0 || s.kind === 'gut' || (s.a && s.b) || (k--, false)); }
-      this.drops(dt); this.bleed(dt); this.weep(dt); this.dry(dt);
+      this.web.step(dt); this.drops(dt); this.bleed(dt); this.weep(dt); this.dry(dt); if (this.app.carry) this.app.carry.done();
     }
     // anything heavy that was falling and now is not has just hit the floor
     landed(B, dt) { for (const l of B.lumps) { if (l.m < 1) continue; const v = (l.y - (l.y0 === undefined ? l.y : l.y0)) / dt, w = l.v0 || 0; l.y0 = l.y; l.v0 = l.kin ? 0 : v; if (!l.kin && w < -1.2 && w > -16 && v > w * 0.35) this.app.thud([l.x, l.y, l.z], -w, l.m); } }
-    draw(R, cam) { R.clear(); for (const s of this.strands) { const d = Math.hypot(s.x[0] - cam[0], s.x[1] - cam[1], s.x[2] - cam[2]); if (d < (s.kind === 'gut' ? 16 : 8)) s.draw(R); } const { x, v, r, l } = this.D, c = [104, 3, 5, 255]; for (let i = 0; i < DROPS; i++) if (l[i] > 0) R.drop(x[i * 3], x[i * 3 + 1], x[i * 3 + 2], v[i * 3], v[i * 3 + 1], v[i * 3 + 2], r[i], c); }
+    draw(R, cam) { R.clear(); R.web(this.web, cam); for (const s of this.strands) { const d = Math.hypot(s.x[0] - cam[0], s.x[1] - cam[1], s.x[2] - cam[2]); if (d < (s.kind === 'gut' ? 16 : 8)) s.draw(R); } const { x, v, r, l } = this.D, c = [104, 3, 5, 255]; for (let i = 0; i < DROPS; i++) if (l[i] > 0) R.drop(x[i * 3], x[i * 3 + 1], x[i * 3 + 2], v[i * 3], v[i * 3 + 1], v[i * 3 + 2], r[i], c); }
     // everything belonging to a body that is gone
-    forget(B) { this.bodies = this.bodies.filter((b) => b !== B); this.strands = this.strands.filter((s) => !(s.owner === B || (s.a && s.a.b.owner === B) || (s.b && s.b.b.owner === B))); this.leaks = this.leaks.filter((k) => k.b.owner !== B); this.grips = this.grips.filter((g) => g.b.owner !== B); }
+    forget(B) { this.web.forget(B); this.bodies = this.bodies.filter((b) => b !== B); this.strands = this.strands.filter((s) => !(s.owner === B || (s.a && s.a.b.owner === B) || (s.b && s.b.b.owner === B))); this.leaks = this.leaks.filter((k) => k.b.owner !== B); this.grips = this.grips.filter((g) => g.b.owner !== B); }
   }
   V.Phys = Phys;
 })(globalThis.V || (globalThis.V = {}));
@@ -3272,7 +3366,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     lump(r) { const ps = this.root.map((q, p) => (q === r && this.has[p] ? p : -1)).filter((p) => p >= 0), balls = [], c = [0, 0, 0]; let m = 0; for (const p of ps) { m += MASS[p]; const b = BALL[p]; for (const q of b) { balls.push(q); for (let k = 0; k < 3; k++) c[k] += (q[k] * MASS[p]) / b.length; } } const old = this.L[r], L = new V.Lump(M.scale(c, 1 / m), m, balls, this.s); L.owner = this; L.r = r; if (old) { L.mat.set(old.mat); this.from(L); L.kin = old.kin; const d = M.sub([L.x, L.y, L.z], [old.x, old.y, old.z]); L.vx = old.vx + old.wy * d[2] - old.wz * d[1]; L.vy = old.vy + old.wz * d[0] - old.wx * d[2]; L.vz = old.vz + old.wx * d[1] - old.wy * d[0]; L.wx = old.wx; L.wy = old.wy; L.wz = old.wz; this.swap(old, L); } this.L[r] = L; this.lumps = this.L.filter(Boolean).concat(this.org.filter((q) => q.L).map((q) => q.L)); return L; }
     // read a lump's place back out of its matrix
     from(L) { const m = L.mat, k = 1 / L.s, q = M.qfromBasis([m[0] * k, m[4] * k, m[8] * k], [m[1] * k, m[5] * k, m[9] * k], [m[2] * k, m[6] * k, m[10] * k]), c = L.at(L.com); L.x = c[0]; L.y = c[1]; L.z = c[2]; L.qx = q[0]; L.qy = q[1]; L.qz = q[2]; L.qw = q[3]; }
-    swap(a, b) { for (const j of this.joints) { if (j.a === a) this.rejoin(j, b, j.b); if (j.b === a) this.rejoin(j, j.a, b); } for (const g of this.ph.grips) if (g.b === a) { const w = g.at(); g.set(b, w); } for (const s of this.ph.strands) { if (s.a && s.a.b === a) s.a.b = b; if (s.b && s.b.b === a) s.b.b = b; } for (const k of this.ph.leaks) if (k.b === a) k.b = b; if (this.chain) { if (this.chain.h === a) this.chain.h = b; if (this.chain.t === a) this.chain.t = b; } }
+    swap(a, b) { for (const j of this.joints) { if (j.a === a) this.rejoin(j, b, j.b); if (j.b === a) this.rejoin(j, j.a, b); } for (const g of this.ph.grips) if (g.b === a) { const w = g.at(); g.set(b, w); } for (const s of this.ph.strands) { if (s.a && s.a.b === a) s.a.b = b; if (s.b && s.b.b === a) s.b.b = b; } this.ph.web.swap(a, b); for (const k of this.ph.leaks) if (k.b === a) k.b = b; if (this.chain) { if (this.chain.h === a) this.chain.h = b; if (this.chain.t === a) this.chain.t = b; } }
     rejoin(j, a, b) { j.a = a; j.b = b; const s = this.s; j.ra = [(j.at[0] - a.com[0]) * s, (j.at[1] - a.com[1]) * s, (j.at[2] - a.com[2]) * s]; j.rb = [(j.at[0] - b.com[0]) * s, (j.at[1] - b.com[1]) * s, (j.at[2] - b.com[2]) * s]; }
     pair() { const L = this.L; this.pairs = []; for (const a of [FAL, HDL, FAR, HDR]) for (const b of [CHEST, BELLY, HEADL]) if (L[a] && L[b]) this.pairs.push([L[a], L[b]]); for (const [a, b] of [[FAL, FAR], [HDL, HDR], [HEADL, BELLY], [HEADL, CHEST]]) if (L[a] && L[b] && !(b === CHEST && this.st[0] < 2)) this.pairs.push([L[a], L[b]]); }
 
@@ -3344,7 +3438,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     }
     settleFar(dt, ph) { if (this.chain) { this.chain.trail(); this.chain.move(dt, ph); } if (this.gut) this.spill(dt); this.drag(dt, ph); }
     // torn pieces leave smears where they are dragged over the floor
-    drag(dt, ph) { for (const l of this.lumps) { if (l.kin || !l.raw) continue; const q = l.raw, p = l.at(q.p), f = ph.floorAt(p[0], p[1] + 0.02, p[2]); if (p[1] - f > q.r * this.s + 0.06) { q.last = null; continue; } if (!q.last) { q.last = p.slice(); continue; } const d = [p[0] - q.last[0], 0, p[2] - q.last[2]], L = Math.hypot(d[0], d[2]); if (L < 0.075) continue; if (L < 0.6) ph.stain([(p[0] + q.last[0]) / 2, f, (p[2] + q.last[2]) / 2], [0, 1, 0], q.r * this.s * rnd(0.7, 1.05), 7, rnd(0.55, 0.95) * (0.35 + 0.65 * q.wet), d, Math.max(1, (L / 2 + 0.05) / (q.r * this.s))); q.wet *= 0.985; q.last = p.slice(); } }
+    drag(dt, ph) { for (const l of this.lumps) { if ((l.kin && !l.carried) || !l.raw) continue; const q = l.raw, p = l.at(q.p), f = ph.floorAt(p[0], p[1] + 0.02, p[2]); if (p[1] - f > q.r * this.s + 0.06) { q.last = null; continue; } if (!q.last) { q.last = p.slice(); continue; } const d = [p[0] - q.last[0], 0, p[2] - q.last[2]], L = Math.hypot(d[0], d[2]); if (L < 0.075) continue; if (L < 0.6) ph.stain([(p[0] + q.last[0]) / 2, f, (p[2] + q.last[2]) / 2], [0, 1, 0], q.r * this.s * rnd(0.7, 1.05), 7, rnd(0.55, 0.95) * (0.35 + 0.65 * q.wet), d, Math.max(1, (L / 2 + 0.05) / (q.r * this.s))); q.wet *= 0.985; q.last = p.slice(); } }
 
     // ---------- pulling: every joint feels how hard it is being pulled, and gives when that is too much
     strain(dt, ph) {
@@ -3376,7 +3470,10 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     }
     side(t, s) { const k = this.kid(t).find((p) => this.has[p]); return this.L[this.root[s ? k : t === 15 ? (k === JAWR ? HEADR : HEADL) : DAD[k]]]; }
     // strings from one torn face to the other
-    bind(t, a, b, str) { const K = TR[t], u = M.norm(M.cross(K.dir, Math.abs(K.dir[1]) > 0.8 ? [1, 0, 0] : [0, 1, 0])), v = M.cross(K.dir, u), flat = t === 14; for (const k in str) for (let i = 0, m = str[k] * (V.cheese && k === 'blood' ? 2 : 1); i < m; i++) { const an = rnd(0, 6.283), q = Math.sqrt(Math.random()) * K.r * 0.92; let l = add(add(K.at, u, Math.cos(an) * q), v, Math.sin(an) * q); if (flat) l = [0, rnd(1.36, 1.7), rnd(-0.12, 0.2)]; if (t === 1 && k !== 'blood') { const e = rnd(0.82, 1.0); l = [Math.cos(an) * 0.185 * e, 0.8, Math.sin(an) * 0.14 * e - 0.005]; } if (t === 15) { const sx = i & 1 ? 1 : -1; l = Math.random() < 0.3 ? [rnd(-0.06, 0.06), 1.36, 0.045] : [sx * rnd(0.115, 0.165), rnd(1.37, 1.41), rnd(0.04, 0.2)]; } this.ph.tie(k, a, add(l, K.dir, -0.012), b, add(l, K.dir, 0.012), 1.15, this); } }
+    bind(t, a, b, str) { const K = TR[t], u = M.norm(M.cross(K.dir, Math.abs(K.dir[1]) > 0.8 ? [1, 0, 0] : [0, 1, 0])), v = M.cross(K.dir, u), flat = t === 14, spot = (k, i) => { const an = rnd(0, 6.283), q = Math.sqrt(Math.random()) * K.r * 0.92; let l = add(add(K.at, u, Math.cos(an) * q), v, Math.sin(an) * q); if (flat) l = [0, rnd(1.36, 1.7), rnd(-0.12, 0.2)]; if (t === 1 && k !== 'blood') { const e = rnd(0.82, 1.0); l = [Math.cos(an) * 0.185 * e, 0.8, Math.sin(an) * 0.14 * e - 0.005]; } if (t === 15) { const sx = i & 1 ? 1 : -1; l = Math.random() < 0.3 ? [rnd(-0.06, 0.06), 1.36, 0.045] : [sx * rnd(0.115, 0.165), rnd(1.37, 1.41), rnd(0.04, 0.2)]; } return l; }; for (const k in str) for (let i = 0; i < str[k]; i++) { const l = spot(k, i); this.ph.tie(k, a, add(l, K.dir, -0.012), b, add(l, K.dir, 0.012), 1.15, this); }
+      if (V.cheese) this.more(a, b, (k) => spot(k, (Math.random() * 9) | 0), K.dir, str, M.clamp(K.r * 0.02, 0.0010, 0.0023)); }
+    // Cheese Mode: four more strings for every one of these, and they stretch as far (cheese.js)
+    more(a, b, spot, dir, str, r) { const L = []; for (const k in str) for (let i = 0; i < str[k]; i++) L.push(k); const any = () => L[(Math.random() * L.length) | 0]; this.ph.web.tie(a, b, () => spot(any()), dir, L.length * 4, () => rnd(...V.STRAND[any()].max) * 5, r); }
 
     // and off it comes
     rip(t, by, dir) {
@@ -3428,7 +3525,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
 
     // ---------- organs
     free(o) { const d = o.d, host = this.L[this.root[d[1]]]; o.st = 1; const r = d[3], c = d[2], L = new V.Lump(c, d[4], d[0] === 'liver' ? [[c[0] - 0.05, c[1], c[2], r * 0.75], [c[0] + 0.05, c[1], c[2], r * 0.6]] : [[...c, r]], this.s); L.mat.set(host.mat); if (this.posed && host.kin) cp(this.pm, d[1] * 12, L.mat, 0); this.from(L); L.owner = this; L.vx = host.vx; L.vy = host.vy; L.vz = host.vz; o.L = L; L.raw = { p: c, r: r * 0.8, wet: 1 }; o.j = new V.Joint(host, L, { at: c, axis: [0, 1, 0], gap: 0.01, loose: true }, 100 + o.i); this.joints.push(o.j); this.lumps.push(L); this.wake();
-      for (const g of this.ph.grips) if (g.b.owner === this && g.org === o.i) g.set(L, g.at()); for (const k in d[7]) for (let i = 0; i < d[7][k]; i++) { const l = add(c, [rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)], r * 0.7); this.ph.tie(k, host, add(l, [0, 0, -1], r * 0.5), L, l, 1.1, this); } const p = L.at(c); this.ph.spray(p, [0, 0.5, 0], 14, 1.2, 1.2, 0.006); this.list(); if (this.onOrgan) this.onOrgan(o.i, p, 0); }
+      for (const g of this.ph.grips) if (g.b.owner === this && g.org === o.i) g.set(L, g.at()); for (const k in d[7]) for (let i = 0; i < d[7][k]; i++) { const l = add(c, [rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)], r * 0.7); this.ph.tie(k, host, add(l, [0, 0, -1], r * 0.5), L, l, 1.1, this); } if (V.cheese) this.more(host, L, () => add(c, [rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)], r * 0.6), [0, 0, 1], d[7], 0.0012); const p = L.at(c); this.ph.spray(p, [0, 0.5, 0], 14, 1.2, 1.2, 0.006); this.list(); if (this.onOrgan) this.onOrgan(o.i, p, 0); }
     pluck(o) { this.ph.src = this; o.st = 2; this.joints = this.joints.filter((j) => j !== o.j); o.j = null; const L = o.L, p = L.at(o.d[2]); this.ph.spray(p, [0, 0.6, 0], 30, 2, 1.2, 0.007, [L.vx * 0.4, L.vy * 0.4, L.vz * 0.4]); this.ph.leak(L, o.d[2], [0, 1, 0], o.i === 0 ? 0.5 : 0.22, o.i === 0 ? 5 : 3, 0.014, o.i === 0); if (o.i === 0) { this.beat = 1; this.beatT = 0; } this.splat = Math.min(0.5, this.splat + 0.04); this.list(); if (this.onOrgan) this.onOrgan(o.i, p, 1); }
 
     // ---------- what is under a hand here? Small things win when the hand is right on them
@@ -3459,7 +3556,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
   'use strict';
   const M = V.m, REACH = 0.14, OWN = 0.085, LATE = 0.4;
   class Hands {
-    constructor(app) { this.app = app; this.g = [null, null]; this.on = [false, false]; this.shutT = [9, 9]; this.near = [false, false]; this.buzz = [0, 0]; this.last = [null, null]; }
+    constructor(app) { this.app = app; this.g = [null, null]; this.on = [false, false]; this.shutT = [9, 9]; this.near = [false, false]; this.buzz = [0, 0]; this.last = [null, null]; this.lax = [null, null]; }
     // pos/q: palm in the world. press: how far each hand is closed, 0-1
     // beast: you are the monster, and these are its claws
     update(dt, pos, q, press, free, beast) {
@@ -3469,7 +3566,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
         if (this.on[i] && !g && !held && this.shutT[i] < LATE && !(this.app.pull && this.app.pull.h[i])) g = beast ? beast.take(i, pos[i], q[i]) : this.take(i, pos[i], q[i]); // closed a moment too early: it still catches what it reaches
         if (g) { if (g.palm) M.copy(pos[i], g.palm); M.copy(pos[i], g.to); if (g.off) { M.scale(g.off, Math.exp(-dt * 9), g.off); M.add(g.to, g.off, g.to); } g.q = M.qmul(q[i], g.q0); if (M.dist(g.at(), pos[i]) > (beast ? V.MAUL.far : 0.75)) { this.drop(i); g = null; } else this.feel(i, g, dt); }
         else if (has && free && !held) { const n = beast ? !!beast.under(i, pos[i]) : !!this.under(pos[i], 0.07); if (n && !this.near[i]) { this.app.pulse(i, beast ? 0.35 : 0.18, beast ? 25 : 12); if (!beast && !this.told && this.app.hud) { this.told = true; this.app.hud.say('Squeeze to grab. Pull to rip.', 4500); } } this.near[i] = n; } // a tick when there is something to grab
-        const l = this.last[i], v = l && dt > 0 ? M.scale(M.sub(pos[i], l), 1 / dt) : [0, 0, 0], sp = M.len(v); if (sp > 8) M.scale(v, 8 / sp, v); this.last[i] = pos[i].slice(); ph.hands[i] = has ? { p: pos[i], v, busy: g ? g.b : null, felt: 0, soft: sp < 0.8 || press[i] > 0.15 } : null; // a slap knocks a body about, a hand reaching for it does not push it away
+        const l = this.last[i], v = l && dt > 0 ? M.scale(M.sub(pos[i], l), 1 / dt) : [0, 0, 0], sp = M.len(v); if (sp > 8) M.scale(v, 8 / sp, v); this.last[i] = pos[i].slice(); ph.hands[i] = has ? { p: pos[i], v, busy: g ? g.b : null, lax: this.lax[i] && (this.lax[i].t -= dt) > 0 ? this.lax[i].B : null, felt: 0, soft: sp < 0.8 || press[i] > 0.15, sp } : null; // a slap knocks a body about, a hand reaching for it does not push it away
       }
       for (const a of this.app.apes.live) { if (a.far) continue; const h = this.app.ph.grips.some((g) => (g.hand >= 0 || g.peer) && g.b.owner === a.body && this.firm(a.body, g)); if (a.state !== 'caught') a.held(h); }
     }
@@ -3483,18 +3580,82 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
       if (g.gut) { const [s, n] = g.gut, k = n * 3; if (s.dead) return; s.pin[n] = 0; M.copy(g.to, s.grip[n]); g.b.x = g.to[0]; g.b.y = g.to[1]; g.b.z = g.to[2]; for (let c = 0; c < 3; c++) s.x[k + c] = s.o[k + c] = g.to[c]; s.still = 0; s.owner.wake(); return; }
       this.buzz[i] -= dt; const f = Math.min(1, g.f / (g.palm ? 5000 : 500)); if (f > 0.12 && this.buzz[i] <= 0) { this.buzz[i] = 0.05; this.app.pulse(i, 0.08 + f * 0.5, 40); }
     }
-    drop(i) { const g = this.g[i]; this.g[i] = null; if (g && g.gut) { const s = g.gut[0]; if (s.grip) { delete s.grip[g.gut[1]]; if (!Object.keys(s.grip).length) s.grip = null; } } if (g) { this.app.ph.grips = this.app.ph.grips.filter((q) => q !== g); this.app.tell('let', null, i); } }
+    drop(i) { const g = this.g[i]; this.g[i] = null; if (g && g.gut) { const s = g.gut[0]; if (s.grip) { delete s.grip[g.gut[1]]; if (!Object.keys(s.grip).length) s.grip = null; } } if (g) { if (g.b.owner) this.lax[i] = { B: g.b.owner, t: 0.35 }; /* the hand that has just let go does not knock it off its way */ this.app.ph.grips = this.app.ph.grips.filter((q) => q !== g); this.app.tell('let', null, i); } }
     clear() { this.drop(0); this.drop(1); this.on = [false, false]; if (this.app.things) this.app.things.dropAll(); }
     // is this hand busy, with a body or with a thing?
     full(i) { const T = this.app.things; return this.g[i] || (T && (T.h[i] || T.used[i])) || null; }
     // how far behind your claws a body is that somebody else runs
-    lead(B) { const e = [0, 0, 0]; let n = 0; for (let i = 0; i < 2; i++) { const g = this.g[i]; if (!g || g.gut || g.b.owner !== B) continue; const p = g.at(); for (let c = 0; c < 3; c++) e[c] += g.to[c] - p[c]; n++; } return n ? M.scale(e, 1 / n) : null; }
+    lead(B) { const e = [0, 0, 0]; let n = 0; for (let i = 0; i < 2; i++) { const g = this.g[i]; if (!g || g.gut || g.firm || g.b.owner !== B) continue; const p = g.at(); for (let c = 0; c < 3; c++) e[c] += g.to[c] - p[c]; n++; } return n ? M.scale(e, 1 / n) : null; }
     // does this grip hold the one who is still alive, or only a piece that has come off him?
     firm(b, g) { return !!g && (g.part === undefined || g.part < 0 || b.joined(g.part)); }
     // is this body being torn by you, and with which hands
     on_(body) { return [0, 1].filter((i) => this.g[i] && this.g[i].b.owner === body); }
   }
   V.Hands = Hands;
+})(globalThis.V || (globalThis.V = {}));
+
+// ===== carry.js =====
+// A piece that has come off somebody and is held in ONE hand sits in it like a tool: it goes where the hand goes and turns as the hand turns, at once and without
+// swinging about. Every player works this out for everybody's hands, so nobody sees a limb lag behind the hand that holds it. In two hands it is soft again,
+// or it could not be pulled apart (hands.js, phys.js).
+(function (V) {
+  'use strict';
+  const M = V.m, ID = [0, 0, 0, 1], keep = (k, dt) => Math.exp(-k * dt), Q = (l) => [l.qx, l.qy, l.qz, l.qw], SNUG = 0.004, FAT = 0.80;
+  class Carry {
+    constructor(app) { this.app = app; this.C = new Map(); this.kin = []; }
+    // everything that hangs together with this lump, from the hand outwards: [lump, the one before it, the joint between them]. torn: also what only hangs on by its strings
+    piece(B, L, torn) { const S = [[L, null, null]], seen = new Set([L]); for (let i = 0; i < S.length; i++) { const l = S[i][0]; for (const j of B.joints) { if (j.id > 99 || (torn ? B.st[j.id] > 1 : j.loose || B.st[j.id])) continue; const o = j.a === l ? j.b : j.b === l ? j.a : null; if (o && !seen.has(o)) { seen.add(o); S.push([o, l, j]); } } } return S; }
+    // has it come off, or is there still somebody on the other end?
+    off(B, part, org) { if (org !== undefined && org >= 0) return !!B.org[org] && B.org[org].st === 2; return part !== undefined && part >= 0 && !B.joined(part); }
+    // everybody who holds a piece: { key, L: the lump under the palm, w: where it is held now, p, q: where the palm wants that spot, and how it wants the lump turned, g: the grip of the physics, if it is worked out here }
+    who() {
+      const A = this.app, o = [], H = A.hold, N = A.net; if (H) for (let i = 0; i < 2; i++) { const g = H.g[i]; if (g) g.firm = false; if (!g || g.gut || !g.q || !g.b.owner || g.b.owner.gone || !A.ph.grips.includes(g) || !this.off(g.b.owner, g.part, g.org)) continue; o.push({ key: 'me' + i, L: g.b, w: g.at(), p: g.to, q: g.q, g }); }
+      if (N && N.list) for (const f of N.list.values()) for (let i = 0; i < 2; i++) { const G = f.grips[i], r = f.real && f.real[i]; if (r) r.firm = false; if (!G || !f.on) continue; const B = N.body(G.id); if (!B || B.gone || !this.off(B, G.part, G.org)) continue; const L = G.org >= 0 ? B.org[G.org].L : B.L[B.root[G.part]]; if (!L) continue; const w = L.at(G.l); if (M.dist(w, f.hand[i]) > 1.2 && !this.C.has(f.id + i)) continue; o.push({ key: f.id + i, L, w, p: f.hand[i], q: M.qmul(f.handQ[i], G.q), g: r && r.b === L ? r : null }); }
+      return o;
+    }
+    // before the physics of this frame. What is carried is out of its hands until done()
+    step(dt) {
+      const W = this.who(), taken = new Map(); for (const h of W) { h.S = this.piece(h.L.owner, h.L); for (const [l] of this.piece(h.L.owner, h.L, true)) { const o = taken.get(l); if (o) o.two = h.two = true; else taken.set(l, h); } } const now = new Set();
+      for (const h of W) {
+        if (h.two) continue; now.add(h.key); const B = h.L.owner; let c = this.C.get(h.key); if (!c || !c.rel.has(h.L) || c.B !== B) this.C.set(h.key, (c = this.start(h, B))); c.S = h.S; this.place(c, h, dt); if (B.asleep) B.wake(); if (B.far) { B.still = false; B.asleep = false; }
+        for (const [l] of c.S) { l.kin = true; l.carried = true; this.kin.push(l); } if (h.g) { h.g.firm = true; h.g.l = c.l.slice(); h.g.f = 0; h.g.F = [0, 0, 0]; }
+      }
+      for (const k of [...this.C.keys()]) if (!now.has(k)) this.C.delete(k);
+    }
+    // the one who lets go knows best how fast it was: the others are told (crowd.js)
+    fling(key) { const c = this.C.get(key), l = c && c.S[0][0]; return l ? [l.vx, l.vy, l.vz, l.wx, l.wy, l.wz].map((v) => Math.round(v * 50)) : []; }
+    flung(key, v) { const c = this.C.get(key); if (!c || v.length !== 6 || !v.every((x) => Math.abs(x) < 1200)) return; const L = c.S[0][0], [a, b, d, p, q, r] = v.map((x) => x / 50); for (const [l] of c.S) { const x = l.x - L.x, y = l.y - L.y, z = l.z - L.z; l.vx = a + q * z - r * y; l.vy = b + r * x - p * z; l.vz = d + p * y - q * x; l.wx = p; l.wy = q; l.wz = r; } }
+    done() { for (const l of this.kin) l.kin = l.carried = false; this.kin = []; }
+    start(h, B) { const L = h.L, l = M.qrot(M.qconj(Q(L)), M.sub(h.w, [L.x, L.y, L.z])), rel = new Map([[L, ID]]); return { B, l, l1: this.snug(L, l), rel, S: h.S, off: M.sub(h.w, h.p), lag: M.qnorm(M.qmul(Q(L), M.qconj(h.q))), tilt: ID.slice(), push: [0, 0, 0], h: [], t: 0, hit: false }; }
+    // where the palm belongs on this lump: on its skin, next to where it took hold, neither in the air beside it nor inside the flesh
+    snug(L, l) {
+      let b = null, bd = 9; for (const q of L.balls) { const d = Math.hypot(q[0] - l[0], q[1] - l[1], q[2] - l[2]) - q[3]; if (d < bd) { bd = d; b = q; } } if (!b) return l.slice(); let c = [b[0], b[1], b[2]], r = b[3];
+      // the balls stand in a row: the nearest spot on the line to the next one
+      for (const q of L.balls) { if (q === b) continue; const e = [q[0] - b[0], q[1] - b[1], q[2] - b[2]], n = M.len(e); if (n > b[3] + q[3] + 0.03 || n < 0.01) continue; const t = M.clamp(((l[0] - b[0]) * e[0] + (l[1] - b[1]) * e[1] + (l[2] - b[2]) * e[2]) / (n * n), 0, 1), k = [b[0] + e[0] * t, b[1] + e[1] * t, b[2] + e[2] * t], R = b[3] + (q[3] - b[3]) * t, d = M.dist(k, l) - R; if (d < bd) { bd = d; c = k; r = R; } }
+      const v = M.sub(l, c), n = M.len(v); if (n < 0.004) return l.slice(); return M.addScaled(c, v, (r * FAT + SNUG) / n);
+    }
+    place(c, h, dt) {
+      const first = !c.t, L = h.L; c.t += dt; if (!first) { M.lerp(c.l, c.l1, 1 - keep(13, dt), c.l); M.scale(c.off, keep(16, dt), c.off); c.lag = M.qslerp(c.lag, ID, 1 - keep(14, dt)); const back = c.hit ? 1.6 : 9; c.tilt = M.qslerp(c.tilt, ID, 1 - keep(back, dt)); M.scale(c.push, keep(back, dt), c.push); }
+      // the joints of the limb go to how a limb looks at rest, and stay there
+      const e = first ? 0 : 1 - keep(9, dt); for (const [l, up, j] of c.S) if (up) { const r = c.rel.get(l) || M.qnorm(M.qmul(M.qconj(Q(up)), Q(l))); c.rel.set(l, e ? M.qslerp(r, j.a === up ? j.rest : M.qconj(j.rest), e) : r); }
+      this.pose(c, h); c.hit = false; for (let n = 0; n < 6 && this.clear(c, h.p); n++) { c.hit = true; this.pose(c, h); }
+      // how fast it goes, over the last few frames: that is how it flies when it is let go of
+      const H = c.h; H.push([L.x, L.y, L.z, Q(L), dt]); if (H.length > 6) H.shift(); let T = 0; for (let i = 1; i < H.length; i++) T += H[i][4]; const o = H[0], v = [0, 0, 0], w = [0, 0, 0]; if (T > 0) { for (let k = 0; k < 3; k++) v[k] = ([L.x, L.y, L.z][k] - o[k]) / T; const d = M.qmul(Q(L), M.qconj(o[3])), s = d[3] < 0 ? -1 : 1, n = Math.hypot(d[0], d[1], d[2]); if (n > 1e-5) { const an = (2 * Math.atan2(n, Math.abs(d[3])) * s) / n / T; for (let k = 0; k < 3; k++) w[k] = d[k] * an; } const sv = M.len(v), sw = M.len(w); if (sv > 11) M.scale(v, 11 / sv, v); if (sw > 16) M.scale(w, 16 / sw, w); }
+      for (const [l] of c.S) { const x = l.x - L.x, y = l.y - L.y, z = l.z - L.z; l.vx = v[0] + w[1] * z - w[2] * y; l.vy = v[1] + w[2] * x - w[0] * z; l.vz = v[2] + w[0] * y - w[1] * x; l.wx = w[0]; l.wy = w[1]; l.wz = w[2]; }
+    }
+    pose(c, h) {
+      const { S, tilt } = c, q = M.qnorm(M.qmul(M.qmul(tilt, c.lag), h.q)), set = (l, r) => { l.qx = r[0]; l.qy = r[1]; l.qz = r[2]; l.qw = r[3]; }; for (const [l, up, j] of S) {
+        if (!up) { set(l, q); const a = M.qrot(q, c.l); l.x = h.p[0] + c.off[0] + c.push[0] - a[0]; l.y = h.p[1] + c.off[1] + c.push[1] - a[1]; l.z = h.p[2] + c.off[2] + c.push[2] - a[2]; }
+        else { const r = M.qnorm(M.qmul(Q(up), c.rel.get(l))), a = j.a === up ? j.ra : j.rb, b = j.a === up ? j.rb : j.ra, u = M.qrot(Q(up), a), v = M.qrot(r, b); set(l, r); l.x = up.x + u[0] - v[0]; l.y = up.y + u[1] - v[1]; l.z = up.z + u[2] - v[2]; }
+        l.place(); }
+    }
+    // the end of a limb that meets a wall or the floor gives way round the hand; what cannot turn out of the way slides back
+    clear(c, p) {
+      const W = this.app.world; let most = 0.003, n = null, at = null; for (const [l] of c.S) { const q = Q(l); for (const b of l.balls) { const o = M.qrot(q, b), x = l.x + o[0], y = l.y + o[1], z = l.z + o[2], d = W.dist(x, y, z), e = b[3] * 0.9 - d; if (e > most) { const m = W.normal(W.near, x, y, z); if (!isFinite(m[0] + m[1] + m[2])) continue; most = e; n = [m[0], m[1], m[2]]; at = [x - m[0] * b[3] - p[0], y - m[1] * b[3] - p[1], z - m[2] * b[3] - p[2]]; } } }
+      if (!n) return false; const t = M.cross(at, n), s = M.dot(t, t), R = Math.max(0.02, M.dot(at, at)), k = Math.min(1, s / R), e = Math.min(most - 0.0022, 0.12); if (s > 1e-4) { const a = Math.min(0.35, (e * k) / Math.sqrt(s)), u = M.norm(t); c.tilt = M.qnorm(M.qmul(M.qaxis(u, a), c.tilt)); } M.addScaled(c.push, n, e * (1 - k), c.push); const l = M.len(c.push); if (l > 0.3) M.scale(c.push, 0.3 / l, c.push); return true;
+    }
+  }
+  V.Carry = Carry;
 })(globalThis.V || (globalThis.V = {}));
 
 // ===== things.js =====
@@ -7738,7 +7899,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
       if (!this.link || (this.quiet && kind !== 'new' && kind !== 'let')) return; const id = (q) => (q === this.app.me ? this.num : q.id); if (kind === 'tear') { if (x.far) return; const c = x.chain; this.post(['t', id(x), a, b, a === 0 && c ? c.k : 0]); } else if (kind === 'organ') { if (!x.far) this.post(['o', id(x), a, b]); } else if (kind === 'bot') this.post(['b', x.id, x.name, x.code.join(''), Math.round(x.s * 1000), Math.round(x.p[0] * 100), Math.round(x.p[2] * 100), Math.round(x.yaw * 100)]);
       else if (kind === 'say') this.post(['v', x.id, a]); else if (kind === 'gush') this.post(['k', x, ...a.map((v) => Math.round(v * 100)), ...b.map((v) => Math.round(v * 100)), id(c)]);
       else if (kind === 'died') this.post(['d', a, x.id]); else if (kind === 'left') this.post(['x', x.id]); else if (kind === 'fade') this.post(['f', x.id]); else if (kind === 'fell') this.post(['d', this.num, x.id]); else if (kind === 'new') this.post(['n', Math.round(x.s * 1000)]);
-      else if (kind === 'grab') { this.claim(x.b.owner); this.post(['g', a, id(x.b.owner), x.part === undefined ? -1 : x.part, x.org === undefined ? -1 : x.org, ...this.spot(x)]); } else if (kind === 'let') this.post(['u', a]);
+      else if (kind === 'grab') { this.claim(x.b.owner); this.post(['g', a, id(x.b.owner), x.part === undefined ? -1 : x.part, x.org === undefined ? -1 : x.org, ...this.spot(x)]); } else if (kind === 'let') this.post(['u', a, ...(this.app.carry ? this.app.carry.fling('me' + a) : [])]);
     }
     spot(g) { const l = g.b.back ? g.b.back(g.at()) : [0, 0, 0]; return l.map((v) => Math.round(v * 1000)).concat((g.q0 || [0, 0, 0, 1]).map((v) => Math.round(v * 100))); }
     // take a body over, unless someone else already has hold of it
@@ -7757,7 +7918,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
         case 'f': if (f.id === this.host_) A.apes.fade(a); break;
         case 'w': { const B = this.body(a); if (!B || B.friend || B === A.me) return; const mine = !B.far, v = B.ver || 0; if (b < v || (b === v && mine && this.id > f.id)) { if (mine && b < v) this.post(['w', B.id, v, this.id]); return; } B.ver = b; if (c === this.id) { if (B.far) this.own(B, false); return; } B.far = c; B.snap = []; B.still = false; if (B.ape) { B.ape.far = c; B.ape.snap = []; if (A.mind) A.mind.drop(B.ape); } A.ph.grips = A.ph.grips.filter((g) => !(g.peer && g.b.owner === B)); break; }
         case 'g': { f.grips[a ? 1 : 0] = { id: b, part: c, org: d, l: r.slice(0, 3).map((v) => v / 1000), q: r.slice(3, 7).map((v) => v / 100) }; this.gripOn(f, a ? 1 : 0); break; }
-        case 'u': this.gripOff(f, a ? 1 : 0); break;
+        case 'u': if (A.carry && b !== undefined) A.carry.flung(f.id + (a ? 1 : 0), [b, c, d, ...r]); this.gripOff(f, a ? 1 : 0); break;
         case 'y': if (a === this.id) A.heard(); break;
         case 'j': if (a === this.id && this.link && this.link.slow) this.link.slow(f.id); break; // he cannot see you
         case 'l': { f.graceT = now() + (b === 2 ? 4000 : b ? V.MAUL.grace * 1000 : 500); if (a !== this.num || !f.body) return; const L = A.hold.on_(f.body); for (const i of L) A.hold.drop(i); f.body.takenT = 0; if (L.length && A.round.beast) { A.round.beast.prey = null; A.hud.say(b ? 'It slipped away' : 'You lost your grip', 2000); } break; } // somebody is out of your claws
@@ -7949,7 +8110,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
         T(F.length ? 'PRESS A NUMBER TO MUTE SOMEONE' : 'OTHERS HEAR YOU WHEN YOU ARE CLOSE', 32, 266, 27, '#a9e6bd', 'left', 704); F.slice(0, 10).forEach((f, i) => { const a = 30 + (i & 1) * 359, b = 280 + (i >> 1) * 38; box(a, b, 349, 33, f.muted ? 0.03 : 0.08, 0); T(String((i + 1) % 10), a + 22, b + 25, 26, HOT, 'center'); T(f.name || 'APE', a + 46, b + 25, 26, f.muted ? '#6d8f7a' : GRN, 'left', 210); if (f.muted) T('MUTED', a + 338, b + 24, 22, RED, 'right'); }); }
       else if (this.page === 'CHEESE') {
         const on = !!me.cheese; box(30, 98, 708, 156, on ? 0.12 : 0.07, on ? 0.6 : 0.28, on ? CHZ : HUE); U.icon(x, 'cheese', 114, 178, 124, on ? CHZ : '#6fae86'); T('CHEESE MODE', 204, 142, 30, DIM); T(on ? 'ON' : 'OFF', 204, 226, 88, on ? '#ffe98f' : HOT); key('ENTER', 420, 212, on ? 'TURNS IT OFF' : 'TURNS IT ON');
-        T('BLOOD AND GORE TURN INTO CHEESE,', 32, 312, 31, '#a9e6bd', 'left', 704); T('AND THE STRINGS STRETCH 5 TIMES AS FAR', 32, 352, 31, '#a9e6bd', 'left', 704); T('ONLY YOU SEE IT. EVERY PLAYER HAS THEIR OWN SWITCH', 32, 412, 25, DIM, 'left', 704); }
+        ['BLOOD AND GORE TURN INTO CHEESE,', '5 TIMES AS MANY STRINGS,', 'AND THEY STRETCH 5 TIMES AS FAR'].forEach((t, i) => T(t, 32, 304 + i * 38, 31, '#a9e6bd', 'left', 704)); T('ONLY YOU SEE IT. EVERY PLAYER HAS THEIR OWN SWITCH', 32, 426, 25, DIM, 'left', 704); }
       else {
         const c = this.code || me.code, show = [0, 1, 2].map((i) => (this.code ? (c[i] === undefined ? '' : c[i]) : me.code[i])); T('YOUR COLOR', 32, 126, 28, DIM); [['RED', RED], ['GREEN', GRN], ['BLUE', '#7db4ff']].forEach(([t, k], i) => { const a = 30 + i * 146, now = i === (this.code ? this.code.length : -1); U.card(x, a, 142, 134, 158, 14, k, now ? 0.20 : 0.08, now ? 1 : 0.45, now ? 4 : 2); if (show[i] !== '') T(String(show[i]), a + 67, 246, 108, HOT, 'center'); else if (blink) { x.fillStyle = k; x.fillRect(a + 42, 180, 50, 66); } T(t, a + 67, 284, 26, k, 'center'); });
         this.face(x, 604, 206, V.furOf(show.map((v) => (v === '' ? 0 : +v)))); T('TYPE THREE NUMBERS, 0 TO 9', 32, 358, 29, '#a9e6bd'); [['900', 'RED', '#ff6a55'], ['090', 'GREEN', '#6df08c'], ['999', 'WHITE', '#ffffff']].forEach(([k, t, q], i) => { const a = 32 + i * 236; x.fillStyle = q; x.beginPath(); x.arc(a + 12, 404, 11, 0, 7); x.fill(); T(k + ' ' + t, a + 34, 414, 28, '#a9e6bd'); }); }
@@ -8141,7 +8302,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     app.gfx = new V.GFX($('view')); bar(0.1);
     const ape = await creature('APE', true); app.apeTpl = ape.tpl; app.rig = new V.RigPose(ape.tpl); app.shape = new V.Shape(app.rig); V.HEADPIVOT = app.rig.rest.rp[app.rig.head]; bar(0.2); await new Promise((r) => setTimeout(r));
     app.world = new V.World(); app.world.climb = new V.Climb(app.world); app.loco = new V.Loco(app.world); app.loco.yawL = 0; bar(0.35);
-    { const all = Object.fromEntries(await pics); await app.gfx.surfaces((n) => { const p = sheet(n), k = n.split('_'); if (+k[1] < (k[0] === 'relief' ? 10 : 5)) sheet(k[0] + '_' + (+k[1] + 1)).catch(() => {}); sheets[n] = null; return p; }, (f) => bar(0.2 + f * 0.25)); app.gfx.wraps(await sheet('things')); app.gfx.setWorld(app.world, all); bar(0.45); await new Promise((r) => setTimeout(r)); app.gore = app.gfx.gore = new V.Gore(app.gfx, all, ape.pics); app.ph = new V.Phys(app.world, app); app.hold = new V.Hands(app); app.pull = new V.Pull(app); app.noises = []; app.net = app.friends = new V.Crowd(app); app.talk = new V.Talk(app); app.tell = (...a) => app.net.tell(...a); app.mind = new V.Mind(app); app.apes = new V.Apes(app); app.attack = null; app.bank = new V.Bank(app); app.things = new V.Things(app); app.harm = new V.Harm(app); app.mine = new V.Mine(app); app.shop = new V.Shop(app); app.folk = new V.Folk(app); V.cheese = !!app.me_.cheese; app.looks = new V.Looks(app); app.plushes = new V.Plushes(app); app.stash = new V.Stash(app); app.mutator = new V.Mutator(app); app.trader = new V.Market(app); app.fair = new V.Fair(app); app.dealers = new V.Dealers(app); app.searcher = new V.Finder(app); app.crier = new V.Crier(app); app.lens = new V.Lens(app); app.wayout = new V.Wayout(app); app.gate = new V.Gate(app); app.door = new V.LabDoor(app); app.cam = new V.Watch(app); app.newBody(); } bar(0.55); await new Promise((r) => setTimeout(r));
+    { const all = Object.fromEntries(await pics); await app.gfx.surfaces((n) => { const p = sheet(n), k = n.split('_'); if (+k[1] < (k[0] === 'relief' ? 10 : 5)) sheet(k[0] + '_' + (+k[1] + 1)).catch(() => {}); sheets[n] = null; return p; }, (f) => bar(0.2 + f * 0.25)); app.gfx.wraps(await sheet('things')); app.gfx.setWorld(app.world, all); bar(0.45); await new Promise((r) => setTimeout(r)); app.gore = app.gfx.gore = new V.Gore(app.gfx, all, ape.pics); app.ph = new V.Phys(app.world, app); app.carry = new V.Carry(app); app.hold = new V.Hands(app); app.pull = new V.Pull(app); app.noises = []; app.net = app.friends = new V.Crowd(app); app.talk = new V.Talk(app); app.tell = (...a) => app.net.tell(...a); app.mind = new V.Mind(app); app.apes = new V.Apes(app); app.attack = null; app.bank = new V.Bank(app); app.things = new V.Things(app); app.harm = new V.Harm(app); app.mine = new V.Mine(app); app.shop = new V.Shop(app); app.folk = new V.Folk(app); V.cheese = !!app.me_.cheese; app.looks = new V.Looks(app); app.plushes = new V.Plushes(app); app.stash = new V.Stash(app); app.mutator = new V.Mutator(app); app.trader = new V.Market(app); app.fair = new V.Fair(app); app.dealers = new V.Dealers(app); app.searcher = new V.Finder(app); app.crier = new V.Crier(app); app.lens = new V.Lens(app); app.wayout = new V.Wayout(app); app.gate = new V.Gate(app); app.door = new V.LabDoor(app); app.cam = new V.Watch(app); app.newBody(); } bar(0.55); await new Promise((r) => setTimeout(r));
     app.monsters = []; for (const n of ['Stalker', 'Crawler', 'Hollow', 'Echo']) { const c = await creature(V.SPECS[n].rig); app.monsters.push(new V.Monster(n, c.tpl, c.meshes, app.world, app.steps)); bar(0.52 + app.monsters.length * 0.08); await new Promise((r) => setTimeout(r)); }
     await Promise.race([types, new Promise((r) => setTimeout(r, 4000))]);
     for (let i = 0; i < 4; i++) { const t = app.monsters[i].twin(); t.sound = app.steps; app.monsters.push(t); } app.round = new V.Rounds(app); for (const m of app.monsters.slice(4)) app.round.park(m); app.board = new V.Board(app, await picture('maps.jpg').catch(() => null)); app.panel = new V.Panel(app.gfx, app); app.hud = new V.Hud(app.gfx); app.computer = new V.Computer(app); writing();
