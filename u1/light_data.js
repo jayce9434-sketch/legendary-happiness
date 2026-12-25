@@ -1,2 +1,2 @@
 // which light sheet belongs to which building (tools/light.js)
-(globalThis.V = globalThis.V || {}).LIGHTS = {"facility":[1143404084,1680],"mansion":[3734970608,784],"sewers":[735804083,408],"hospital":[3622574353,416],"halls":[3949980483,304],"forest":[1832098793,816],"plaza":[3664872820,464]};
+(globalThis.V = globalThis.V || {}).LIGHTS = {"facility":[156492328,1672],"mansion":[3065010966,784],"sewers":[3494784748,408],"hospital":[196630879,416],"halls":[4226150538,304],"forest":[3623698099,816],"plaza":[650578756,464]};
