@@ -7844,11 +7844,11 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
 })(globalThis.V || (globalThis.V = {}));
 
 // ===== drop.js =====
-// The day of Update 1: Friday, December 25, 3 PM in New York. Until then the big screen in the lobby counts down to it (watch.js). What is in it stays a secret
+// The day of Update 1: Friday, December 25, 12 PM in New York. Until then the big screen in the lobby counts down to it (watch.js). What is in it stays a secret
 (function (V) {
   'use strict';
   const HUE = '#ffb63c';
-  V.DROP = Date.UTC(2026, 11, 25, 20);
+  V.DROP = Date.UTC(2026, 11, 25, 17);
   // how long still, in milliseconds. Zero and below: it is out. V.LATE: how far the clock of this headset is behind the website's (main.js, newer)
   V.toDrop = () => V.DROP - Date.now() - (V.LATE || 0);
   // the picture for this second, 960 x 540
@@ -7857,7 +7857,7 @@ void main(){ vec3 t = texture(uBlood, vUV).rgb; float g = texture(uNoise, vW.xz 
     if (ms <= 0) { U.title(x, 'UPDATE 1', w / 2, 232, 176, HUE, 'center', w - 90); U.title(x, 'IS OUT', w / 2, 352, 112, '#fff1cf', 'center', w - 90); U.text(x, 'Close the page and open it again to get it', w / 2, 448, 38, 'rgba(255,241,212,.92)', 'center', w - 90, 800); U.finish(x, w, h, HUE); return; }
     U.title(x, 'UPDATE 1', w / 2, 140, 124, HUE, 'center', w - 90); const n = L.length, bw = one ? 420 : 206, gap = 14, x0 = (w - n * bw - (n - 1) * gap) / 2, y = 176, bh = 236;
     L.forEach(([v, t], i) => { const a = x0 + i * (bw + gap), m = a + bw / 2; x.fillStyle = 'rgba(6,10,10,.62)'; U.rr(x, a, y, bw, bh, 18); x.fill(); x.lineWidth = 3; x.strokeStyle = U.rgba(HUE, 0.55); U.rr(x, a + 1.5, y + 1.5, bw - 3, bh - 3, 17); x.stroke(); U.title(x, one || i === 0 ? String(v) : String(v).padStart(2, '0'), m, y + 158, one ? 176 : 148, '#fff4da', 'center', bw - 22); U.text(x, v === 1 ? t.replace(/S$/, '') : t, m, y + 209, 29, 'rgba(255,226,170,.92)', 'center', bw - 20, 900); });
-    U.text(x, 'Friday, December 25, 3 PM EST', w / 2, 474, 40, 'rgba(255,241,212,.94)', 'center', w - 100, 800); U.finish(x, w, h, HUE);
+    U.text(x, 'Friday, December 25, 12 PM EST', w / 2, 474, 40, 'rgba(255,241,212,.94)', 'center', w - 100, 800); U.finish(x, w, h, HUE);
   };
 })(globalThis.V || (globalThis.V = {}));
 
