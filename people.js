@@ -1,6 +1,6 @@
 // The people of GORA. Eighty-four thousand bots have a name, a coat, a character, their hours of the day, Ambers and things of their own, and a life that
-// goes on whether anybody looks or not. Between about twenty thousand and 55,555 of them are online at a time: most in the evening in New York, fewest before
-// dawn. When 55,555 are there it is full, and whoever comes then tries again a little later. They are in the facility and the caves for a while, picking up what lies there, breaking rock, recycling, saving up ten of a kind for the
+// goes on whether anybody looks or not. Between about twenty thousand and 55,000 of them are online at a time: most in the evening in New York, more on a Saturday, fewest before
+// dawn, and every few seconds somebody comes and somebody goes. 55,555 is the most there can be: whoever came then would try again a little later. They are in the facility and the caves for a while, picking up what lies there, breaking rock, recycling, saving up ten of a kind for the
 // Mutation Machine; with the Ambers from that they buy a pickaxe, a better one, something to wear, the way into the Stone Mines. In between they go round the
 // Trading Plazas, a quarter of an hour in each, and those who own something worth 2,000 Ambers round the Pro Plazas. Nothing any of them has is made up for
 // you: one of them found it, dug it out, bought it or mutated it one day, and it has been with whoever traded for it since.
@@ -97,13 +97,15 @@
     trade(i, j, w, k, am, t) { const e = this.bag[i * CAP + j], y = k < 0 ? -1 : this.bag[w * CAP + k], pb = am > 0 ? am : 0, pa = am < 0 ? -am : 0, se = this.tx[e]; this.line(e, t, i, w, pa, y < 0 ? -1 : this.tx[y], pb); if (y >= 0) this.line(y, t, w, i, pb, se, pa); this.am[i] += am; this.am[w] -= am; if (y >= 0) { this.bag[i * CAP + j] = y; this.bag[w * CAP + k] = e; this.to[e] = w; this.to[y] = i; this.ver[i]++; this.ver[w]++; } else this.give(i, j, w); this.N[0]++; }
 
     // ---------- the days. When he comes and when he goes on that day (0: the Tuesday it all began), in seconds since START. On Friday, Saturday and Sunday people stay longer
-    plan(i, d) { const q = [(Math.imul(i + 1, 40503) + Math.imul(d + 9, 1640531527)) | 0], m = d * DAY - 32400 + P.noon[i] + Math.floor((dice(q) - 0.5) * 5400), g = ((d % 7) + 7) % 7, h = Math.floor(P.day[i] * (0.42 + 0.16 * dice(q)) * (g === 4 || g === 5 ? 1.10 : g === 3 ? 1.06 : 1)); return [Math.floor((m - h) / STEP) * STEP, Math.floor((m + h) / STEP) * STEP]; }
+    plan(i, d) { const q = [(Math.imul(i + 1, 40503) + Math.imul(d + 9, 1640531527)) | 0], m = d * DAY - 32400 + P.noon[i] + Math.floor((dice(q) - 0.5) * 5400), g = ((d % 7) + 7) % 7, h = Math.floor(P.day[i] * (0.372 + 0.142 * dice(q)) * (g === 4 || g === 5 ? 1.10 : g === 3 ? 1.06 : 1)); return [Math.floor((m - h) / STEP) * STEP, Math.floor((m + h) / STEP) * STEP]; }
     at(i, t) { t = Math.max(t, this.t + STEP); this.nx[i] = t; const b = (t / STEP) % RING; this.ql[i] = this.qh[b]; this.qh[b] = i; }
     // everybody is where he would be at this moment
     begin(t, from = 0) { this.t = t; for (let i = from; i < N; i++) { let d = Math.floor((t + 32400) / DAY) - 1; for (;; d++) { const [a, b] = this.plan(i, d); if (b <= t) continue; this.pd[i] = d; if (a > t) { this.st[i] = 0; this.at(i, a); } else if (this.on >= FULL) { this.st[i] = 0; this.at(i, t + 180 + this.int(43) * STEP); } else { this.st[i] = 1; this.on++; this.t0[i] = t - this.int(120) * STEP; this.end[i] = b; this.at(i, t + STEP + this.int(240) * STEP); } break; } } }
     // 55,555 are the most there can be at a time: whoever comes then tries again in a few minutes, if his day is not over by then
-    login(i, t) { if (this.on >= FULL) { const b = this.plan(i, this.pd[i])[1]; if (t + 1500 < b) return this.at(i, t + 180 + this.int(43) * STEP); let d = this.pd[i] + 1, p = this.plan(i, d); if (p[1] <= t + 1200) p = this.plan(i, ++d); this.pd[i] = d; return this.at(i, Math.max(t + 600, p[0])); } this.st[i] = 1; this.on++; this.t0[i] = t; this.end[i] = Math.max(t + 1200, this.plan(i, this.pd[i])[1]); this.at(i, t + this.block()); }
-    logout(i, t) { this.st[i] = 0; this.on--; let d = this.pd[i] + 1, p = this.plan(i, d); if (p[1] <= t + 1200) p = this.plan(i, ++d); this.pd[i] = d; this.t0[i] = t; this.at(i, Math.max(t + 600, p[0])); }
+    login(i, t) { if (this.on >= FULL) { const b = this.plan(i, this.pd[i])[1]; if (t + 1500 < b) return this.at(i, t + 180 + this.int(43) * STEP); let d = this.pd[i] + 1, p = this.plan(i, d); if (p[1] <= t + 1200) p = this.plan(i, ++d); this.pd[i] = d; return this.at(i, Math.max(t + 600, p[0])); } this.st[i] = 1; this.on++; this.note(i); this.t0[i] = t; this.end[i] = Math.max(t + 1200, this.plan(i, this.pd[i])[1]); this.at(i, t + this.block()); }
+    // who has come and who has gone just now, for whoever wants to show it (online.js): i, or -1 - i for one who has gone
+    note(q) { const L = this.log || (this.log = []); L.push(q); if (L.length > 600) L.splice(0, 300); }
+    logout(i, t) { this.st[i] = 0; this.on--; this.note(-1 - i); let d = this.pd[i] + 1, p = this.plan(i, d); if (p[1] <= t + 1200) p = this.plan(i, ++d); this.pd[i] = d; this.t0[i] = t; this.at(i, Math.max(t + 600, p[0])); }
     // so long he is in the facility before he does something else
     block() { return 3000 + this.int(361) * STEP; }
 
