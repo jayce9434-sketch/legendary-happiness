@@ -29,14 +29,16 @@ button:focus-visible{outline:4px solid #efe9d8;outline-offset:4px}
 #mic{color:#efe9d8;background:rgba(18,38,36,.88);border:2px solid #4c7c73;padding:16px 22px 16px 18px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
 #mic.on{background:rgba(20,82,50,.92);border-color:#6fe09c;color:#d9ffe6}
 claude-share{--claude-color:#efe9d8;--claude-background:#122624;--claude-radius:14px;--claude-height:58px;--claude-font-family:Overpass,"Trebuchet MS",sans-serif}
-#uid{display:inline-flex;margin-top:20px;padding:9px 14px 8px;gap:10px;font-size:16px;font-weight:700;color:#a9bfb4;background:rgba(9,15,14,.62);border:1px solid rgba(169,191,180,.30);border-radius:10px}
-#uid[hidden]{display:none}
+#small{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+#uid,#ears{display:inline-flex;padding:9px 14px 8px;gap:10px;font-size:16px;font-weight:700;color:#a9bfb4;background:rgba(9,15,14,.62);border:1px solid rgba(169,191,180,.30);border-radius:10px}
+#uid[hidden],#ears[hidden]{display:none}
+#ears.on{color:#d9ffe6;border-color:#6fe09c}
 #uid b{font-weight:900;color:#efe9d8;letter-spacing:.04em}
-#uid span{padding:.16em 0 0 10px;border-left:1px solid rgba(169,191,180,.35);color:#ffcb5a}
+#uid span,#ears span{padding:.16em 0 0 10px;border-left:1px solid rgba(169,191,180,.35);color:#ffcb5a}
 #note{margin:0}
 #note:not(:empty){display:inline-block;margin-top:18px;background:rgba(9,15,14,.92);border:2px solid rgba(247,183,51,.55);border-radius:14px;padding:13px 20px 10px}
 .vr main,.vr #dark{display:none}
-@media (max-aspect-ratio:1/1){main{right:20px;text-align:center;max-width:none;left:20px;bottom:clamp(24px,5vh,60px)}#row{justify-content:center;gap:14px}#track{margin:auto}#logo{margin:0 auto;width:min(66vw,330px)}#tag{margin-bottom:18px}#dark{background:linear-gradient(0deg,rgba(5,9,9,.94) 0%,rgba(5,9,9,.72) 24%,rgba(5,9,9,0) 50%),radial-gradient(130% 80% at 50% 38%,rgba(0,0,0,0) 52%,rgba(0,0,0,.55) 100%)}}
+@media (max-aspect-ratio:1/1){main{right:20px;text-align:center;max-width:none;left:20px;bottom:clamp(24px,5vh,60px)}#row{justify-content:center;gap:14px}#small{justify-content:center}#track{margin:auto}#logo{margin:0 auto;width:min(66vw,330px)}#tag{margin-bottom:18px}#dark{background:linear-gradient(0deg,rgba(5,9,9,.94) 0%,rgba(5,9,9,.72) 24%,rgba(5,9,9,0) 50%),radial-gradient(130% 80% at 50% 38%,rgba(0,0,0,0) 52%,rgba(0,0,0,.55) 100%)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -48,7 +50,7 @@ claude-share{--claude-color:#efe9d8;--claude-background:#122624;--claude-radius:
   <p id="tag">Multiplayer VR horror. Up to 20 players.</p>
   <div id="track"><div id="bar"></div></div>
   <div id="row"><button id="go" type="button" hidden><svg width="34" height="24" viewBox="0 0 34 24" aria-hidden="true"><path d="M6 1h22a5 5 0 0 1 5 5v11a6 6 0 0 1-6 6h-3.500a5 5 0 0 1-3.900-1.900L18.600 18.600a2 2 0 0 0-3.200 0L14.400 21.100A5 5 0 0 1 10.500 23H7a6 6 0 0 1-6-6V6a5 5 0 0 1 5-5zm3.500 7a3.700 3.700 0 1 0 0 7.400 3.700 3.700 0 0 0 0-7.400zm15 0a3.700 3.700 0 1 0 0 7.400 3.700 3.700 0 0 0 0-7.400z" fill-rule="evenodd"/></svg><span>Enter VR</span></button><button id="mic" type="button" hidden><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500a3.700 3.700 0 0 1 3.700 3.700v6a3.700 3.700 0 0 1-7.400 0v-6A3.700 3.700 0 0 1 12 1.500z"/><path d="M5 10h2.200v1.200a4.800 4.800 0 0 0 9.600 0V10H19v1.200q0 5.800-5.900 6.700V20H17v2.200H7V20h3.900v-2.100Q5 17 5 11.200z"/></svg><span>Turn on voice chat</span></button><claude-share></claude-share></div>
-  <button id="uid" type="button" hidden aria-live="polite">User ID <b></b><span>Copy</span></button>
+  <div id="small"><button id="uid" type="button" hidden aria-live="polite">User ID <b></b><span>Copy</span></button><button id="ears" type="button" hidden aria-pressed="false">Bots understand what you say<span>Off</span></button></div>
   <p id="note" role="status"></p>
 </main>
 <script src="ape_data.js?v=2ab288cda7"></script>
@@ -66,7 +68,7 @@ claude-share{--claude-color:#efe9d8;--claude-background:#122624;--claude-radius:
 <script src="machines_data.js?v=0d220e8a89"></script>
 <script src="looks_data.js?v=9c47619824"></script>
 <script src="server.js?v=745a932973"></script>
-<script src="people.js?v=0ae1b4f2be"></script>
-<script src="game.js?v=b9e1e2830e"></script>
+<script src="people.js?v=fafe781aae"></script>
+<script src="game.js?v=116b0ca78c"></script>
 </body>
 </html>
