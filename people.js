@@ -1,6 +1,6 @@
-// The people of GORA. There are ten million bots. Eighty-four thousand of them play nearly every day (the others: the many, below). Each of those has a name, a coat, a character, their hours of the day, Ambers and things of their own, and a life that
-// goes on whether anybody looks or not. Between about twenty thousand and 55,000 of them are online at a time: most in the evening in New York, more on a Saturday, fewest before
-// dawn, and every few seconds somebody comes and somebody goes. 55,555 is the most there can be: whoever came then would try again a little later. They are in the facility and the caves for a while, picking up what lies there, breaking rock, recycling, saving up ten of a kind for the
+// The people of GORA. There are ten million bots, and eighty-four thousand lives between them (the doubles, below). Each of the first ones has a name, a coat, a character, their hours of the day, Ambers and things of their own, and a life that
+// goes on whether anybody looks or not. All ten million are on once a day, for about two hours: half a million of them at a time before dawn, one and a half million in the evening
+// in New York, more on a Saturday, never more than two million, and all the time somebody comes and somebody goes. They are in the facility and the caves for a while, picking up what lies there, breaking rock, recycling, saving up ten of a kind for the
 // Mutation Machine; with the Ambers from that they buy a pickaxe, a better one, something to wear, the way into the Stone Mines. In between they go round the
 // Trading Plazas, a quarter of an hour in each, and those who own something worth 2,000 Ambers round the Pro Plazas. Nothing any of them has is made up for
 // you: one of them found it, dug it out, bought it or mutated it one day, and it has been with whoever traded for it since.
@@ -9,8 +9,8 @@
 // Before any rule in here is changed, write down how things stand (tools: people_now.js), or everybody has other things from one moment to the next.
 (function (V) {
   'use strict';
-  const START = Date.UTC(2026, 11, 22, 14), STEP = 10, DAY = 86400, HOUR = 3600, SLOTS = (V.TRADERS = 9), N = 84000, FIRST = 8400, FULL = 55555, CAP = 14, MOST = 1048576, ROWS = 524288, RING = 8640, HN = 900, HP = 300, PLACES = (HN + HP) * SLOTS, NORMAL = HN * SLOTS;
-  V.PROMIN = 2000; V.isPro = (r) => /^pro\d{1,3}$/.test(String(r || '')); V.nextHall = (r) => { const m = /^(plaza|pro)(\d+)$/.exec(r); return m && +m[2] < 999 ? m[1] + (+m[2] + 1) : ''; };
+  const START = Date.UTC(2026, 11, 22, 14), STEP = 10, DAY = 86400, HOUR = 3600, SLOTS = 9, N = 84000, FIRST = 8400, FULL = 65573, CAP = 14, MOST = 1048576, ROWS = 524288, RING = 8640, HN = 900, HP = 300, PLACES = (HN + HP) * SLOTS, NORMAL = HN * SLOTS;
+  V.TRADERS = 20; V.PROMIN = 2000; V.isPro = (r) => /^pro\d{1,5}$/.test(String(r || '')); V.nextHall = (r) => { const m = /^(plaza|pro)(\d+)$/.exec(r); return m && +m[2] < 99999 ? m[1] + (+m[2] + 1) : ''; };
 
   // ---------- the things: what traders give for one, how many the machine eats to mutate it, rare or not
   const KIND = ['screw', 'nut', 'valve', 'sheet', 'tank', 'plasma', 'lava', 'egg', 'trap', 'dyn', 'pick', 'pack', 'coal0', 'coal1', 'coal2', 'bron0', 'bron1', 'bron2', 'geode', 'fossil', 'ac', 'spick', 'silv0', 'silv1', 'silv2', 'petri', 'bpick'], KN = KIND.length, SORTS = KN * 6; // new ones only at the end
@@ -47,11 +47,12 @@
   for (let i = 0; i < N; i++) { const w = make(i); P.rich[i] = w.rich ? 1 : 0; P.want[i] = w.want; P.dig[i] = w.dig; P.mix[i] = w.mix; P.urge[i] = w.urge; P.thrift[i] = w.thrift; P.style[i] = w.style; P.lim[i] = w.lim; P.noon[i] = w.noon; P.day[i] = w.day; }
   let INDEX = null; const by = (name) => { if (!INDEX) { INDEX = new Map(); for (let i = 0; i < N; i++) INDEX.set(NAMES[i], i); } const i = INDEX.get(name); return i === undefined ? Many.num(String(name)) : i; };
 
-  // ---------- the many. Besides those eighty-four thousand there are nearly ten million who have an account here and come by every other month for half an hour.
-  // Nobody keeps count of their lives: name, coat, character and the few Ambers they have follow from their number, and so does when they come. Every one of
-  // them belongs to a seat. There are 3,350 seats, 2,960 people take turns on each, and as long as it is somebody's turn he is online, if he comes at all: in the
-  // evening nearly everybody does, before dawn one in four. They walk about in the facility and are never in a hall. What somebody gives one of them he keeps like everybody else (life.js)
-  const ALL = 10000000, SEATS = 3350, TURNS = 2960, MANY = ALL - N, SHUF = 1234567, words = OLD.split(' ').concat(MORE.split(' ')).filter((w) => !['PICKLE', 'COCONUT', 'MELON', 'PEACH', 'BEANS', 'NUGGET', 'NUTMEG', 'HOBNAIL', 'WALNUT', 'PEANUT', 'ALMOND'].includes(w)), FRONT = 'LAZY HAPPY SLEEPY ANGRY CRAZY SUPER LORD WILD OLD RED BLUE PINK GOLD DARK LOUD SHY ICY SNEAKY MAD SAD GOOD SLOW EVIL WEIRD MOODY TIRED SILLY CURSED LOST ODD NEON DEEP LOW ZEN TOP BOSS CHILL QUIET BRAVE GRUMPY SPICY SWEET SOUR SHINY RICH BROKE'.split(' '), BACK = ['VR', 'GT', 'YT', 'XD', 'JR', 'HD'];
+  // ---------- the doubles. There are ten million bots, and nobody can work out ten million lives. So each of the eighty-four thousand lives below is lived by a hundred
+  // and nineteen of them: the first one, and 118 doubles. A double has a name, a coat and a character of his own, Ambers of his own (more or fewer than the first one), his best
+  // thing and about half of the others, each in a color and a size of its own and with its own number. Where he goes and what he does there he has from the first one.
+  // They share the day: while that life is online it is one after the other's turn, for about two hours each, and every one of them comes every day (life.js).
+  // Four thousand more have only just begun and have nothing yet
+  const ALL = 10000000, COPIES = 119, NEW = ALL - COPIES * N, MANY = ALL - N, SHUF = 1234567, words = OLD.split(' ').concat(MORE.split(' ')).filter((w) => !['PICKLE', 'COCONUT', 'MELON', 'PEACH', 'BEANS', 'NUGGET', 'NUTMEG', 'HOBNAIL', 'WALNUT', 'PEANUT', 'ALMOND'].includes(w)), FRONT = 'LAZY HAPPY SLEEPY ANGRY CRAZY SUPER LORD WILD OLD RED BLUE PINK GOLD DARK LOUD SHY ICY SNEAKY MAD SAD GOOD SLOW EVIL WEIRD MOODY TIRED SILLY CURSED LOST ODD NEON DEEP LOW ZEN TOP BOSS CHILL QUIET BRAVE GRUMPY SPICY SWEET SOUR SHINY RICH BROKE'.split(' '), BACK = ['VR', 'GT', 'YT', 'XD', 'JR', 'HD'];
   // the ways they call themselves: a word and four digits, three digits or two and a word, a word, two digits and something behind it, something in front of a word and two or three digits
   const W8 = words.filter((w) => w.length <= 8), W9 = words.filter((w) => w.length <= 9), own = new Set(words), FW = []; for (const f of FRONT) for (const w of words) if (f.length + w.length <= 10 && !own.has(f + w)) FW.push(f + w); const F9 = FW.filter((w) => w.length <= 9);
   const KINDS = [[W9.length * 900, (x) => String(100 + Math.floor(x / W9.length)) + W9[x % W9.length]], [words.length * 90, (x) => String(10 + Math.floor(x / words.length)) + words[x % words.length]], [W8.length * 90 * BACK.length, (x) => { const w = x % W8.length, r = Math.floor(x / W8.length); return W8[w] + String(10 + (r % 90)) + BACK[Math.floor(r / 90)]; }], [FW.length * 90, (x) => FW[x % FW.length] + String(10 + Math.floor(x / FW.length))], [F9.length * 900, (x) => F9[x % F9.length] + String(100 + Math.floor(x / F9.length))]], LONG = MANY - KINDS.reduce((s, k) => s + k[0], 0); // the rest of them have four digits
@@ -64,21 +65,26 @@
     else if ((m = /^([A-Z]+)(\d{2})([A-Z]{2})$/.exec(name)) && AT8.has(m[1]) && BACK.includes(m[3]) && +m[2] >= 10) x = S[2] + AT8.get(m[1]) + W8.length * (+m[2] - 10 + 90 * BACK.indexOf(m[3])); else if ((m = /^([A-Z]+)(\d{2})$/.exec(name)) && ATF.has(m[1]) && +m[2] >= 10) x = S[3] + (+m[2] - 10) * FW.length + ATF.get(m[1]); else if ((m = /^([A-Z]+)(\d{3})$/.exec(name)) && ATN.has(m[1]) && +m[2] >= 100) x = S[4] + (+m[2] - 100) * F9.length + ATN.get(m[1]);
     else if ((m = /^([A-Z]+)(\d{4})$/.exec(name)) && AT8.has(m[1]) && +m[2] >= 1000 && +m[2] !== 3000 && +m[2] !== 1488) { let n = +m[2]; if (n > 3000) n--; if (n > 1488) n--; const q = (n - 1000) * W8.length + AT8.get(m[1]); x = q < LONG ? S[5] + q : -1; } return x < 0 ? -1 : mulm(x, inv);
   };
-  // his Ambers: most of them have next to nothing. How many of them have more than so many, and what they have together
-  const amM = (j) => { const u = (mulm(j, 7654321) + 0.5) / MANY; return Math.floor(64 * u * u * u) * 10; }, SUMM = (() => { let s = 0; for (let k = 1; k < 64; k++) s += 10 * (MANY - Math.ceil(MANY * cbrt(k / 64))); return s; })(), overM = (am) => { const k = Math.floor(am / 10) + 1; return k > 63 ? 0 : k <= 0 ? MANY : MANY - Math.ceil(MANY * cbrt(k / 64)); };
-  const personM = (i) => { const name = nameM(i - N), a = [hash(name + '*') | 0], r = () => dice(a), w = { i, name, many: true, rich: false, shop: false, want: 2 + Math.floor(r() * 3), code: COATS[Math.floor(r() * COATS.length)].map((v) => Math.max(0, Math.min(9, v + Math.floor(r() * 3) - 1))), s: 0.62 + r() * 0.12, taste: r(), greed: r() * 0.19 - 0.04, err: 0.02 + r() * 0.16, purse: amM(i - N), dig: r(), mix: r(), egg: r(), trap: r(), urge: 0.75 + r() * 0.6, thrift: r() * 0.4, style: r(), lim: r() }; return w; };
-  // the seats: how long one turn on it takes, and when the first one began. How many seats are taken at which hour in New York
-  const LEN = new Int32Array(SEATS), OFF = new Int32Array(SEATS), RUSH = [0.52, 0.44, 0.36, 0.30, 0.26, 0.24, 0.25, 0.28, 0.33, 0.40, 0.48, 0.57, 0.66, 0.74, 0.81, 0.87, 0.92, 0.94, 0.94, 0.91, 0.86, 0.79, 0.70, 0.61, 0.52]; for (let s = 0; s < SEATS; s++) { const a = [Math.imul(s + 1, 40503) ^ 987654321], r = () => dice(a); LEN[s] = 600 + Math.floor(r() * 181) * STEP; OFF[s] = Math.floor(r() * 300) * STEP; }
-  const rush = (t) => { const h = ((((t + 32400) % DAY) + DAY) % DAY) / HOUR, k = Math.floor(h); return RUSH[k] + (RUSH[k + 1] - RUSH[k]) * (h - k); }, turnM = (s, t) => Math.floor((t + OFF[s]) / LEN[s]), begM = (s, k) => k * LEN[s] - OFF[s], openM = (s, k) => ((s * 1597 + (((k % SEATS) + SEATS) % SEATS) * 2753) % SEATS) + 0.5 < SEATS * rush(begM(s, k)), jOf = (s, k) => s + SEATS * (((k % TURNS) + TURNS) % TURNS);
-  const Many = {
-    // is he online at that second? Since when, until when. If not: when he comes by the next time and when he was here last
-    visit(i, t) { const j = i - N, s = j % SEATS, u = Math.floor(j / SEATS), now = turnM(s, t); let k = now - ((((now - u) % TURNS) + TURNS) % TURNS), last = k, next = k + TURNS; if (k === now && openM(s, k)) return { on: true, a: begM(s, k), b: begM(s, k + 1) }; if (k === now) last -= TURNS; for (let n = 0; n < 40 && !openM(s, last); n++) last -= TURNS; for (let n = 0; n < 40 && !openM(s, next); n++) next += TURNS; return { on: false, last: begM(s, last + 1), a: begM(s, next), b: begM(s, next + 1) }; },
-    // all who are online at that second
-    all(t) { const o = []; for (let s = 0; s < SEATS; s++) { const k = turnM(s, t); if (openM(s, k)) o.push(N + jOf(s, k)); } return o; }, count(t) { let n = 0; for (let s = 0; s < SEATS; s++) if (openM(s, turnM(s, t))) n++; return n; }, any(t, r) { for (let q = 0; q < 40; q++) { const s = Math.floor(r() * SEATS), k = turnM(s, t); if (openM(s, k)) return N + jOf(s, k); } return -1; },
-    // who has come and who has gone between two moments
-    moves(a, b) { const o = []; for (let s = 0; s < SEATS; s++) { const p = turnM(s, a), q = turnM(s, b); if (p === q) continue; if (openM(s, p)) o.push(-1 - N - jOf(s, p)); if (openM(s, q)) o.push(N + jOf(s, q)); } return o; },
-    name: (i) => nameM(i - N), num: (n) => { const j = numM(n); return j < 0 ? -1 : N + j; }, person: personM, am: (i) => amM(i - N), sum: SUMM, over: overM, words, W8, long: Math.floor(LONG / W8.length), n: MANY,
+  // the turn of a double: 0 to 118, four of them after each other in every row of a hall. c: which double he is, 0 the first one himself, 119 one of the new ones
+  const sig = (i, c) => (c >= COPIES ? COPIES : (c + (i % COPIES) * 7) % COPIES), cop = (i, g) => (g >= COPIES ? COPIES : (((g - (i % COPIES) * 7) % COPIES) + COPIES) % COPIES), pOf = (i, g) => { const c = cop(i, g); return c === COPIES && i >= NEW ? -1 : c * N + i; };
+  const FACT = (v) => 0.3 + (0.9 * (v + 0.5)) / 118, BIG = 562949953421312, mix32 = (x) => { x = Math.imul(x ^ (x >>> 16), 73244475); x = Math.imul(x ^ (x >>> 16), 73244475); return (x ^ (x >>> 16)) >>> 0; };
+  const Twin = {
+    COPIES, NEW, SLICES: 4, MIRRORS: 29, sig, cop, pOf,
+    // how rich he is beside the first one. The 118 of them are spread evenly between a third and somewhat more than that
+    v: (i, c) => ((c - 1) * 37 + (i % 118) * 11) % 118, fac: (i, c) => (c === 0 ? 1 : c >= COPIES ? 0.03 : FACT(Twin.v(i, c))), am: (am, i, c) => (c === 0 ? am : Math.floor(am * Twin.fac(i, c))),
+    // how many of the doubles of somebody with so many Ambers have more than x
+    over: (am, x) => { if (am <= 0) return 0; const v = Math.ceil((((x + 1) / am - 0.3) * 118) / 0.9 - 0.5); return v <= 0 ? 118 : v >= 118 ? 0 : 118 - v; }, share: 1 + 118 * 0.75,
+    // which of the things he has, besides the best one: every second. n: the number of the thing in the life of the first one
+    keeps: (c, n) => (c * 53 + (n % 118) * 29) % 118 < 59, half: (n, i, c) => (n + ((c * 53 + i) & 1)) >> 1,
+    // the numbers of a double's things in everybody's books, and back again
+    id: (n, c) => BIG + n * 128 + c, un: (id) => { if (!(id >= BIG && id < BIG * 2)) return null; const q = id - BIG, c = q % 128; return [(q - c) / 128, c]; },
+    hue: (d, c) => (d ? 1 + (mix32(d ^ Math.imul(c, 2654435761)) % 2147483646) : 0), size: (z, n, c) => (!z ? 0 : z < 100 ? 30 + ((z - 30 + c * 7 + (n % 26)) % 26) : 180 + ((z - 180 + c * 11 + (n % 51)) % 51)),
+    // the how manieth: what was there before the doubles came keeps its number, theirs come after that. k0: how many there were then
+    num: (k, k0, c) => (k <= k0 ? (c ? k0 + (k - 1) * 118 + c : k) : k0 * COPIES + (k - k0 - 1) * COPIES + c + 1),
   };
+  const Many = { name: (p) => nameM(p - N), num: (n) => { const j = numM(n); return j < 0 ? -1 : N + j; }, words, fronts: FW, backs: BACK, n: MANY };
+  // what a double is like: his own coat and character, by his name; the hours and the calling of the first one
+  const personM = (p) => { const i = p % N, name = nameM(p - N), a = [hash(name + '*') | 0], r = () => dice(a), f = who(i); return { i: p, of: i, c: (p - i) / N, name, many: true, rich: f.rich, shop: f.shop, want: f.want, code: COATS[Math.floor(r() * COATS.length)].map((v) => Math.max(0, Math.min(9, v + Math.floor(r() * 3) - 1))), s: 0.62 + r() * 0.12, taste: r(), greed: f.rich ? r() * 0.17 + 0.02 : r() * 0.19 - 0.04, err: 0.02 + r() * 0.16, purse: f.purse, dig: f.dig, mix: f.mix, egg: r(), trap: r(), urge: f.urge, thrift: f.thrift, style: r(), lim: r(), noon: f.noon, day: f.day }; };
 
   // ---------- what they do. Out of a hundred ordinary things somebody keeps to trade; what the collectors take up; the rare ones in both
   const PLAIN = [['screw', 20], ['nut', 17], ['valve', 13], ['sheet', 10], ['coal0', 4], ['coal1', 5], ['coal2', 3], ['bron0', 3], ['bron1', 4], ['bron2', 2], ['egg', 6], ['trap', 4], ['dyn', 4], ['pick', 2], ['spick', 1], ['pack', 2], ['silv0', 5], ['silv1', 8], ['silv2', 4], ['bpick', 0.35]], FINE = [['screw', 8], ['nut', 8], ['valve', 11], ['sheet', 10], ['coal1', 4], ['coal2', 6], ['bron1', 7], ['bron2', 7], ['trap', 7], ['dyn', 7], ['pick', 5], ['spick', 4], ['pack', 5], ['silv1', 9], ['silv2', 11], ['bpick', 2]], SEEN = [['tank', 35], ['plasma', 17], ['geode', 22], ['lava', 9], ['fossil', 8], ['ac', 3.6], ['petri', 7]], KEPT = [['tank', 38], ['plasma', 17], ['geode', 15], ['lava', 8.5], ['fossil', 6], ['ac', 3.4], ['petri', 6]];
@@ -103,7 +109,7 @@
       const I = (n, v = 0) => new Int32Array(n).fill(v); this.t = 0; this.a = 20261222; this.N = [0, 0, 0, 0, 0]; this.on = 0; this.rev = 0; this.ser = 0;
       // everybody. st: 0 not here, 1 in the facility, 2 in a hall, 3 on his way to one; t0: since when; end: until when he stays today; nx: when something happens next; am: Ambers; ow, ox: what he has to wear, a bit for each;
       // ps: when he bought his way into the Stone Mines; hk, hn: what he saves up for the Mutation Machine and how many; nv: halls still to come; pl: his place there; mo: his monsters, a bit for each; lh: the hall he was in last; pd: which day it is for him; tl: his own pickaxe
-      this.st = new Uint8Array(N); this.t0 = I(N); this.end = I(N); this.nx = I(N); this.am = I(N); this.ow = new Uint32Array(N); this.ox = new Uint32Array(N); this.ps = I(N); this.hk = new Int8Array(N).fill(-1); this.hn = new Uint8Array(N); this.nv = new Uint8Array(N); this.pr = new Uint8Array(N); this.pl = I(N, -1); this.lh = I(N, -1); this.pd = I(N); this.tl = I(N, -1); this.mo = new Uint8Array(N); this.bc = new Uint8Array(N); this.bag = I(N * CAP, -1); this.ver = new Uint32Array(N);
+      this.st = new Uint8Array(N); this.t0 = I(N); this.sa = I(N); this.end = I(N); this.nx = I(N); this.am = I(N); this.ow = new Uint32Array(N); this.ox = new Uint32Array(N); this.ps = I(N); this.hk = new Int8Array(N).fill(-1); this.hn = new Uint8Array(N); this.nv = new Uint8Array(N); this.pr = new Uint8Array(N); this.pl = I(N, -1); this.lh = I(N, -1); this.pd = I(N); this.tl = I(N, -1); this.mo = new Uint8Array(N); this.bc = new Uint8Array(N); this.bag = I(N * CAP, -1); this.ver = new Uint32Array(N);
       this.qh = I(RING, -1); this.ql = I(N, -1); this.pw = I(PLACES, -1); this.pf = I(PLACES); this.pa = new Uint32Array(PLACES); this.ni = this.np = 0;
       // things: sort, color, size, found when and by whom, whose, number, its last trade. Trades: when, from, to, Ambers one way, the sorts, Ambers the other way, the one before
       this.tx = new Uint8Array(MOST); this.td = I(MOST); this.ts = new Uint8Array(MOST); this.tb = I(MOST); this.tf = new Uint32Array(MOST); this.to = new Uint32Array(MOST); this.tn = new Uint32Array(MOST); this.tk = I(MOST); this.K = I(SORTS); this.th = I(MOST, -1); this.fs = I(MOST); this.fn = MOST; for (let i = 0; i < MOST; i++) this.fs[i] = MOST - 1 - i;
@@ -135,25 +141,30 @@
     plan(i, d) { const q = [(Math.imul(i + 1, 40503) + Math.imul(d + 9, 1640531527)) | 0], m = d * DAY - 32400 + P.noon[i] + Math.floor((dice(q) - 0.5) * 5400), g = ((d % 7) + 7) % 7, h = Math.floor(P.day[i] * (0.340 + 0.130 * dice(q)) * (g === 4 || g === 5 ? 1.10 : g === 3 ? 1.06 : 1)); return [Math.floor((m - h) / STEP) * STEP, Math.floor((m + h) / STEP) * STEP]; }
     at(i, t) { t = Math.max(t, this.t + STEP); this.nx[i] = t; const b = (t / STEP) % RING; this.ql[i] = this.qh[b]; this.qh[b] = i; }
     // everybody is where he would be at this moment
-    begin(t, from = 0) { this.t = t; for (let i = from; i < N; i++) { let d = Math.floor((t + 32400) / DAY) - 1; for (;; d++) { const [a, b] = this.plan(i, d); if (b <= t) continue; this.pd[i] = d; if (a > t) { this.st[i] = 0; this.at(i, a); } else if (this.on >= FULL) { this.st[i] = 0; this.at(i, t + 180 + this.int(43) * STEP); } else { this.st[i] = 1; this.on++; this.t0[i] = t - this.int(120) * STEP; this.end[i] = b; this.at(i, t + STEP + this.int(240) * STEP); } break; } } }
-    // 55,555 are the most there can be at a time: whoever comes then tries again in a few minutes, if his day is not over by then
-    login(i, t) { if (this.on >= FULL) { const b = this.plan(i, this.pd[i])[1]; if (t + 1500 < b) return this.at(i, t + 180 + this.int(43) * STEP); let d = this.pd[i] + 1, p = this.plan(i, d); if (p[1] <= t + 1200) p = this.plan(i, ++d); this.pd[i] = d; return this.at(i, Math.max(t + 600, p[0])); } this.st[i] = 1; this.on++; this.note(i); this.t0[i] = t; this.end[i] = Math.max(t + 1200, this.plan(i, this.pd[i])[1]); this.at(i, t + this.block()); }
+    begin(t, from = 0) { this.t = t; for (let i = from; i < N; i++) { let d = Math.floor((t + 32400) / DAY) - 1; for (;; d++) { const [a, b] = this.plan(i, d); if (b <= t) continue; this.pd[i] = d; if (a > t) { this.st[i] = 0; this.at(i, a); } else if (this.on >= FULL) { this.st[i] = 0; this.at(i, t + 180 + this.int(43) * STEP); } else { this.st[i] = 1; this.on++; this.sa[i] = a; this.t0[i] = t - this.int(120) * STEP; this.end[i] = b; this.at(i, t + STEP + this.int(240) * STEP); } break; } } }
+    // FULL is the most there can be at a time (two million, with the doubles): whoever comes then tries again in a few minutes, if his day is not over by then
+    login(i, t) { if (this.on >= FULL) { const b = this.plan(i, this.pd[i])[1]; if (t + 1500 < b) return this.at(i, t + 180 + this.int(43) * STEP); let d = this.pd[i] + 1, p = this.plan(i, d); if (p[1] <= t + 1200) p = this.plan(i, ++d); this.pd[i] = d; return this.at(i, Math.max(t + 600, p[0])); } this.st[i] = 1; this.on++; this.note(i); this.t0[i] = t; this.end[i] = Math.max(t + 1200, this.plan(i, this.pd[i])[1]); this.sa[i] = Math.min(t, this.plan(i, this.pd[i])[0]); this.at(i, this.till(i, t)); }
     // who has come and who has gone just now, for whoever wants to show it (online.js): i, or -1 - i for one who has gone
     note(q) { const L = this.log || (this.log = []); L.push(q); if (L.length > 600) L.splice(0, 300); }
     logout(i, t) { this.st[i] = 0; this.on--; this.note(-1 - i); let d = this.pd[i] + 1, p = this.plan(i, d); if (p[1] <= t + 1200) p = this.plan(i, ++d); this.pd[i] = d; this.t0[i] = t; this.at(i, Math.max(t + 600, p[0])); }
     // so long he is in the facility before he does something else
     block() { return 3000 + this.int(361) * STEP; }
+    // the next time something happens to him: after such a while, or when his day is over
+    till(i, t) { return Math.min(t + this.block(), Math.max(t + STEP, this.end[i])); }
+    // which quarter of his day it is, 0 to 3: whose turn (the doubles). Its beginning and its end
+    slice(i, t = this.t) { const a = this.sa[i], b = this.end[i]; return t >= b ? 3 : Math.max(0, Math.min(3, Math.floor((4 * (t - a)) / Math.max(1, b - a)))); }
+    turn4(i, q) { const a = this.sa[i], b = this.end[i], l = (b - a) / 4; return [a + l * q, q > 2 ? b + 600 : a + l * (q + 1)]; }
 
     // ---------- something happens to somebody
     ev(i, t) {
       const s = this.st[i]; if (s === 0) return this.login(i, t); if (s === 3) return this.enter(i, t);
-      if (s === 1) { this.live(i, t); this.t0[i] = t; if (t >= this.end[i]) return this.logout(i, t); const rich = P.rich[i], pro = this.ticket(i) && (rich || this.r() < 0.25); if (this.r() < (rich ? 0.62 : 0.26 + 0.22 * P.urge[i])) { this.pr[i] = pro ? 1 : 0; this.nv[i] = pro ? 2 + this.int(4) : 1 + this.int(3); this.lh[i] = -1; return this.enter(i, t); } return this.at(i, t + this.block()); }
-      this.deals(i, t); this.leave(i); if (t >= this.end[i]) return this.logout(i, t); if (this.nv[i] > 1 && (!this.pr[i] || this.ticket(i))) { this.nv[i]--; this.st[i] = 3; this.t0[i] = t; return this.at(i, t + (1 + this.int(4)) * STEP); } this.st[i] = 1; this.t0[i] = t; this.at(i, t + this.block());
+      if (s === 1) { this.live(i, t); this.t0[i] = t; if (t >= this.end[i]) return this.logout(i, t); const rich = P.rich[i], pro = this.ticket(i) && (rich || this.r() < 0.25); if (this.r() < (rich ? 0.62 : 0.26 + 0.22 * P.urge[i])) { this.pr[i] = pro ? 1 : 0; this.nv[i] = pro ? 2 + this.int(4) : 1 + this.int(3); this.lh[i] = -1; return this.enter(i, t); } return this.at(i, this.till(i, t)); }
+      this.deals(i, t); this.leave(i); if (t >= this.end[i]) return this.logout(i, t); if (this.nv[i] > 1 && (!this.pr[i] || this.ticket(i))) { this.nv[i]--; this.st[i] = 3; this.t0[i] = t; return this.at(i, t + (1 + this.int(4)) * STEP); } this.st[i] = 1; this.t0[i] = t; this.at(i, this.till(i, t));
     }
     // how many places are open: always a few more than there are people for
-    open(pro) { const n = pro ? this.np : this.ni; return Math.min(pro ? HP * SLOTS : NORMAL, (Math.floor((n * 1.1 + 6) / SLOTS) + 1) * SLOTS); }
+    open(pro) { const n = pro ? this.np : this.ni; return Math.min(pro ? HP * SLOTS : NORMAL, (Math.floor((n * 1.02 + 3) / SLOTS) + 1) * SLOTS); }
     enter(i, t) {
-      const pro = this.pr[i], base = pro ? NORMAL : 0, n = this.open(pro), k = this.int(n); let s = -1; for (let q = (pro ? this.np : this.ni) > n * 0.96 ? n : 0; q < n; q++) { const p = base + ((k + q) % n); if (this.pw[p] < 0 && Math.floor(p / SLOTS) !== this.lh[i]) { s = p; break; } } if (s < 0) { this.st[i] = 1; this.t0[i] = t; this.at(i, t + this.block()); return; }
+      const pro = this.pr[i], base = pro ? NORMAL : 0, n = this.open(pro), k = this.int(n); let s = -1; for (let q = 0; q < n; q++) { const p = base + ((k + q) % n); if (this.pw[p] < 0 && Math.floor(p / SLOTS) !== this.lh[i]) { s = p; break; } } if (s < 0) { this.st[i] = 1; this.t0[i] = t; this.at(i, t + this.block()); return; }
       this.st[i] = 2; this.t0[i] = t; this.pw[s] = i; this.pf[s] = t; this.pl[i] = s; if (pro) this.np++; else this.ni++; this.rev++; this.pa[s] = 0; if (this.r() < 0.4) { let b = -1, v = pro ? 600 : 60; for (let j = 0; j < this.bc[i]; j++) { const e = this.bag[i * CAP + j], p = PRICE[this.tx[e]]; if (p > v) { v = p; b = e; } } if (b >= 0) this.pa[s] = this.tn[b]; } this.at(i, t + 600 + this.int(61) * STEP);
     }
     leave(i) { const s = this.pl[i]; this.pw[s] = -1; this.pa[s] = 0; this.pl[i] = -1; this.lh[i] = Math.floor(s / SLOTS); if (s >= NORMAL) this.np--; else this.ni--; this.rev++; }
@@ -250,7 +261,7 @@
       for (let i = 0; i < n; i++) {
         const s = u8(); w.st[i] = s & 7; w.pr[i] = s >> 3; w.nx[i] = i32(); w.t0[i] = i32(); w.end[i] = i32(); w.am[i] = i32(); w.ow[i] = i32() >>> 0; w.ox[i] = u16(); w.ps[i] = i32(); w.mo[i] = u8(); w.hk[i] = u8() - 1; w.hn[i] = u8(); if (w.hk[i] >= 0) w.C[w.hk[i] * 6] += w.hn[i]; w.nv[i] = u8(); w.pl[i] = u16() - 1; w.lh[i] = u16() - 1; w.pd[i] = u16() - 8; let s2 = w.pl[i], ad = s2 >= 0 ? i32() >>> 0 : 0; const c = u8(); if (c & 128) w.tl[i] = get(i); w.bc[i] = c & 127; for (let j = 0; j < w.bc[i]; j++) w.bag[i * CAP + j] = get(i); for (let n = 0; n <= LOOKN; n++) if (w.has(i, n)) w.wn[n]++;
         // the Pro Plazas come after the others, and there were fewer of them
-        if (old && s2 >= 240 * SLOTS) w.pl[i] = s2 = s2 - 240 * SLOTS + NORMAL; if (old && w.lh[i] >= 240) w.lh[i] += HN - 240; if (w.st[i]) w.on++; if (s2 >= 0) { w.pw[s2] = i; w.pf[s2] = w.t0[i]; w.pa[s2] = ad; if (s2 >= NORMAL) w.np++; else w.ni++; } const b = (w.nx[i] / STEP) % RING; w.ql[i] = w.qh[b]; w.qh[b] = i;
+        if (old && s2 >= 240 * SLOTS) w.pl[i] = s2 = s2 - 240 * SLOTS + NORMAL; if (old && w.lh[i] >= 240) w.lh[i] += HN - 240; if (w.st[i]) { w.on++; w.sa[i] = Math.min(w.t, w.plan(i, w.pd[i])[0]); } if (s2 >= 0) { w.pw[s2] = i; w.pf[s2] = w.t0[i]; w.pa[s2] = ad; if (s2 >= NORMAL) w.np++; else w.ni++; } const b = (w.nx[i] / STEP) % RING; w.ql[i] = w.qh[b]; w.qh[b] = i;
       }
       if (old) w.join(); return w;
     }
@@ -276,5 +287,5 @@
     // out of the row he is waiting in
     off(i) { const b = (this.nx[i] / STEP) % RING; let q = this.qh[b], p = -1; while (q >= 0 && q !== i) { p = q; q = this.ql[q]; } if (q < 0) return; if (p < 0) this.qh[b] = this.ql[i]; else this.ql[p] = this.ql[i]; this.ql[i] = -1; }
   }
-  Object.assign(World, { START, STEP, DAY, HOUR, SLOTS, N, CAP, HN, HP, NORMAL, PLACES, KIND, COST, NEED, RARE, WHERE, PRICE, GOOD, KOF, P, person: who, by, NAMES, ALL, Many, nameOf: (i) => (i >= N ? Many.name(i) : NAMES[i]), FULL, FIRST, ROWS, MOST, TOOLS, UPDATE1, FRESH, LIMITED, LOOKN, ENTRY, BEAST, NEST, hash, dice }); V.LifeWorld = World; void OB;
+  Object.assign(World, { START, STEP, DAY, HOUR, SLOTS, N, CAP, HN, HP, NORMAL, PLACES, KIND, COST, NEED, RARE, WHERE, PRICE, GOOD, KOF, P, person: who, by, NAMES, ALL, Many, Twin, nameOf: (i) => (i >= N ? Many.name(i) : NAMES[i]), FULL, FIRST, ROWS, MOST, TOOLS, UPDATE1, FRESH, LIMITED, LOOKN, ENTRY, BEAST, NEST, hash, dice }); V.LifeWorld = World; void OB;
 })(globalThis.V || (globalThis.V = {}));
